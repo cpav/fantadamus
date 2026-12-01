@@ -4,7 +4,7 @@
 The format is the one recorded in ADR-0001: event → matcher groups → command handlers. Beyond the format,
 the check requires the three project hooks: the guard on every tool that can push, deploy or write (and
 failing closed), `post_edit` on the file-editing tools, and `stop_check` with a timeout longer than its own
-10-minute limit, so an overrun is reported by the hook rather than cut off.
+limit (`TIMEOUT_SECONDS`, two minutes), so an overrun is reported by the hook rather than cut off.
 """
 
 from __future__ import annotations
