@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from mcp import Client
 
-from fantadamus.engine import constants, outfield
+from fantadamus.engine import constants
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.mcp.tools.lineup import LineupResult
 from tests.roles_data import ROLE_PLAYERS
@@ -43,7 +43,7 @@ async def _compared(tmp_path: Path) -> dict[str, Any]:
 
 
 def _set(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(outfield, "FIXTURE_EFFECT", 0.0)
+    monkeypatch.setattr(constants, "FIXTURE_EFFECT", 0.0)
     monkeypatch.setattr(constants, "CONCEDED_VOTE_D", 0.35)
     monkeypatch.setattr(constants, "SCORED_VOTE_D", 0.10)
 

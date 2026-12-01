@@ -27,6 +27,8 @@ from tests.lineup_data import candidate, full_squad, lineup_rules
 from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as outfield_inputs
 
+pytestmark = pytest.mark.usefixtures("start_values")  # numbers worked out by hand on the starting values
+
 CLASSIC = Scoring(goal=3, penalty_scored=3, assist=1, yellow=-0.5, clean_sheet=1, goal_conceded=-1)
 
 

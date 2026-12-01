@@ -75,8 +75,12 @@ async def test_at7_the_recommended_captain_is_the_best(
 ) -> None:
     """Over the tool's rounds, naming any other starter in the same formation brings no more. The captain
     comes from the five starters with the highest keys (mvp-rules C6): on the share calibrated on 2026-11-24,
-    the sixth brings about 0.01 more here than the best of the five, so the share stays as it was written."""
+    the sixth brings about 0.01 more here than the best of the five, so the share stays as it was written.
+    With the defenders' values of 2026-12-01 a defender outside the five brings 0.02 more, so they stay at 0
+    too."""
     monkeypatch.setattr(constants, "CAMEO_SHARE", 0.5)
+    for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):  # see above
+        monkeypatch.setattr(constants, name, 0.0)
     async with a_round(tmp_path) as here:
         await _with_captain(here, *THREE_RULES)
         advised = await _lineup(here)

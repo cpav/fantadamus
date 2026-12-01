@@ -12,6 +12,8 @@ from fantadamus.engine import constants, outfield
 from fantadamus.league.rules import CLASSIC, scoring_for
 from tests.roles_data import outfield as player
 
+pytestmark = pytest.mark.usefixtures("start_values")  # numbers worked out by hand on the starting values
+
 OUTFIELD: list[Role] = ["D", "C", "A"]
 roles = st.sampled_from(OUTFIELD)
 xg = st.floats(min_value=0.2, max_value=4.0)
@@ -77,7 +79,7 @@ def test_p2_from_his_club_and_from_the_league(
     league: float,
 ) -> None:
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(outfield, "FIXTURE_EFFECT", 0.0)
+        patch.setattr(constants, "FIXTURE_EFFECT", 0.0)
         patch.setattr(constants, f"CONCEDED_VOTE_{role}", c)
         patch.setattr(constants, f"SCORED_VOTE_{role}", s)
         common = {

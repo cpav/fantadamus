@@ -37,6 +37,8 @@ async def _answers(tmp_path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
 
 async def test_at9_what_it_moves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(constants, "CAMEO_SHARE", 0.5)  # this change alone: the share was recalibrated later
+    for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):  # and the defenders' values came later still
+        monkeypatch.setattr(constants, name, 0.0)
     calibrated, calibrated_card = await _answers(tmp_path / "calibrated")
     monkeypatch.setattr(consensus, "START_MAP", IDENTITY)
     monkeypatch.setattr(outfield, "YELLOW_PRIOR", 0.15)

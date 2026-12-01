@@ -21,6 +21,8 @@ from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as outfield_inputs
 from tests.xy_harness import NOW
 
+pytestmark = pytest.mark.usefixtures("start_values")  # numbers worked out by hand on the starting values
+
 EARLIER: dict[str, Any] = {
     "goal": 3.0,
     "assist": 1.0,

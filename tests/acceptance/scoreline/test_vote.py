@@ -23,7 +23,7 @@ def test_at1_a_defender_at_two_fixtures(monkeypatch: pytest.MonkeyPatch) -> None
     """His club usually scores 1.5 and concedes 1.0; at 0.35 a goal conceded and 0.10 a goal scored, with 20
     rated games (w = 2/3), a hard match (1.1 for, 1.7 against) takes 0.243 from him and an easy one (1.9,
     0.9) adds 0.117. Nothing else in his value moves."""
-    monkeypatch.setattr(outfield, "FIXTURE_EFFECT", 0.0)
+    monkeypatch.setattr(constants, "FIXTURE_EFFECT", 0.0)
     monkeypatch.setattr(constants, "CONCEDED_VOTE_D", 0.35)
     monkeypatch.setattr(constants, "SCORED_VOTE_D", 0.10)
     scoring = scoring_for(CLASSIC, "D")

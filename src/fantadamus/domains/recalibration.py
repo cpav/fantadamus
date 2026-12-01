@@ -18,7 +18,7 @@ from fantadamus.domains.facts import latest_by
 from fantadamus.domains.raters import newest_reads
 from fantadamus.domains.ratings.silver import MatchRatingRow
 from fantadamus.domains.season.silver import PlayerSeasonRow, TeamSeasonRow
-from fantadamus.engine import constants, outfield
+from fantadamus.engine import outfield
 from fantadamus.engine.constants import (
     CAMEO_RATED,
     CAMEO_SHARE,
@@ -435,8 +435,6 @@ _EVIDENCE = {
 
 SCORELINE_GROUPS: dict[Role, str] = {"D": "defenders", "C": "midfielders", "A": "forwards", "P": "keepers"}
 """Each role's check of its values per goal (mvp-scoreline C7)."""
-SCORELINE_SET = "the set"
-"""The outfield values together, `FIXTURE_EFFECT` going to 0, checked before kickoff against today's term."""
 SCORELINE_EVIDENCE = "rated players whose match's score is known"
 
 
@@ -536,7 +534,7 @@ def _deviation_error(
 def _decided_error(
     name: str, count: int, minimum: int, folds: list[RatingFold], *, before_kickoff: bool
 ) -> ErrorCheck:
-    where = "before kickoff" if before_kickoff else "where it wasn't fitted"
+    where = "where it wasn't fitted"
     missed = [fold.held_out for fold in folds if not fold.after < fold.before]
     if count < minimum:
         proposed, why = False, f"below its minimum sample: {count} of {minimum}"
@@ -572,9 +570,10 @@ def check_scoreline(
     kickoff: Sequence[KickoffVote] = (),
     minimum: int = MINIMUM_SAMPLE["ratings"],
 ) -> list[ErrorCheck]:
-    """Each role's values held out one round at a time, against today's; then the outfield set, before
-    kickoff on the rounds `kickoff` gives, against today's expected vote with its fixture term. A role whose
-    own check fails counts at 0 in the set (mvp-scoreline C7)."""
+    """Each role's values held out one round at a time, against today's; then, for each outfield role on its
+    own, before kickoff on the rounds `kickoff` gives, against today's expected vote with its fixture term. A
+    role's values are proposed only if every one of its checks improves; a role whose values are approved
+    drops the fixture term (mvp-scoreline C7, the owner's amendment of 2026-12-01)."""
     count = len(rows)
     fits = held_out_fits(rows)
     checks: dict[str, ErrorCheck] = {}
@@ -588,36 +587,41 @@ def check_scoreline(
             after, _ = _deviation_error(train, test, _values(fit, role))
             if scored:
                 folds.append(RatingFold(held_out=f"round {round_}", count=scored, before=before, after=after))
-        checks[group] = _decided_error(group, count, minimum, folds, before_kickoff=False)
+        held_out = len(folds)
+        if role != "P":
+            folds += _before_kickoff(rows, fits, [vote for vote in kickoff if vote.role == role], role)
+        checks[group] = _decided_error(group, count, minimum, folds, before_kickoff=len(folds) > held_out)
+    return list(checks.values())
+
+
+def _before_kickoff(
+    rows: Sequence[ScoreRow], fits: Mapping[int, ScorelineFit], votes: Sequence[KickoffVote], role: Role
+) -> list[RatingFold]:
+    """A role's starters before kickoff, round by round: today's expected vote, fixture term and all, against
+    the values fitted without that round, which drop it."""
     folds = []
-    for round_ in sorted({vote.round for vote in kickoff}):
+    for round_ in sorted({vote.round for vote in votes}):
         fit = fits[round_] if round_ in fits else scoreline_fit(rows)
-        votes = [vote for vote in kickoff if vote.round == round_ and vote.role in ("D", "C", "A")]
-        if not votes:
-            continue
-
-        def fitted(role: Role, fit: ScorelineFit = fit) -> tuple[float, float]:
-            return _values(fit, role) if checks[SCORELINE_GROUPS[role]].proposed else (0.0, 0.0)
-
-        today = [(vote.rating - _vote(vote, _today(vote.role), fixture=True)) ** 2 for vote in votes]
-        new = [(vote.rating - _vote(vote, fitted(vote.role), fixture=False)) ** 2 for vote in votes]
+        mine = [vote for vote in votes if vote.round == round_]
+        today = [(vote.rating - _vote(vote, _today(role), fixture=True)) ** 2 for vote in mine]
+        new = [(vote.rating - _vote(vote, _values(fit, role), fixture=False)) ** 2 for vote in mine]
         folds.append(
             RatingFold(
                 held_out=f"before kickoff, round {round_}",
-                count=len(votes),
-                before=math.fsum(today) / len(votes),
-                after=math.fsum(new) / len(votes),
+                count=len(mine),
+                before=math.fsum(today) / len(mine),
+                after=math.fsum(new) / len(mine),
             )
         )
-    checks[SCORELINE_SET] = _decided_error(SCORELINE_SET, count, minimum, folds, before_kickoff=True)
-    return list(checks.values())
+    return folds
 
 
 def scoreline_proposed(
     rows: Sequence[ScoreRow], kickoff: Sequence[KickoffVote]
 ) -> tuple[list[Proposed], list[str]]:
     """The vote follows the score, as the proposal lists it: each outfield role's two values, at 0 where its
-    check fails; `FIXTURE_EFFECT` going to 0 with the set; `KEEPER_BETA` on its own (mvp-scoreline C7)."""
+    checks fail, then `KEEPER_BETA` on its own. `FIXTURE_EFFECT` isn't listed: a role whose values are
+    approved drops it, and the others keep it (mvp-scoreline C7, the owner's amendment of 2026-12-01)."""
     if not rows:
         return [], []
     fit = scoreline_fit(rows)
@@ -630,9 +634,6 @@ def scoreline_proposed(
             slope = slopes.get(name)
             new = slope.value if slope is not None and check.proposed else 0.0
             listed.append(Proposed(name=name, old=_today(role)[index], new=new, slope=slope, check=check))
-    listed.append(
-        Proposed(name="FIXTURE_EFFECT", old=constants.FIXTURE_EFFECT, new=0.0, check=checks[SCORELINE_SET])
-    )
     keepers, beta, today = checks[SCORELINE_GROUPS["P"]], slopes.get("KEEPER_BETA"), _today("P")[0]
     new = beta.value if beta is not None and keepers.proposed else today
     listed.append(Proposed(name="KEEPER_BETA", old=today, new=new, slope=beta, check=keepers))
@@ -690,8 +691,8 @@ class Proposal(BaseModel):
     not_counted: list[str]
     waits: list[Wait]
     scoreline: list[Proposed] = []
-    """The vote follows the score: each outfield role's values per goal, `FIXTURE_EFFECT` going to 0, then
-    `KEEPER_BETA` (mvp-scoreline C7); none without a match's score beside its ratings."""
+    """The vote follows the score: each outfield role's values per goal, then `KEEPER_BETA` (mvp-scoreline
+    C7); none without a match's score beside its ratings."""
 
 
 def propose(
@@ -837,8 +838,8 @@ def render_proposal(proposal: Proposal) -> str:
         lines += [
             "",
             "The vote follows the score (mvp-scoreline)",
-            "Approved together: each role's values per goal, with FIXTURE_EFFECT going to 0; "
-            "KEEPER_BETA on its own.",
+            "Each role on its own: a role whose values are approved drops the fixture term, and the others "
+            "keep FIXTURE_EFFECT; KEEPER_BETA on its own.",
             *(line for value in proposal.scoreline for line in _value_lines(value)),
         ]
     if proposal.not_counted:

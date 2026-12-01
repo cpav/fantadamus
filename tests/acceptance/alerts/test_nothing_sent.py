@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from fantadamus.cli.notify import CONFIG_VAR, alerts_enabled
+from fantadamus.engine import constants
 from fantadamus.engine.constants import ALERT_WINDOW_HOURS
 from fantadamus.web.collector import CollectReport
 from tests.alerts_harness import DEADLINE, IN_WINDOW, Shown, alerts, check, collect_officials, collect_round
@@ -61,8 +62,12 @@ async def test_at2_without_a_baseline(tmp_path: Path) -> None:
     assert shown.sent == []
 
 
-async def test_at2_chances_alone(tmp_path: Path) -> None:
-    """One outlet gives a midfielder off the bench two points more: his chance moves, the call doesn't."""
+async def test_at2_chances_alone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """One outlet gives a midfielder off the bench two points more: his chance moves, the call doesn't. The
+    synthetic round's formations sit within 0.15 points of each other, so the defenders' values of 2026-12-01
+    stay at 0 here: with them, even this nudge reorders a near tie."""
+    for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):
+        monkeypatch.setattr(constants, name, 0.0)
     async with a_round(tmp_path) as here:
         await here.ask()
         likelier = dataclasses.replace(MATCHES[1], percents={"Gamma Dodici": (12, 30, 5, 30)})

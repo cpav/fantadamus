@@ -76,6 +76,8 @@ async def _answers(
 
 
 async def test_at7_what_it_moves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):  # this change alone: the defenders' values came later
+        monkeypatch.setattr(constants, name, 0.0)
     calibrated, calibrated_card, now = await _answers(tmp_path / "calibrated")
     share = constants.CAMEO_SHARE
     monkeypatch.setattr(constants, "CAMEO_SHARE", 0.5)
