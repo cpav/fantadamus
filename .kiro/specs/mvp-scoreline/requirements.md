@@ -1,6 +1,6 @@
 # Requirements Document: `mvp-scoreline` (after Phase 2, before Phase 3)
 
-Status: **Draft, awaiting the owner's approval** · Workflow: requirements-first · Depends on: `mvp-next-round` (signed
+Status: **Approved by the owner, 2026-12-01**, with all three recommendations · Workflow: requirements-first · Depends on: `mvp-next-round` (signed
 off 2026-11-26), `mvp-cameos` (the last slice that changed the numbers, signed off 2026-11-25) · Abbreviation: `sl` ·
 Research: on 2026-12-01, a copy of the owner's lake, the code on `main` and a saved copy of the approved ratings page:
 the calibration sets of rounds 12 and 13, each club's goals against from its keepers' rows, and the odds held before
@@ -192,6 +192,8 @@ the values come at the earliest for round 15.
   on the rounds read again (R3.2).
 
 ## Decisions for the owner
+
+All three decided by the owner on 2026-12-01, as recommended ("Approve all three").
 
 1. **Read the ratings pages of rounds 1 to 13 again, once, for each match's score and each player's goals?**
    - **Recommendation:** yes. It is 13 requests to an approved page, at one a second, and gives about 2,800 starters. The
