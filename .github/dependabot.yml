@@ -10,6 +10,13 @@ updates:
       interval: weekly
     cooldown:
       default-days: 14
+    # libcst 1.9 ships no macOS x86_64 wheel for Python 3.12, and mutmut 3.8 needs it, so the owner's Intel Mac
+    # couldn't install the mutation group (ADR-0001, pyproject's caps). Lift these once libcst ships that wheel.
+    ignore:
+      - dependency-name: libcst
+        versions: [">=1.9"]
+      - dependency-name: mutmut
+        versions: [">=3.8"]
     groups:
       all:
         patterns: ["*"]
