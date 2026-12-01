@@ -52,9 +52,10 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
     - _Requirements: R2.3_
     - _Test: **AT-3** `tests/acceptance/scoreline/test_simulation.py::test_at3_today_with_the_values_at_0`_
     - Recorded on 2026-12-01 with task 1's code: every score and mark of 400 seeded rounds of a seven-player lineup,
-      under the `start_values` fixture, hashed to `a604ef388dba321c`. The same hash comes back with this task's code.
-      With no value set, a starter's own noise is `VOTE_NOISE` itself, not the square root of its square, so not
-      even the last bit of a draw moves.
+      under the `start_values` fixture, each number rounded to six decimals, hashed to `8f7082f578b2f700`. The
+      maths library's last bit differs between macOS and Linux, so the first, unrounded digest failed on CI. The
+      same hash comes back with this task's code, on both. With no value set, a starter's own noise is
+      `VOTE_NOISE` itself, not the square root of its square.
   - [x] 2.2 `Outfielder` gains `conceded_vote`, `scored_vote` and `vote_noise`. The vote follows the drawn score and
     the marks read it.
     - _Requirements: R2.1, R2.2_

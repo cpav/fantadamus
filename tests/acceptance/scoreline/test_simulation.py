@@ -67,18 +67,25 @@ def votes(rounds: int, seed: int = 7) -> Iterator[dict[int, float]]:
 
 
 def digest(rounds: int = 400, seed: int = 7) -> str:
-    """Every score and mark of `rounds` seeded rounds, to nine decimals, hashed."""
+    """Every score and mark of `rounds` seeded rounds, hashed. Each number is rounded to six decimals first:
+    the maths library's last bit differs between macOS and Linux, and the digest must hold on both."""
     seen = []
     for scores, goals, marks in draw_marked(lineup(), [MATCH], rounds=rounds, seed=seed, marking=True):
         seen.append(
-            repr(sorted((key, round(value, 9)) for key, value in scores.items() if value is not None))
+            repr(sorted((key, round(value, 6)) for key, value in scores.items() if value is not None))
         )
         seen.append(repr(goals))
-        seen.append(repr(sorted((key, round(mark.vote, 9), tuple(mark)) for key, mark in marks.items())))
+        seen.append(
+            repr(
+                sorted(
+                    (key, mark.role, round(mark.vote, 6), mark.bonus_or_goal) for key, mark in marks.items()
+                )
+            )
+        )
     return hashlib.sha256("\n".join(seen).encode()).hexdigest()[:16]
 
 
-TODAY = "a604ef388dba321c"
+TODAY = "8f7082f578b2f700"
 """The digest of today's draws, recorded with the code before this task (task 2.1)."""
 
 
