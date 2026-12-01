@@ -38,6 +38,7 @@ from fantadamus.domains.facts import (
 from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.odds.silver import ODDS
+from fantadamus.domains.raters import rounds_without_scores
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.domains.season.silver import PENALTY_TAKERS, SEASON_STATS, TEAM_SEASONS
 from fantadamus.lake.duckdb_store import LakeStore
@@ -385,6 +386,24 @@ class Collector:
         address = self.config.ratings
         pages = [self._ratings_page(self.fetcher(), address, round)] if address is not None else []
         return CollectReport(started_at=started, finished_at=self.clock(), round=round, pages=pages)
+
+    def collect_scores(self) -> list[CollectReport]:
+        """Each stored round whose ratings lack a match's final score, its ratings page read once more, oldest
+        first, through one fetcher so that the pages go a second apart (mvp-scoreline C5). Nothing is asked
+        when every stored round has its scores, or the page isn't on the reading list."""
+        address = self.config.ratings
+        rounds = rounds_without_scores(read_silver(self.lake, MATCH_RATINGS)) if address is not None else []
+        if address is None or not rounds:
+            return []
+        fetcher = self.fetcher()
+        reports = []
+        for round in rounds:
+            started = self.clock()
+            page = self._ratings_page(fetcher, address, round)
+            reports.append(
+                CollectReport(started_at=started, finished_at=self.clock(), round=round, pages=[page])
+            )
+        return reports
 
     def _ratings_page(self, fetcher: Fetcher, address: str, round: int) -> PageReport:
         return self._page(

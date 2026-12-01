@@ -205,6 +205,17 @@ class Rated:
     """Minutes played after coming on."""
     off_after: int | None = None
     unused: bool = False
+    marks: tuple[tuple[str, str], ...] = ()
+    """His events as the page marks them: each mark's icon class and its title, "1 Goal Segnato su Azione"
+    (mvp-scoreline C4)."""
+
+
+def _bonus(player: Rated) -> str:
+    marks = "".join(
+        f'<span class="{icon} tip" data-toggle="tooltip" data-original-title="{title} "> </span>'
+        for icon, title in player.marks
+    )
+    return f'<span class="prb-bonus">{marks}</span>' if marks else ""
 
 
 def _rated_row(player: Rated) -> str:
@@ -243,7 +254,7 @@ def _rated_row(player: Rated) -> str:
         f'<tr class="{row}"> <th scope="row" class="prb-tabella__chi"> '
         f"<span class='role role-{player.role.lower()}'>{player.role}</span> "
         f'<span class="prb-nome">{player.surname}<small>{player.initial}</small></span> '
-        f'<span class="prb-tabellino"> {mark} </span> </th> {"".join(cells)} </tr>'
+        f'<span class="prb-tabellino"> {mark} {_bonus(player)} </span> </th> {"".join(cells)} </tr>'
     )
 
 
@@ -258,9 +269,28 @@ def _rated_table(caption: str, players: Sequence[Rated]) -> str:
     )
 
 
-def ratings_page(round: int, matches: Sequence[tuple[str, str, Sequence[Rated], Sequence[Rated]]]) -> str:
+def _score(shown: tuple[int, int] | str) -> str:
+    """A match's score in its header: over, still being played, or over with a score that can't be read."""
+    if shown == "live":
+        return (
+            '<p class="prb-incontro__punteggio">0<span>:</span>0</p> '
+            '<p class="prb-incontro__stato prb-incontro__stato--live">In corso</p> '
+        )
+    home, away = ("\u2013", "\u2013") if isinstance(shown, str) else shown
+    return (
+        f'<p class="prb-incontro__punteggio">{home}<span>:</span>{away}</p> '
+        '<p class="prb-incontro__stato prb-incontro__stato--chiusa">Terminata</p> '
+    )
+
+
+def ratings_page(
+    round: int,
+    matches: Sequence[tuple[str, str, Sequence[Rated], Sequence[Rated]]],
+    scores: Sequence[tuple[int, int] | str] | None = None,
+) -> str:
     """Fantacalcio-Online's round ratings page: a tab per match, its clubs and score in the header, then a
-    section per club with the players who started and those on the bench, each desk's rating in a column."""
+    section per club with the players who started and those on the bench, each desk's rating in a column.
+    Each match's score is 1-0, over, unless `scores` gives it: a score, "live" or "unreadable"."""
     panes = []
     for number, (home, away, home_players, away_players) in enumerate(matches):
         sections = "".join(
@@ -278,8 +308,7 @@ def ratings_page(round: int, matches: Sequence[tuple[str, str, Sequence[Rated], 
         panes.append(
             f'<div class="tab-pane" id="lineup-{number}" role="tabpanel"> <header class="prb-incontro"> '
             f'<div class="prb-incontro__lato"> <a class="prb-incontro__nome" href="#">{home}</a> </div> '
-            '<div class="prb-incontro__centro"> <p class="prb-incontro__punteggio">1<span>:</span>0</p> '
-            '<p class="prb-incontro__stato prb-incontro__stato--chiusa">Terminata</p> '
+            f'<div class="prb-incontro__centro"> {_score(scores[number] if scores else (1, 0))}'
             '<p class="prb-incontro__data">08/11/2026 20:45</p> </div> '
             '<div class="prb-incontro__lato prb-incontro__lato--ospite"> '
             f'<a class="prb-incontro__nome" href="#">'

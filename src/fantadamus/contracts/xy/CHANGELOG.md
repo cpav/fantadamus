@@ -130,6 +130,12 @@ Headings are `## <Contract> <version> (<date>)`.
 - First version: each club's banned players, with the rounds they miss where the page names them, and those one
   booking from a ban, from Fantacalcio.it's suspended-and-diffidati page (mvp-sources R3.1).
 
+## RatingsPayload 1.1.0 (2026-12-01)
+
+- `MatchRatings` gains `home_goals` and `away_goals`, both or neither: the final score, once the page says the
+  match is over. `PlayerRatings` gains `goals`, his goals from the page's marks, penalties among them; None on a
+  read before this version (`mvp-scoreline` C4). Additive: every earlier payload still holds.
+
 ## RatingsPayload 1.0.0 (2026-11-15)
 
 - First version: a round's matches from Fantacalcio-Online's round ratings page, each player who played with his
