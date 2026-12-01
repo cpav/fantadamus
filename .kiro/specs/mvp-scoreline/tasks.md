@@ -63,14 +63,21 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
 
 - [ ] 3. The score and each player's goals from the ratings page
   - Branch: `feat/sl-3-scores` · Depends on: none · ADRs: ADR-0007 (amended with this design)
-  - [ ] 3.1 `RatingsPayload` 1.1.0 with its changelog entry. The reader reads the score and each player's goals from the
+  - [x] 3.1 `RatingsPayload` 1.1.0 with its changelog entry. The reader reads the score and each player's goals from the
     marks' titles. `MatchRatingRow` gains the three columns, and the rows version goes up.
     - _Requirements: R3.1_
     - _Test: **AT-4** `tests/acceptance/scoreline/test_page.py::test_at4_score_and_goals`,
       `::test_at4_a_match_not_over`, `::test_at4_a_keepers_goals_conceded_dont_count`;
       `tests/property/scoreline/test_page.py::test_p5_marks_read_back`;
       `tests/contract/ratings/` on the synthetic pages_
-  - [ ] 3.2 `fantadamus collect --scores` reads each round's page once if a match in it lacks its score, at the
+    - Built as: the contract tests are `tests/acceptance/scoreline/test_page.py::test_at4_a_score_needs_both_sides`
+      and the schema snapshot, through `scripts.checks.contracts`. The synthetic page (`tests/sources_pages.py`)
+      gains a score per match and each player's marks. A score that can't be read on a page that says the match
+      is over is noted as a problem.
+    - Earlier tests that change with the version: `tests/contract/test_sources_contracts.py::test_ratings_payload`
+      names 1.1.0, and the season the budget tests time (`tests/season.py`) gives its ratings rows the three new
+      columns.
+  - [x] 3.2 `fantadamus collect --scores` reads each round's page once if a match in it lacks its score, at the
     collector's pace, and logs each run.
     - _Requirements: R3.2_
     - _Test: **AT-5** `tests/acceptance/scoreline/test_scores.py::test_at5_each_round_once`,

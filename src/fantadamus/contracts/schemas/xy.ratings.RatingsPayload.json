@@ -45,11 +45,40 @@
             "title": "Away",
             "type": "string"
           },
+          "away_goals": {
+            "anyOf": [
+              {
+                "maximum": 15,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Away Goals"
+          },
           "home": {
             "maxLength": 60,
             "minLength": 1,
             "title": "Home",
             "type": "string"
+          },
+          "home_goals": {
+            "anyOf": [
+              {
+                "maximum": 15,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "The final score, once the page says the match is over",
+            "title": "Home Goals"
           },
           "players": {
             "items": {
@@ -82,6 +111,21 @@
             "minLength": 1,
             "title": "Club",
             "type": "string"
+          },
+          "goals": {
+            "anyOf": [
+              {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "His goals from the page's marks, penalties among them; None on a read before 1.1.0",
+            "title": "Goals"
           },
           "minutes": {
             "anyOf": [
@@ -161,5 +205,5 @@
     "title": "RatingsPayload",
     "type": "object"
   },
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

@@ -44,9 +44,9 @@ injuries = "https://www.fantacalcio.it/infortunati-serie-a"
 injuries_enabled = true
 suspensions = "https://www.fantacalcio.it/squalificati-e-diffidati-campionato-serie-a"
 suspensions_enabled = true
-# Fantacalcio-Online's round ratings page: three desks' base ratings, per match (mvp-sources C6), read the morning
-# after each round and when a round is scored. Set `ratings_enabled = false` to switch it off: Claude then reads
-# it through read_page.
+# Fantacalcio-Online's round ratings page: three desks' base ratings, per match (mvp-sources C6), with each
+# match's final score and each player's goals (mvp-scoreline C4), read the morning after each round and when a
+# round is scored. Set `ratings_enabled = false` to switch it off: Claude then reads it through read_page.
 ratings = "https://www.fantacalcio-online.com/it/serie-a/2026-2027/voti/{round}-giornata"
 ratings_enabled = true
 

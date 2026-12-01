@@ -1,6 +1,6 @@
 """`RatingsPayload`: a round's base ratings from three desks, from Fantacalcio-Online's round ratings page
-(mvp-sources design C6; R4.2). Evidence for the rating constants and for the raters' bias; no answer prices
-it."""
+(mvp-sources design C6; R4.2), with each match's final score and each player's goals (mvp-scoreline C4).
+Evidence for the rating constants, the raters' bias and the values per goal; no answer prices it."""
 
 from __future__ import annotations
 
@@ -35,6 +35,12 @@ class PlayerRatings(Part):
     ratings: list[DeskRating] = Field(
         max_length=3, description="Each desk that has published: a desk that hasn't is left out"
     )
+    goals: int | None = Field(
+        default=None,
+        ge=0,
+        le=10,
+        description="His goals from the page's marks, penalties among them; None on a read before 1.1.0",
+    )
 
     @model_validator(mode="after")
     def _each_desk_once(self) -> Self:
@@ -45,7 +51,17 @@ class PlayerRatings(Part):
 class MatchRatings(Part):
     home: Name
     away: Name
+    home_goals: int | None = Field(
+        default=None, ge=0, le=15, description="The final score, once the page says the match is over"
+    )
+    away_goals: int | None = Field(default=None, ge=0, le=15)
     players: list[PlayerRatings] = Field(max_length=60)
+
+    @model_validator(mode="after")
+    def _a_whole_score(self) -> Self:
+        if (self.home_goals is None) != (self.away_goals is None):
+            raise ValueError(f"{self.home} v {self.away}: a score needs both sides' goals")
+        return self
 
     @model_validator(mode="after")
     def _their_clubs(self) -> Self:
@@ -59,7 +75,7 @@ class MatchRatings(Part):
 class RatingsPayload(Contract):
     """A round's players with each desk's base rating."""
 
-    __version__ = "1.0.0"
+    __version__ = "1.1.0"
 
     round: int = Field(ge=1, le=38)
     matches: list[MatchRatings] = Field(min_length=1, max_length=10)
