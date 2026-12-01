@@ -31,6 +31,7 @@ from fantadamus.engine.constants import (
     USUAL_MANTRA_ROLE,
     VOTE_BASELINE,
     VOTE_WEIGHT,
+    XG_RANGE,
     YELLOW_PRIOR,
     YELLOW_WEIGHT,
     RolePriors,
@@ -103,7 +104,10 @@ class Comparison(BaseModel):
     flip_p_start: float | None
     """The leader's p_start below which the order changes; None if only not playing would change it."""
     flip_team_xg: float | None
-    """His team xG below which the order changes; None if no team xG would."""
+    """His team xG below which the order changes, his vote following it; None if no team xG would."""
+    flip_opponent_xg: float | None = None
+    """His opponent's xG above which the order changes, his vote following it; searched only once his role
+    has a value per goal conceded, so None until then (mvp-scoreline C8)."""
 
 
 def priors(role: Role, mantra_role: str | None) -> RolePriors:
@@ -283,9 +287,13 @@ def compare(a: OutfieldInputs, b: OutfieldInputs, scoring: Scoring) -> Compariso
     def worth(player: OutfieldInputs) -> OutfieldValue:
         return value(player, scoring)
 
+    conceded, _ = scoreline_values(leader.role)
     return Comparison(
         values=values,
         verdict=result,
         flip_p_start=flip(leader, worth, "p_start", 0.01, trailer.key),
         flip_team_xg=flip(leader, worth, "team_xg", 0.0, trailer.key),
+        flip_opponent_xg=flip(leader, worth, "opponent_xg", XG_RANGE[1], trailer.key)
+        if conceded and leader.opponent_xg is not None
+        else None,
     )

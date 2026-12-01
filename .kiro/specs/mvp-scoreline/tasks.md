@@ -110,20 +110,23 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
     - _Test: **AT-7** `tests/acceptance/scoreline/test_proposal.py::test_at7_the_set_and_keeper_beta_listed`; the changed
       `tests/acceptance/recalibrate/test_checks.py::test_at5_what_waits` (the design's open point 3)_
 
-- [ ] 5. The answers show it
+- [x] 5. The answers show it
   - Branch: `feat/sl-5-answers` · Depends on: 1 · ADRs: none
-  - [ ] 5.1 Comparisons and outlooks carry `value.scoreline` and the club's usual goals, and the two tools'
+  - [x] 5.1 Comparisons and outlooks carry `value.scoreline` and the club's usual goals, and the two tools'
     descriptions say how to show them. The agent prompt is unchanged.
     - _Requirements: R4.1, R4.4_
     - _Test: **AT-8** `tests/acceptance/scoreline/test_answers.py::test_at8_the_fixture_line`,
       `::test_at8_the_prompt_unchanged`, `::test_at8_the_lineup_keeps_its_shape`_
-  - [ ] 5.2 The flip on the opponent's expected goals for outfield players, searched when his role's conceded value
+  - [x] 5.2 The flip on the opponent's expected goals for outfield players, searched when his role's conceded value
     isn't 0, and the team's xG flip moving the vote.
     - _Requirements: R4.2_
     - _Test: **AT-8** `::test_at8_the_flip_moves_the_match`, `::test_at8_no_flip_with_the_values_at_0`_
-  - [ ] 5.3 The card's `defence_scoreline`, once a side, within 15 KB.
+  - [x] 5.3 The card's `defence_scoreline`, once a side, within 15 KB.
     - _Requirements: R4.3_
     - _Test: **AT-8** `::test_at8_the_card_shows_each_defence`; the card budget tests in `tests/acceptance/cards/`_
+    - 2026-12-01, on the copy of the owner's lake recorded in task 1, every answer asked again with this task's
+      code. 29 are identical. In 36, only new fields at 0 differ. In 41, the only changes are this slice's new
+      fields: the club's usual goals from the table, and the keepers' terms. `--compare --fields` exits 0.
 
 - [ ] 6. The real proposal, the approved set and this slice's sign-off
   - Branch: `feat/sl-6-approved` · Depends on: 2, 4, 5 · ADRs: none
