@@ -1,6 +1,6 @@
 # Design Document: `mvp-scoreline` (after Phase 2, before Phase 3)
 
-Status: **Draft, awaiting the owner's approval** · From the approved [requirements](requirements.md) (2026-12-01, all
+Status: **Approved by the owner, 2026-12-01**, with its three open points ("Approve all three") · From the approved [requirements](requirements.md) (2026-12-01, all
 three recommendations)
 
 ## Overview
@@ -280,6 +280,8 @@ Tasks 1 to 5 move no number. They merge once round 14's deadline has passed (Fri
 is answered on today's code with the approved cameo share. Task 6's values come for round 15 at the earliest.
 
 ## Open points for the owner
+
+All three approved with the design on 2026-12-01, as recommended ("Approve all three").
 
 1. **R5.3's "identical".** The comparison leaves out the new fields: `scoreline`, the club's usual goals and
    `defence_scoreline`. Until values are approved they hold 0 and the table's figures, and every other byte is compared.
