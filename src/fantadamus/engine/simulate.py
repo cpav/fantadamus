@@ -41,6 +41,7 @@ from fantadamus.engine.outfield import (
     penalty_goals,
     penalty_misses,
     priors,
+    scoreline_values,
 )
 from fantadamus.engine.points import PENALTIES_SAVED, event_points, rare_points
 from fantadamus.engine.rank import Scoring
@@ -81,6 +82,12 @@ class Outfielder:
     defends: bool = False
     """Whether the league scores his role's clean sheets or goals conceded."""
     role: Role = "A"
+    conceded_vote: float = 0.0
+    """What each goal his team concedes in a drawn round takes from his vote (mvp-scoreline C3)."""
+    scored_vote: float = 0.0
+    """And what each goal it scores adds, beyond his own goals' lift."""
+    vote_noise: float = VOTE_NOISE
+    """His own noise: today's spread less the drawn score's share of it, never below 0."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,12 +111,19 @@ def outfield_player(
     player_id: int, inputs: OutfieldInputs, value: OutfieldValue, scoring: Scoring, side: Side | None
 ) -> Outfielder:
     prior = priors(inputs.role, inputs.mantra_role)
+    conceded, scored = scoreline_values(inputs.role) if side is not None else (0.0, 0.0)
+    against = inputs.opponent_xg if inputs.opponent_xg is not None else inputs.league_goals_per_match
+    # Each side's goals are a Poisson count: the drawn score's share of his vote's spread (mvp-scoreline C3).
+    share = conceded * conceded * against + scored * scored * inputs.team_xg
     return Outfielder(
         player_id=player_id,
         side=side,
         p_start=value.p_start,
         p_cameo=inputs.p_cameo,
-        lowered_vote=value.expected_vote - GOAL_VOTE_LIFT * value.e_goals,
+        lowered_vote=value.expected_vote
+        - GOAL_VOTE_LIFT * value.e_goals
+        + conceded * against
+        - scored * inputs.team_xg,
         per_goal=value.goal_share * prior.minutes,
         per_assist=value.assist_share * prior.minutes,
         cameo_per_goal=value.goal_share * MINUTES_CAMEO if prior.priced_cameo else 0.0,
@@ -125,6 +139,9 @@ def outfield_player(
         ),
         defends=inputs.opponent_xg is not None and bool(scoring.clean_sheet or scoring.goal_conceded),
         role=inputs.role,
+        conceded_vote=conceded,
+        scored_vote=scored,
+        vote_noise=math.sqrt(max(VOTE_NOISE**2 - share, 0.0)) if share else VOTE_NOISE,
     )
 
 
@@ -150,11 +167,15 @@ def outfield_points(
     assists: int,
     yellow: bool,
     conceded: int | None = None,
+    *,
+    against: int = 0,
+    team_goals: int = 0,
 ) -> float:
     """A starter's score: his vote plus noise, lifted by each goal, and his events. `conceded` is his team's
-    goals against, where the league scores them for his role."""
+    goals against, where the league scores them for his role; `against` and `team_goals` are his match's drawn
+    score, which his vote follows (mvp-scoreline C3)."""
     return (
-        _outfield_vote(player, noise, open_goals + penalties)
+        _outfield_vote(player, noise, open_goals + penalties, against, team_goals)
         + player.rare
         + event_points(
             player.scoring,
@@ -177,9 +198,18 @@ def keeper_points(keeper: Keeper, noise: float, conceded: int) -> float:
     )
 
 
-def _outfield_vote(player: Outfielder, noise: float, scored: int) -> float:
-    """His pure vote: his rating without bonuses or maluses, lifted by each goal he scores."""
-    return player.lowered_vote + noise + GOAL_VOTE_LIFT * scored
+def _outfield_vote(
+    player: Outfielder, noise: float, scored: int, against: int = 0, team_goals: int = 0
+) -> float:
+    """His pure vote: his rating without bonuses or maluses, lifted by each goal he scores, and moved by his
+    match's drawn score at his role's values (mvp-scoreline C3)."""
+    return (
+        player.lowered_vote
+        + noise
+        + GOAL_VOTE_LIFT * scored
+        - player.conceded_vote * against
+        + player.scored_vote * team_goals
+    )
 
 
 def _keeper_vote(keeper: Keeper, noise: float, conceded: int) -> float:
@@ -283,7 +313,12 @@ def draw_marked(
         for index, player in enumerate(outfield):
             if state[index] == _STARTS:
                 penalties = _poisson(penalty_limits[index], draw) if player.penalties else 0
-                noise = gauss(0.0, VOTE_NOISE)
+                noise = gauss(0.0, player.vote_noise)
+                team_goals, against = (
+                    (goals[player.side[0]][player.side[1]], goals[player.side[0]][1 - player.side[1]])
+                    if player.side is not None
+                    else (0, 0)
+                )
                 scores[player.player_id] = outfield_points(
                     player,
                     noise,
@@ -291,14 +326,14 @@ def draw_marked(
                     penalties,
                     assists[index],
                     draw() < player.p_yellow,
-                    goals[player.side[0]][1 - player.side[1]]
-                    if player.defends and player.side is not None
-                    else None,
+                    against if player.defends and player.side is not None else None,
+                    against=against,
+                    team_goals=team_goals,
                 )
                 if marking:
                     scored = open_goals[index] + penalties
                     marks[player.player_id] = Mark(
-                        player.role, _outfield_vote(player, noise, scored), scored > 0
+                        player.role, _outfield_vote(player, noise, scored, against, team_goals), scored > 0
                     )
             elif state[index] == _COMES_ON:
                 cameo = _cameo_points(player, open_goals[index], draw)

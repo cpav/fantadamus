@@ -45,19 +45,24 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
     - Built as: `expected_vote` still returns the vote, with the term passed in, and `scoreline_term` gives the term.
       So the earlier callers and hand-worked tests stay as they are.
 
-- [ ] 2. The simulation's votes follow the drawn score
+- [x] 2. The simulation's votes follow the drawn score
   - Branch: `feat/sl-2-simulated-votes` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 Before any change, record the scores a seeded simulation draws today, so the test can see that nothing
+  - [x] 2.1 Before any change, record the scores a seeded simulation draws today, so the test can see that nothing
     moves.
     - _Requirements: R2.3_
     - _Test: **AT-3** `tests/acceptance/scoreline/test_simulation.py::test_at3_today_with_the_values_at_0`_
-  - [ ] 2.2 `Outfielder` gains `conceded_vote`, `scored_vote` and `vote_noise`. The vote follows the drawn score and
+    - Recorded on 2026-12-01 with task 1's code: every score and mark of 400 seeded rounds of a seven-player lineup,
+      under the `start_values` fixture, each number rounded to six decimals, hashed to `8f7082f578b2f700`. The
+      maths library's last bit differs between macOS and Linux, so the first, unrounded digest failed on CI. The
+      same hash comes back with this task's code, on both. With no value set, a starter's own noise is
+      `VOTE_NOISE` itself, not the square root of its square.
+  - [x] 2.2 `Outfielder` gains `conceded_vote`, `scored_vote` and `vote_noise`. The vote follows the drawn score and
     the marks read it.
     - _Requirements: R2.1, R2.2_
     - _Test: **AT-3** `::test_at3_one_defence_moves_together`, `::test_at3_two_sides_move_apart`,
       `::test_at3_each_spread_kept`; `tests/property/scoreline/test_simulation.py::test_p3_mean_and_spread_kept`;
       `tests/unit/scoreline/test_simulation.py::test_the_noise_is_clamped_at_0`_
-  - [ ] 2.3 The season-size budgets hold.
+  - [x] 2.3 The season-size budgets hold.
     - _Requirements: R2.4_
     - _Test: the budget tests of `tests/acceptance/store/` (AT-5 of `mvp-store`), unchanged_
 
