@@ -1,13 +1,17 @@
 """The `fantadamus` command line.
 
-fantadamus serve run the advisor's MCP server on stdio, for Claude Desktop (ADR-0005) fantadamus collect read
-the round page now and store its facts; `--due` only if something is past its cadence (the schedule, C7), and
-score a finished round, then check whether what it stored changes the user's call (mvp-alerts C7); `--report`
-shows the last run (C10) fantadamus alerts print the alerts sent and the calls kept; `--test` sends a sample
-fantadamus calibrate print a finished round's report, scoring it if it hasn't been; `--again` recomputes it
-fantadamus recalibrate propose new starting values from the stored calibration sets, changing nothing
-(mvp-recalibrate C8) fantadamus rebuild write every silver table again from bronze, or one with `--table`;
-it reads no page (mvp-store C4)"""
+- `serve`: run the advisor's MCP server on stdio, for Claude Desktop (ADR-0005).
+- `collect`: read the round page and Fantacalcio.it's statistics, penalty-takers and table pages now, and
+  store their facts; `--round` picks the round, `--fact` reads only the page that carries one fact. With
+  `--due` it reads only what is past its cadence (the schedule, C7), scores a finished round, then checks
+  whether what it stored changes the user's call (mvp-alerts C7). `--report` shows the last run (C10).
+- `alerts`: print the alerts sent and the calls kept; `--test` sends a sample notification.
+- `calibrate`: print a finished round's report, scoring it if it hasn't been; `--again` scores it again.
+- `recalibrate`: propose new starting values from the stored calibration sets, changing nothing
+  (mvp-recalibrate C8).
+- `rebuild`: write every silver table again from bronze, or one with `--table`; it reads no page
+  (mvp-store C4).
+"""
 
 from __future__ import annotations
 
