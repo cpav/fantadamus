@@ -3,10 +3,13 @@
 - **Status:** Accepted by the owner, 2026-11-12 ("Approve all", with the `mvp-sources` design)
 - **Deciders:** the owner
 - **Amends:** ADR-0006 (Fantadamus fetches the round's facts itself): five more pages, on the same rules
-- **Specs affected:** `mvp-sources`
+- **Specs affected:** `mvp-sources`; `mvp-scoreline` (the ratings page's scores and goals)
 - **Note, 2026-11-13:** Wikipedia's robots.txt turns away `/w/`, where the MediaWiki API is, so our fetcher would refuse it.
   The same raw wikitext is served at `/wiki/{title}?action=raw`, which robots.txt allows; the pages are read there
   (checked with the fetcher's own rules: all four pages returned their wikitext, every match in a `Football box`).
+- **Note, 2026-12-01 (`mvp-scoreline`, approved with its design):** from the same ratings page, Fantadamus also
+  keeps each match's final score and each player's goals, read from the page's marks; the page, its terms and its
+  cadence are unchanged. Each round already played is read once more for them (`fantadamus collect --scores`).
 
 ## Context
 
@@ -38,7 +41,7 @@ per host, an identifying user agent), and each has a switch that hands it back t
 | Wikipedia's 2026–27 Champions League, Europa League and Conference League league-phase pages, and the 2026–27 Coppa Italia page, read as raw wikitext at `/wiki/{title}?action=raw` (see the note) | CC BY-SA, with attribution | Allowed under `/wiki/`; `/w/`, the API's, is not | Each match as a `Football box` template: its date, its kickoff in Italian time, both clubs and the score; matches to come already listed | Weekly, and daily in a week with a match |
 | Fantacalcio.it's injured page, `/infortunati-serie-a` | The terms risk the owner accepted for the MVP (ADR-0004) | Allowed | In the HTML, by club: each player with a sentence on his injury and his expected return | Daily; twice a day in the last 48 hours before a round |
 | Fantacalcio.it's suspended-and-diffidati page, `/squalificati-e-diffidati-campionato-serie-a` | As above | Allowed | In the HTML, by club: who's banned and for which round, and who's one booking from a ban | As above |
-| Fantacalcio-Online's round ratings page, `/it/serie-a/2026-2027/voti/{n}-giornata` | Personal use with attribution, per its terms | Allowed for everyone; its header warns that Cloudflare may block AI agents at the edge, which the fetcher treats as blocked | In the HTML: each player's base rating from three desks (Fantacalcio.it, Roma, Torino), and when he came on or off | The morning after each round, and when a round is scored |
+| Fantacalcio-Online's round ratings page, `/it/serie-a/2026-2027/voti/{n}-giornata` | Personal use with attribution, per its terms | Allowed for everyone; its header warns that Cloudflare may block AI agents at the edge, which the fetcher treats as blocked | In the HTML: each player's base rating from three desks (Fantacalcio.it, Roma, Torino), and when he came on or off; each match's final score and each player's goals, from its marks (2026-12-01) | The morning after each round, and when a round is scored |
 
 The pages' text is never stored: each reader keeps structured facts only, with the page's address (ADR-0005,
 guardrail 4). The injury sentences become a kind, a body part and a return window; what a reader can't place is kept as
