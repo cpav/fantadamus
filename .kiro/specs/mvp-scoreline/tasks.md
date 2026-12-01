@@ -150,11 +150,15 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
   - [ ] 6.2 **Owner:** read the proposal and approve or turn down the set and `KEEPER_BETA`.
     - _Requirements: R3.5_
     - _Test: **AT-7**, recorded in the slice report_
-  - [ ] 6.3 The approved values in `engine/constants.py`, `FIXTURE_EFFECT` at 0 if the set is approved, the calibration
-    log entry and the `start_values` fixture. Merged between one round's last match and the next round's alert window.
+  - [ ] 6.3 The approved values in `engine/constants.py`, the calibration log entry and the `start_values` fixture. A role
+    whose values are approved drops the fixture term (`outfield.fixture_effect`), and the proposal checks each role
+    before kickoff on its own (the owner's amendment, 2026-12-01). Merged between one round's last match and the next
+    round's alert window: before round 14's, Thursday 3 December, 20:45 Rome.
     - _Requirements: R1.5, R3.5_
     - _Test: **AT-7** `tests/acceptance/scoreline/test_proposal.py::test_at7_the_log_has_the_values`;
-      `tests/unit/scoreline/test_values.py::test_the_values_start_at_0`, on the fixture_
+      `tests/unit/scoreline/test_values.py::test_the_values_start_at_0`, on the fixture;
+      `tests/unit/scoreline/test_values.py::test_a_role_with_values_drops_the_fixture_term`;
+      `tests/acceptance/scoreline/test_fit.py::test_at6_each_role_before_kickoff_on_its_own`_
   - [ ] 6.4 What the values move on the last scored round's stored facts at its lock: the owner's lineup and the round's
     cards, counts and averages only.
     - _Requirements: R3.6_

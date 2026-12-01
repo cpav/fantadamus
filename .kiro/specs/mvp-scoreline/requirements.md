@@ -90,14 +90,16 @@ how his club usually does, so that a fixture moves the call by what it is worth.
 - **R1.1** WHEN the engine prices an outfield player's expected vote, THE SYSTEM SHALL take his season average net of his
   club's usual goals for and against at his role's values per goal. It SHALL shrink that toward the role's baseline with
   today's weight, n / (n + 10), and add the scoreline term from the match's expected goals.
-- **R1.2** The scoreline term SHALL take the place of `FIXTURE_EFFECT`. Nothing else in a player's value changes: his
-  bonuses, his yellow cards, his cameo or the chances that he plays.
+- **R1.2** The scoreline term SHALL take the place of `FIXTURE_EFFECT` for a role whose values are set; a role whose
+  values are 0 keeps `FIXTURE_EFFECT` (the owner's amendment, 2026-12-01). Nothing else in a player's value changes:
+  his bonuses, his yellow cards, his cameo or the chances that he plays.
 - **R1.3** Each role (P, D, C, A) SHALL have its own values per goal conceded and per goal scored. A player's value per
   goal scored SHALL leave out his own goals, which `GOAL_VOTE_LIFT` already prices.
 - **R1.4** Keepers SHALL keep §A6's formula. `KEEPER_BETA` becomes their value per goal conceded, fitted and proposed
   with the others.
 - **R1.5** The values per goal SHALL start at 0 and `FIXTURE_EFFECT` SHALL stay at 0.3, so that the slice changes no
-  number until the owner approves values. An approved set changes `FIXTURE_EFFECT` to 0 in the same change.
+  number until the owner approves values. A role whose values are approved drops `FIXTURE_EFFECT` in the same change;
+  the others keep it at 0.3 (the owner's amendment, 2026-12-01).
 
 ### Requirement 2: The simulation's votes follow the drawn score
 
@@ -125,7 +127,7 @@ changed only when I approve them.
   effect. Each value SHALL come with its sample and its 90% interval.
 - **R3.4** Each value SHALL be checked where it wasn't fitted, one round held out at a time, as `mvp-recalibrate` R6
   checks every value. On the rounds with odds held before kickoff, the check SHALL compare the rating's error with
-  today's `FIXTURE_EFFECT`. A value SHALL be proposed only with 1,500 rated players whose match's score is known
+  today's `FIXTURE_EFFECT`, one role at a time (the owner's amendment, 2026-12-01). A value SHALL be proposed only with 1,500 rated players whose match's score is known
   (`MINIMUM_SAMPLE["ratings"]`), and only if it helps wherever it was held out.
 - **R3.5** `fantadamus recalibrate` SHALL list the values with their evidence and checks, and change nothing. An approved
   set SHALL land as a pull request with its entry in the calibration log, between one round's last match and the next
@@ -211,3 +213,19 @@ All three decided by the owner on 2026-12-01, as recommended ("Approve all three
      each player's own noise trimmed so that his spread stays at today's.
    - **The alternative** is to do it later; until then a lineup built on one defence shows its thresholds as if its
      players were independent.
+
+### Amendment, 2026-12-01: defenders only, for round 14
+
+Task 6.1's proposal, on rounds 1 to 13 (2,844 rated starters with their match's score), as the owner read it:
+
+- **Defenders** pass every check: −0.310 per goal conceded (90%: 0.289 to 0.331) and +0.112 per goal scored (0.089 to
+  0.136), better in 13 of 13 held-out rounds, and before kickoff better than today's term in rounds 12 and 13.
+- **Midfielders** pass held out (0.178 each way) but gain nothing before kickoff; **forwards** fail held out (11 of 13),
+  and before kickoff today's term beats them.
+- **The set**, as the design had it (`FIXTURE_EFFECT` to 0 for everyone), fails before kickoff: better in round 12,
+  worse in 13. **`KEEPER_BETA`**'s refit (0.133) fails its check (10 of 13), so it stays 0.35.
+
+The owner chose (2026-12-01): **defenders only**, so that a role whose values are approved drops the fixture term and
+the others keep it, each role checked before kickoff on its own (R1.2, R1.5, R3.4 above). And **now, for round 14**:
+the values land before round 14's alert window (Thursday 3 December, 20:45 Rome), so round 14 is answered with both the
+cameo share and the defenders' values, and the cameo share gets no round of its own.
