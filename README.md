@@ -66,6 +66,9 @@ installed and `mvp-fixes` fixed the five faults it found. The owner took the rep
 Phase 3, which starts by making the gate faster and runs on the platform [`tech.md`](.kiro/steering/tech.md) now names, both
 from the [review before going online](docs/reports/review-before-phase-3.md). In between, `mvp-next-round` made the
 schedule find each round by itself, signed off on 2026-11-26 ([report](docs/reports/slice-mvp-next-round.md)).
+Before Phase 3, one more slice: `mvp-scoreline`, in which a player's expected rating follows his match's expected
+score, measured from his club's usual ([requirements](.kiro/specs/mvp-scoreline/requirements.md), approved on
+2026-12-01).
 
 | Phase | Builds | Status |
 |---|---|---|
