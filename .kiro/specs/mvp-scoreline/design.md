@@ -89,8 +89,11 @@ Until then, every value is 0 and `FIXTURE_EFFECT` stays at 0.3, so every number 
   prior   = 6.0 + c × L − s × L                  an average player, club and match
   own     = MV + c × A − s × F                   his average with his club's usual goals taken out
   skill   = prior + w × (own − prior)            shrunk as today
-  vote    = skill − c × a + s × f + FIXTURE_EFFECT × (P(win) − P(loss))
+  vote    = skill − c × a + s × f + FIXTURE_EFFECT × (P(win) − P(loss))     only where c = s = 0
   ```
+
+  - **A role whose values are set drops the fixture term**; a role whose values are 0 keeps it at 0.3 (the owner's
+    amendment, 2026-12-01). `outfield.fixture_effect(role)` gives it, read when it's called.
 
   - With c = s = 0 it is today's formula, exactly.
   - With a long record it is `MV − c × (a − A) + s × (f − F)`: this match measured from his club's usual.
@@ -170,16 +173,16 @@ Until then, every value is 0 and `FIXTURE_EFFECT` stays at 0.3, so every number 
   - `Calibrator.kickoff_votes(round)` rebuilds, for each starter in the round's set with the league's rating, his model
     inputs at his match's kickoff from stored facts, as `_score_match` does, and reads no page. It returns his rating,
     today's expected vote and the new one's inputs.
-  - On each such round, today's expected vote and the new one (with the values fitted without that round) are scored by
-    mean squared error, as a `RatingFold` named "before kickoff, round n".
+  - On each such round, today's expected vote and the new one (with the values fitted without that round, and without
+    the fixture term) are scored by mean squared error for each outfield role's starters on their own, as a
+    `RatingFold` named "before kickoff, round n" in that role's check (the owner's amendment, 2026-12-01).
   - These are the rounds whose sets hold ratings and whose matches had odds: 12 and 13 today.
 - **When a value is proposed.**
   - With 1,500 rated players whose score is known (all roles, `MINIMUM_SAMPLE["ratings"]`).
-  - Only if every fold improves.
-  - A role whose values fail their check is proposed at 0, saying why: the before-kickoff check decides whether the set
-    still beats today's term.
-- **The proposal** lists one set, "the vote follows the score": each outfield role's two values with their intervals
-  and checks, `FIXTURE_EFFECT` going to 0, and the before-kickoff folds. `KEEPER_BETA` is listed on its own, with its
+  - Only if every fold improves, held out and before kickoff.
+  - A role whose values fail their check is proposed at 0, saying why, and keeps the fixture term.
+- **The proposal** lists each outfield role's two values with their intervals and checks, its before-kickoff folds
+  among them; `FIXTURE_EFFECT` stays 0.3 for the roles whose values are 0. `KEEPER_BETA` is listed on its own, with its
   check. `waiting` drops `FIXTURE_EFFECT` and `KEEPER_BETA` from the ratings' wait, and `fantadamus recalibrate`
   passes `kickoff_votes` for every scored round. It changes nothing (`mvp-recalibrate` R8).
 
@@ -203,8 +206,9 @@ Until then, every value is 0 and `FIXTURE_EFFECT` stays at 0.3, so every number 
 
 - **The `start_values` fixture** sets `FIXTURE_EFFECT` back to 0.3, the six values to 0 and `KEEPER_BETA` to 0.35, for
   the tests worked out by hand.
-- **An approved set** lands as `mvp-cameos`' did: the constants, an entry in the calibration log, and the fixture. It
-  merges between one round's last match and the next round's alert window, which the task's report says.
+- **Approved values** land as `mvp-cameos`' did: the constants, an entry in the calibration log, and the fixture. They
+  merge between one round's last match and the next round's alert window, which the task's report says. A role whose
+  values are approved drops the fixture term; `FIXTURE_EFFECT` stays 0.3 for the others.
 - **What it moves:** the last scored round's stored facts at its lock, replayed with the approved values: the owner's
   lineup and the round's cards, counts and averages only.
 - **The docs:**
@@ -278,6 +282,8 @@ Until then, every value is 0 and `FIXTURE_EFFECT` stays at 0.3, so every number 
 
 Tasks 1 to 5 move no number. They merge once round 14's deadline has passed (Friday 4 December, 20:45), so that round 14
 is answered on today's code with the approved cameo share. Task 6's values come for round 15 at the earliest.
+Amended by the owner on 2026-12-01: every task merged on 1 December, and the defenders' values land before round 14's
+alert window (Thursday 3 December, 20:45 Rome).
 
 ## Open points for the owner
 
@@ -289,6 +295,9 @@ All three approved with the design on 2026-12-01, as recommended ("Approve all t
 2. **What is approved together.** The outfield values are approved as one set, with `FIXTURE_EFFECT` going to 0 in the
    same change. A role whose values fail their check gets 0 in the set, with the reason, and the before-kickoff check
    decides whether the set beats today's term. `KEEPER_BETA` is approved on its own. Recommendation: yes.
+   **Amended by the owner on 2026-12-01**, after task 6.1's proposal: each role is approved on its own, checked before
+   kickoff on its own, and a role whose values are approved drops the fixture term. The owner approved the defenders'
+   values only, landing for round 14 (requirements, "Amendment, 2026-12-01").
 3. **An earlier test that changes.** `mvp-recalibrate` AT-5 lists what waits. `FIXTURE_EFFECT` and `KEEPER_BETA` leave
    the ratings' wait, because this slice fits them. Approving this design approves that change, as `mvp-cameos` did with
    its own. Recommendation: yes.
