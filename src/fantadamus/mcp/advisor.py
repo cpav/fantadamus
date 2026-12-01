@@ -220,6 +220,10 @@ class PlayerAnswer(BaseModel):
     assists: int
     goals_conceded: int | None
     """A keeper's; none where his page didn't say (mvp-roles R3.5)."""
+    club_scored_per_match: float | None = None
+    club_conceded_per_match: float | None = None
+    """His club's usual goals for and against, from the table: what his `value.scoreline` is measured from;
+    None when the table has no match of his club (mvp-scoreline C8)."""
     value: OutfieldValue | KeeperValue
     p_start_confidence: Confidence | None
     """How sure his chance of starting (and of a cameo) is (mvp-collect R5.3)."""
@@ -241,7 +245,8 @@ class PlayerAnswer(BaseModel):
 
 class Flip(BaseModel):
     """What would change the order: an outfield leader's p_start or team xG falling below these (R10.4), or a
-    keeper's opponent's xG rising above this (mvp-roles R4.1)."""
+    keeper's opponent's xG rising above this (mvp-roles R4.1), or an outfield leader's once his role has a
+    value per goal conceded (mvp-scoreline C8)."""
 
     player: str
     p_start_below: float | None = None
@@ -1218,6 +1223,10 @@ class Advisor:
             goals=form.goals,
             assists=form.assists,
             goals_conceded=form.goals_conceded,
+            club_scored_per_match=side.table.goals_for / side.table.played if side.table.played else None,
+            club_conceded_per_match=side.table.goals_against / side.table.played
+            if side.table.played
+            else None,
             value=value,
             p_start_confidence=start_confidence,
             win_confidence=win_confidence,
@@ -1367,6 +1376,7 @@ def _judged(inputs: Sequence[OutfieldInputs | KeeperInputs], scoring: Scoring) -
             player=played.verdict.first,
             p_start_below=played.flip_p_start,
             team_xg_below=played.flip_team_xg,
+            opponent_xg_above=played.flip_opponent_xg,
         )
         return played.verdict, flip
     return None

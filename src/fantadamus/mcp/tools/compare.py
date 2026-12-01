@@ -20,8 +20,10 @@ def register(server: MCPServer, advisor: Advisor) -> None:
         "players of one role with its breakdown; or 'outlooks', each player's breakdown and no verdict for "
         "two roles, since that choice is the formation call. Set odds_unavailable only after looking for the "
         "match odds on the listed "
-        "pages and finding none: the answer then uses regressed team form and says so. as_of replays an "
-        "earlier question."
+        "pages and finding none: the answer then uses regressed team form and says so. "
+        "Each player's value.scoreline is what his match's expected goals, measured from his club's usual "
+        "(club_scored_per_match, club_conceded_per_match), add to or take from his rating: when it isn't 0, "
+        "say it in points as the fixture's part of his rating. as_of replays an earlier question."
     )
     def compare_players(
         first: str, second: str, as_of: AwareDatetime | None = None, odds_unavailable: bool = False

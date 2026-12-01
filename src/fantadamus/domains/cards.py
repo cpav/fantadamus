@@ -27,7 +27,7 @@ from fantadamus.domains.sources import Confidence, of_outlets
 from fantadamus.engine import odds
 from fantadamus.engine.constants import ROTATION_P_START, SCORERS, USUAL_SHARE
 from fantadamus.engine.keepers import KeeperValue, clean_sheet
-from fantadamus.engine.outfield import OutfieldValue
+from fantadamus.engine.outfield import OutfieldValue, scoreline_values
 from fantadamus.league.rules import CLASSIC
 
 OFFICIAL_DUE = dt.timedelta(hours=1)
@@ -53,6 +53,10 @@ class Side(BaseModel):
     p_win: float
     expected_goals: float
     p_clean_sheet: float
+    defence_scoreline: float | None = None
+    """What this match's expected goals, against the side's season, add to or take from a regular defender's
+    expected vote: -c x (a - A) + s x (f - F); 0 with the values at 0, None without a season (mvp-scoreline
+    C8)."""
     """e^-xG of the other side's expected goals, as a keeper's is."""
     season: Season | None
 
@@ -85,24 +89,40 @@ def season(row: TeamSeasonRow | None) -> Season | None:
     )
 
 
+def defence_scoreline(season: Season | None, scored: float, against: float) -> float | None:
+    """A regular defender's scoreline term for a side: its match's expected goals for and against, measured
+    from its season so far, at a defender's values (mvp-scoreline C8)."""
+    if season is None:
+        return None
+    conceded, gained = scoreline_values("D")
+    if not conceded and not gained:
+        return 0.0
+    return -conceded * (against - season.goals_against_per_match) + gained * (
+        scored - season.goals_for_per_match
+    )
+
+
 def match_numbers(xg: TeamXg, home: str, away: str, table: Mapping[str, TeamSeasonRow]) -> MatchNumbers:
     """The match in numbers (C2): the chances `team_xg` gives, each side's clean sheet, and the goals'
     chances where the odds price them; `table`, each club's latest row, only as its season so far."""
     market = odds.model(xg.home_xg, xg.away_xg) if xg.from_odds and xg.totals else None
+    home_season, away_season = season(table.get(home)), season(table.get(away))
     return MatchNumbers(
         home=Side(
             club=home,
             p_win=xg.p_home_win,
             expected_goals=xg.home_xg,
             p_clean_sheet=clean_sheet(xg.away_xg),
-            season=season(table.get(home)),
+            defence_scoreline=defence_scoreline(home_season, xg.home_xg, xg.away_xg),
+            season=home_season,
         ),
         away=Side(
             club=away,
             p_win=xg.p_away_win,
             expected_goals=xg.away_xg,
             p_clean_sheet=clean_sheet(xg.home_xg),
-            season=season(table.get(away)),
+            defence_scoreline=defence_scoreline(away_season, xg.away_xg, xg.home_xg),
+            season=away_season,
         ),
         p_draw=xg.p_draw,
         from_odds=xg.from_odds,
