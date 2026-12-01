@@ -1342,6 +1342,8 @@ def model_inputs(side: PlayerFacts, league: float) -> OutfieldInputs | KeeperInp
         p_start=present.p_start if present else 0.0,
         p_cameo=present.p_cameo if present else 0.0,
         opponent_xg=(xg.away_xg if home else xg.home_xg) if xg else None,
+        club_conceded_per_match=side.table.goals_against / side.table.played if side.table.played else None,
+        league_goals_per_match=league,
     )
 
 

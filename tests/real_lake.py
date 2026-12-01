@@ -259,6 +259,12 @@ EMPTY: tuple[Any, ...] = (None, 0, "", [], {})
 SAFE = re.compile(r"[a-z_][a-z0-9_]*|\[\]")
 """A place that can be printed: a field's own name, or an item of a list. Anything else may be a name."""
 PENALTY_NOTE = re.compile(r"penalties.*(misses the start|miss the start|counted in full)")
+SCORELINE_FIELDS = frozenset(
+    {"scoreline", "club_scored_per_match", "club_conceded_per_match", "defence_scoreline"}
+)
+"""The fields `mvp-scoreline` adds, which its comparison leaves out (its design's open point 1): an
+outfield player's term is 0 until values are approved, the club's usual is the table's, and a keeper's term
+splits the vote he already had."""
 
 
 @dataclass(frozen=True)
@@ -292,8 +298,9 @@ def changes(before: Any, after: Any, path: tuple[str, ...] = ()) -> list[Change]
 
 
 def kind(change: Change) -> str:
-    """What a change is, by its place and never its value: sources, the answer's updated times (the newest and
-    oldest of its sources'), a penalty note, a new field still empty, or anything else, named by its place."""
+    """What a change is, by its place and never its value: sources, the answer's updated times (the newest
+    and oldest of its sources'), a penalty note, a new field still empty, a field `mvp-scoreline` adds, or
+    anything else, named by its place."""
     if "sources" in change.path:
         return "sources"
     if "updated" in change.path:
@@ -302,6 +309,8 @@ def kind(change: Change) -> str:
         return "penalty notes"
     if change.before is ABSENT and change.after in EMPTY:
         return "new fields, empty"
+    if change.before is ABSENT and change.path and change.path[-1] in SCORELINE_FIELDS:
+        return "new fields, mvp-scoreline"
     return "other: " + "/".join(part if SAFE.fullmatch(part) else "…" for part in change.path)
 
 
