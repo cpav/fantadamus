@@ -390,6 +390,17 @@ def waiting(rows: Sequence[SetRow]) -> list[Wait]:
             minimum=MINIMUM_SAMPLE["ratings"],
         ),
         Wait(
+            names=[
+                "CONCEDED_VOTE_D",
+                "CONCEDED_VOTE_C",
+                "CONCEDED_VOTE_A",
+                "SCORED_VOTE_D",
+                "SCORED_VOTE_C",
+                "SCORED_VOTE_A",
+            ],
+            needs="each match's score beside its ratings, from the ratings page (mvp-scoreline task 3)",
+        ),
+        Wait(
             names=["P_START_STARTER", "P_START_BENCH"],
             needs="each outlet's own views against who started, which the sets don't keep yet",
         ),

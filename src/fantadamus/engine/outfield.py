@@ -22,6 +22,7 @@ from fantadamus.engine.constants import (
     CAMEO_RATING,
     DEFENDER_SHARE_WEIGHT,
     FIXTURE_EFFECT,
+    LEAGUE_GOALS_PER_MATCH,
     MINUTES_CAMEO,
     PENALTY_CONVERSION,
     PENALTY_RATE,
@@ -66,7 +67,13 @@ class OutfieldInputs(BaseModel):
     p_cameo: float
     """His chance of coming on, from the outlets. His value's `p_cameo` is his chance of a rating that way."""
     opponent_xg: float | None = None
-    """What his opponents are expected to score: it counts where the league scores his role's clean sheets."""
+    """What his opponents are expected to score: it counts where the league scores his role's clean
+    sheets, and in his scoreline term (mvp-scoreline C2)."""
+    club_conceded_per_match: float | None = None
+    """His club's usual goals against, from the table; None when the table has no match of it, and then
+    his club's usual counts as the league's (mvp-scoreline C2)."""
+    league_goals_per_match: float = LEAGUE_GOALS_PER_MATCH
+    """Each team's goals per match across the league, from the table, as a keeper's (mvp-scoreline C2)."""
 
 
 class OutfieldValue(Option):
@@ -74,6 +81,9 @@ class OutfieldValue(Option):
 
     kind: Literal["outfield"] = "outfield"
     expected_vote: float
+    scoreline: float = 0.0
+    """What his match's expected goals, measured from his club's usual, add to or take from his expected
+    vote: 0 with his role's values at 0 (mvp-scoreline C2)."""
     goal_share: float
     assist_share: float
     e_goals: float
@@ -110,10 +120,55 @@ def cameo_share(role: Role, mantra_role: str | None) -> float:
     return constants.CAMEO_SHARE
 
 
-def expected_vote(rated: int, average: float | None, *, p_win: float, p_loss: float) -> float:
-    """6.0 shrunk toward his average by n / (n + 10), plus 0.3 x (P(win) - P(loss)) (R9.2)."""
+def scoreline_values(role: Role) -> tuple[float, float]:
+    """What each goal his team concedes takes from his vote, and what each goal it scores adds beyond his
+    own goals' lift, by his Classic role (mvp-scoreline C1). A keeper's are `KEEPER_BETA` and nothing
+    (method §A6). They're read when it's called, so that a recalibration or a test sets them in one
+    place."""
+    if role == "P":
+        return constants.KEEPER_BETA, 0.0
+    conceded = {
+        "D": constants.CONCEDED_VOTE_D,
+        "C": constants.CONCEDED_VOTE_C,
+        "A": constants.CONCEDED_VOTE_A,
+    }
+    scored = {"D": constants.SCORED_VOTE_D, "C": constants.SCORED_VOTE_C, "A": constants.SCORED_VOTE_A}
+    return conceded[role], scored[role]
+
+
+def vote_weight(rated: int, average: float | None) -> float:
+    """How much of his own average his expected vote takes: n / (n + 10), and nothing without ratings
+    (R9.2)."""
+    return 0.0 if average is None or not rated else rated / (rated + VOTE_WEIGHT)
+
+
+def scoreline_term(player: OutfieldInputs) -> float:
+    """What his match's expected goals add to or take from his expected vote, measured from his club's usual
+    and shrunk as his average is: -c x ((a - L) - w x (A - L)) + s x ((f - L) - w x (F - L)), with c and s his
+    role's values, a and f the goals expected against and for, A and F his club's usual, L the league's
+    (mvp-scoreline C2). His average less his club's usual, shrunk, then this match: the keepers' shape (§A6).
+    A club's usual that the table doesn't give counts as the league's, and so does a missing opponent's xG."""
+    conceded, scored = scoreline_values(player.role)
+    if not conceded and not scored:
+        return 0.0
+    league = player.league_goals_per_match
+    known = player.club_conceded_per_match is not None
+    usual_against = player.club_conceded_per_match if player.club_conceded_per_match is not None else league
+    usual_for = player.club_goals_per_match if known else league
+    against = player.opponent_xg if player.opponent_xg is not None else league
+    w = vote_weight(player.rated_appearances, player.average_rating)
+    return -conceded * ((against - league) - w * (usual_against - league)) + scored * (
+        (player.team_xg - league) - w * (usual_for - league)
+    )
+
+
+def expected_vote(
+    rated: int, average: float | None, *, p_win: float, p_loss: float, scoreline: float = 0.0
+) -> float:
+    """6.0 shrunk toward his average by n / (n + 10), plus 0.3 x (P(win) - P(loss)) (R9.2), plus his scoreline
+    term (mvp-scoreline C2)."""
     form = 0.0 if average is None else rated / (rated + VOTE_WEIGHT) * (average - VOTE_BASELINE)
-    return VOTE_BASELINE + form + FIXTURE_EFFECT * (p_win - p_loss)
+    return VOTE_BASELINE + form + FIXTURE_EFFECT * (p_win - p_loss) + scoreline
 
 
 def share(prior: float, *, events: int, team_goals: float, weight: float = SHARE_WEIGHT) -> float:
@@ -167,8 +222,13 @@ def value(player: OutfieldInputs, scoring: Scoring) -> OutfieldValue:
     penalties = penalty_goals(minutes=prior.minutes, share=player.penalty_share)
     assists = expected_goals(player.team_xg, assist_share, minutes=prior.minutes)
     yellow = p_yellow(player.yellow_cards, appearances=player.appearances)
+    term = scoreline_term(player)
     vote = expected_vote(
-        player.rated_appearances, player.average_rating, p_win=player.p_win, p_loss=player.p_loss
+        player.rated_appearances,
+        player.average_rating,
+        p_win=player.p_win,
+        p_loss=player.p_loss,
+        scoreline=term,
     )
     conceded = player.opponent_xg or 0.0
     start = (
@@ -200,6 +260,7 @@ def value(player: OutfieldInputs, scoring: Scoring) -> OutfieldValue:
         e_start=start,
         e_cameo=cameo,
         expected_vote=vote,
+        scoreline=term,
         goal_share=goal_share,
         assist_share=assist_share,
         e_goals=open_goals + penalties,
