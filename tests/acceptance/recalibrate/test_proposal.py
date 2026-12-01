@@ -14,6 +14,7 @@ import pytest
 from fantadamus.contracts.types import Role
 from fantadamus.domains.calibration import CalibrationSet, Outcome, SetRow
 from fantadamus.domains.recalibration import (
+    Fold,
     propose,
     reliability_gap,
     render_proposal,
@@ -168,6 +169,7 @@ def test_at8_the_proposal_in_words() -> None:
     rate = share.rate
     assert rate is not None
     fold = start.check.folds[0]
+    assert isinstance(fold, Fold)  # a Brier fold: mvp-scoreline's folds are by squared error
     assert lines[:3] == [
         "Recalibration proposal, 2026-11-12 10:00 UTC, on rounds 10 and 11",
         "Round 9 has no calibration set stored: fitted on the rest.",

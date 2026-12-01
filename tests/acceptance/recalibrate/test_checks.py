@@ -188,6 +188,15 @@ FITTED_HERE = {
     "PENALTY_SAVED_SHARE",
     "YELLOW_PRIOR",
     "RED_RATE",
+    # mvp-scoreline C7: fitted from each match's score beside its ratings (the design's open point 3)
+    "CONCEDED_VOTE_D",
+    "CONCEDED_VOTE_C",
+    "CONCEDED_VOTE_A",
+    "SCORED_VOTE_D",
+    "SCORED_VOTE_C",
+    "SCORED_VOTE_A",
+    "FIXTURE_EFFECT",
+    "KEEPER_BETA",
 }
 SETTINGS = {
     "CONTESTED_PERCENT",
@@ -239,9 +248,6 @@ def test_at5_what_waits() -> None:
         "ROLE_PRIORS": "started outfield players whose goals are known",
         "KEEPER_SKILL_WEIGHT": "started keepers whose clean sheet is known",
         "VOTE_BASELINE": "rated players with the league's rating, and cards in each match",
-        "CONCEDED_VOTE_D": (
-            "each match's score beside its ratings, from the ratings page (mvp-scoreline task 3)"
-        ),
         "P_START_STARTER": "each outlet's own views against who started, which the sets don't keep yet",
         "OWN_GOAL_RATE": "own goals, which the statistics page doesn't count",
         "CAMEO_RATED": "held at the method's 60% (mvp-cameos R1.4)",

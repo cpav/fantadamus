@@ -39,7 +39,7 @@ class Bias(BaseModel):
     """The 90% interval."""
 
 
-def _newest(rows: Sequence[MatchRatingRow]) -> list[MatchRatingRow]:
+def newest_reads(rows: Sequence[MatchRatingRow]) -> list[MatchRatingRow]:
     """Each round's rows from its newest read: a desk that published later is in it."""
     newest: dict[int, tuple[dt.datetime, str]] = {}
     for row in rows:
@@ -51,14 +51,14 @@ def _newest(rows: Sequence[MatchRatingRow]) -> list[MatchRatingRow]:
 def rounds_without_scores(rows: Sequence[MatchRatingRow]) -> list[int]:
     """The rounds whose newest stored read has a match without its final score, oldest first: read before
     scores were kept, or before a match was over (mvp-scoreline C5)."""
-    return sorted({row.round for row in _newest(rows) if row.home_goals is None})
+    return sorted({row.round for row in newest_reads(rows) if row.home_goals is None})
 
 
 def desk_bias(rows: Sequence[MatchRatingRow]) -> list[Bias]:
     """Each player's bias from each desk, over the matches all three desks rated; none for a player without
     such a match."""
     by_match: dict[tuple[str, str], dict[tuple[int, str, str], dict[str, float]]] = {}
-    for row in _newest(rows):
+    for row in newest_reads(rows):
         if row.rating is not None and row.desk in DESKS:
             player = by_match.setdefault((row.club, name_key(row.name)), {})
             player.setdefault((row.round, row.home, row.away), {})[row.desk] = row.rating

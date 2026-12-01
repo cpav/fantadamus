@@ -10,9 +10,10 @@ import math
 import statistics
 from collections.abc import Sequence
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
-from fantadamus.engine.constants import CAMEO_RATED, START_MAP_WEIGHT
+from fantadamus.contracts.types import Role
+from fantadamus.engine.constants import CAMEO_RATED, GOAL_VOTE_LIFT, START_MAP_WEIGHT
 
 StartMap = tuple[tuple[float, float], ...]
 """The knots of a map from the outlets' consensus to the chance of starting, from (0, 0) to (1, 1)."""
@@ -106,3 +107,144 @@ def cameo_share_priced(forwards: Sequence[tuple[float, bool]]) -> Rate | None:
             "high": min(seen.high / once_on, 1.0),
         }
     )
+
+
+class ScoreRow(BaseModel):
+    """A starter's league rating in one match, with his side's goals each way and his own goals (mvp-scoreline
+    C6)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    round: int
+    role: Role
+    player: str
+    """His club and the name the page gives him: who he is from one round to the next."""
+    rating: float
+    conceded: int
+    scored: int
+    goals: int = 0
+
+
+class Slope(BaseModel):
+    """A value per goal, with the starts and players it was fitted on and its 90% interval (mvp-scoreline
+    C6)."""
+
+    name: str
+    value: float
+    count: int
+    """Starts of players with two or more: one start alone says nothing within a player."""
+    players: int
+    low: float
+    high: float
+
+
+class ScorelineFit(BaseModel):
+    """Each role's values per goal, and each that couldn't be fitted, with why (mvp-scoreline C6)."""
+
+    slopes: list[Slope]
+    missing: list[str]
+
+    def value(self, name: str, default: float) -> float:
+        return next((slope.value for slope in self.slopes if slope.name == name), default)
+
+
+SCORELINE_NAMES: dict[Role, tuple[str, ...]] = {
+    "D": ("CONCEDED_VOTE_D", "SCORED_VOTE_D"),
+    "C": ("CONCEDED_VOTE_C", "SCORED_VOTE_C"),
+    "A": ("CONCEDED_VOTE_A", "SCORED_VOTE_A"),
+    "P": ("KEEPER_BETA",),
+}
+"""Each role's values per goal: a goal conceded, then a goal scored; a keeper's vote takes only the first."""
+
+
+def adjusted(row: ScoreRow) -> float:
+    """His rating less what his own goals lift it by, which the model prices apart: a keeper scores none."""
+    return row.rating - (GOAL_VOTE_LIFT * row.goals if row.role != "P" else 0.0)
+
+
+def counts(row: ScoreRow) -> list[float]:
+    """What his rating is fitted on: his side's goals conceded, and for an outfield player its goals
+    scored."""
+    return [float(row.conceded)] if row.role == "P" else [float(row.conceded), float(row.scored)]
+
+
+def _within(rows: Sequence[ScoreRow]) -> tuple[list[list[float]], list[float], int]:
+    """Each start's counts and adjusted rating less his own means, for the players with two starts or more."""
+    by_player: dict[str, list[ScoreRow]] = {}
+    for row in rows:
+        by_player.setdefault(row.player, []).append(row)
+    xs: list[list[float]] = []
+    ys: list[float] = []
+    players = 0
+    for games in by_player.values():
+        if len(games) < 2:
+            continue
+        players += 1
+        values = [counts(game) for game in games]
+        ratings = [adjusted(game) for game in games]
+        means = [math.fsum(value[i] for value in values) / len(values) for i in range(len(values[0]))]
+        mean = math.fsum(ratings) / len(ratings)
+        xs += [[value[i] - means[i] for i in range(len(means))] for value in values]
+        ys += [rating - mean for rating in ratings]
+    return xs, ys, players
+
+
+def _solve(xs: list[list[float]], ys: list[float], players: int) -> tuple[list[float], list[float]] | None:
+    """Least squares of the ratings on the counts, the players' own means already out: each coefficient with
+    its standard error; None when the counts don't move within players or there are too few starts."""
+    k = len(xs[0]) if xs else 0
+    free = len(ys) - players - k
+    if not k or free <= 0:
+        return None
+    a = [[math.fsum(x[i] * x[j] for x in xs) for j in range(k)] for i in range(k)]
+    b = [math.fsum(x[i] * y for x, y in zip(xs, ys, strict=True)) for i in range(k)]
+    scale = max(a[i][i] for i in range(k))
+    if k == 1:
+        if a[0][0] <= 1e-12 * max(scale, 1.0):
+            return None
+        inverse = [[1.0 / a[0][0]]]
+    else:
+        det = a[0][0] * a[1][1] - a[0][1] * a[1][0]
+        if abs(det) <= 1e-12 * max(scale * scale, 1.0):
+            return None
+        inverse = [[a[1][1] / det, -a[0][1] / det], [-a[1][0] / det, a[0][0] / det]]
+    beta = [math.fsum(inverse[i][j] * b[j] for j in range(k)) for i in range(k)]
+    residual = math.fsum(
+        (y - math.fsum(coefficient * x_i for coefficient, x_i in zip(beta, x, strict=True))) ** 2
+        for x, y in zip(xs, ys, strict=True)
+    )
+    return beta, [math.sqrt(max(residual / free * inverse[i][i], 0.0)) for i in range(k)]
+
+
+def scoreline_fit(rows: Sequence[ScoreRow]) -> ScorelineFit:
+    """Each role's values per goal from its starters' league ratings against their match's score, within
+    each player's own matches so that a club's strength isn't taken for the score's effect (mvp-scoreline C6).
+    The value per goal conceded is what each one takes from the rating; per goal scored, what each adds beyond
+    his own goals' lift. Each comes with its 90% interval; a role that can't be fitted says why."""
+    slopes, missing = [], []
+    for role, names in SCORELINE_NAMES.items():
+        xs, ys, players = _within([row for row in rows if row.role == role])
+        solved = _solve(xs, ys, players) if players >= 2 else None
+        if solved is None:
+            why = (
+                "fewer than two players with two starts each"
+                if players < 2
+                else "their side's goals don't move enough within their own matches to fit them"
+            )
+            missing.append(f"{', '.join(names)}: {why}")
+            continue
+        coefficients, errors = solved
+        for index, name in enumerate(names):
+            value = -coefficients[index] if index == 0 else coefficients[index]
+            spread = _Z * errors[index]
+            slopes.append(
+                Slope(
+                    name=name,
+                    value=value,
+                    count=len(ys),
+                    players=players,
+                    low=value - spread,
+                    high=value + spread,
+                )
+            )
+    return ScorelineFit(slopes=slopes, missing=missing)

@@ -61,7 +61,7 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
     - _Requirements: R2.4_
     - _Test: the budget tests of `tests/acceptance/store/` (AT-5 of `mvp-store`), unchanged_
 
-- [ ] 3. The score and each player's goals from the ratings page
+- [x] 3. The score and each player's goals from the ratings page
   - Branch: `feat/sl-3-scores` · Depends on: none · ADRs: ADR-0007 (amended with this design)
   - [x] 3.1 `RatingsPayload` 1.1.0 with its changelog entry. The reader reads the score and each player's goals from the
     marks' titles. `MatchRatingRow` gains the three columns, and the rows version goes up.
@@ -82,28 +82,41 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
     - _Requirements: R3.2_
     - _Test: **AT-5** `tests/acceptance/scoreline/test_scores.py::test_at5_each_round_once`,
       `::test_at5_nothing_when_every_score_is_stored`, `::test_at5_politely`_
-  - [ ] 3.3 **Owner:** once task 3 is merged, run `fantadamus collect --scores` from the owner's checkout. The owner
+  - [x] 3.3 **Owner:** once task 3 is merged, run `fantadamus collect --scores` from the owner's checkout. The owner
     gave the go-ahead with decision 1.
     - _Requirements: R3.2_
     - _Test: the collection log's runs, counts only, in the task report_
+    - 2026-12-01, on the owner's word ("merge everything and complete the rest of the tasks with the data
+      available"), from the owner's checkout at e2e3385. Rounds 1 to 13 were read once each in 15 seconds, and
+      every one stored. All 130 matches now have their score, and 2,844 starters have the league's rating and their
+      match's score. The players' marked goals come to 386 of the scores' 401: the rest are own goals.
 
-- [ ] 4. The fit, the checks and the proposal
+- [x] 4. The fit, the checks and the proposal
   - Branch: `feat/sl-4-fit` · Depends on: 1, 3 · ADRs: none
-  - [ ] 4.1 `scoreline_rows` and `scoreline_fit`: each role's values within its players' own matches, with their
+  - [x] 4.1 `scoreline_rows` and `scoreline_fit`: each role's values within its players' own matches, with their
     starts, players and intervals.
     - _Requirements: R3.3_
     - _Test: **AT-6** `tests/acceptance/scoreline/test_fit.py::test_at6_values_by_hand`,
       `::test_at6_a_role_too_small_to_fit`; `tests/property/scoreline/test_fit.py::test_p4_known_values_come_back`_
-  - [ ] 4.2 The checks: held out by round after the fact, and before kickoff against today's `FIXTURE_EFFECT` through
+  - [x] 4.2 The checks: held out by round after the fact, and before kickoff against today's `FIXTURE_EFFECT` through
     `Calibrator.kickoff_votes`. The minimum is 1,500 rated players whose score is known.
     - _Requirements: R3.4_
     - _Test: **AT-6** `::test_at6_held_out_by_round`, `::test_at6_before_kickoff_against_today`,
       `::test_at6_below_the_minimum`; `tests/property/scoreline/test_fit.py::test_p6_never_fitted_on_what_it_scores`_
-  - [ ] 4.3 The proposal lists the set and `KEEPER_BETA`, and changes nothing. `FIXTURE_EFFECT` and `KEEPER_BETA` leave
+  - [x] 4.3 The proposal lists the set and `KEEPER_BETA`, and changes nothing. `FIXTURE_EFFECT` and `KEEPER_BETA` leave
     the ratings' wait.
     - _Requirements: R3.5_
     - _Test: **AT-7** `tests/acceptance/scoreline/test_proposal.py::test_at7_the_set_and_keeper_beta_listed`; the changed
-      `tests/acceptance/recalibrate/test_checks.py::test_at5_what_waits` (the design's open point 3)_
+      `tests/acceptance/recalibrate/test_checks.py::test_at5_what_waits` (the design's open point 3);
+      `tests/acceptance/scoreline/test_kickoff.py::test_at7_kickoff_votes_from_stored_facts`_
+    - Built as:
+      - `ScoreRow`, `Slope` and the fit are in `engine/recalibrate.py`; `scoreline_rows`, the checks and the
+        proposal's section are in `domains/recalibration.py`, so the domain's silver rows stay out of the engine.
+      - The check before kickoff takes each rated starter of a scored round from `Calibrator.kickoff_votes`,
+        which reads no page.
+      - Every held-out round must improve, as `mvp-recalibrate` R6 asks. On invented data that takes about 60
+        players a role, which is why AT-6's values are set apart from today's.
+      - The invented ratings' noise is drawn from a hash, not `random`, so no new suppression was needed.
 
 - [ ] 5. The answers show it
   - Branch: `feat/sl-5-answers` · Depends on: 1 · ADRs: none

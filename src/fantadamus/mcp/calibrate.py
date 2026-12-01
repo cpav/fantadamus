@@ -51,6 +51,7 @@ from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.odds.gold import team_xg
 from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
+from fantadamus.domains.recalibration import KickoffVote
 from fantadamus.domains.review import goals_against
 from fantadamus.domains.season.gold import (
     known_players,
@@ -205,6 +206,50 @@ class Calibrator:
             player_id: league_rating(before.get(player_id), after.get(player_id), page=page.get(player_id))
             for player_id in {*before, *after, *page}
         }
+
+    def kickoff_votes(self, round: int) -> list[KickoffVote]:
+        """Each rated starter in the round's calibration set, as the model saw him at his match's kickoff,
+        from stored facts only, for the matches whose odds were held before it: what the check before kickoff
+        scores (mvp-scoreline C7). It reads no page; a round without a set gives nothing."""
+        kept = self.store.calibration_set(round)
+        frame = (
+            round_frame(read_silver(self.lake, FIXTURES), round, self.clock()) if kept is not None else None
+        )
+        if kept is None or frame is None:
+            return []
+        facts = Facts.read(self.lake, frame.last_kickoff, history=True)  # each match at its own kickoff
+        votes = []
+        for match in frame.matches:
+            as_of = match.kickoff_at - dt.timedelta(microseconds=1)
+            xg = team_xg(facts.odds, facts.teams, home=match.home, away=match.away, as_of=as_of)
+            if xg is None or not xg.from_odds:
+                continue
+            forms = latest_by(facts.players, as_of, key=lambda row: row.player_id)
+            league = league_goals_per_match(facts.teams, as_of)
+            for row in kept.rows:
+                if (row.home, row.away) != (match.home, match.away) or row.rating is None:
+                    continue
+                form, table = forms.get(row.player_id), team_season(facts.teams, row.club, as_of)
+                if row.outcome.started is not True or form is None or table is None or form.role == "P":
+                    continue
+                home = row.club == match.home
+                votes.append(
+                    KickoffVote(
+                        round=round,
+                        role=form.role,
+                        rating=row.rating,
+                        rated=form.rated_appearances,
+                        average=form.average_rating,
+                        p_win=xg.p_home_win if home else xg.p_away_win,
+                        p_loss=xg.p_away_win if home else xg.p_home_win,
+                        team_xg=xg.home_xg if home else xg.away_xg,
+                        opponent_xg=xg.away_xg if home else xg.home_xg,
+                        club_scored=table.goals_for / table.played if table.played else None,
+                        club_conceded=table.goals_against / table.played if table.played else None,
+                        league=league,
+                    )
+                )
+        return votes
 
     def _logged(self, report: CollectReport) -> None:
         if self.collect_log is not None:
