@@ -22,7 +22,9 @@ def register(server: MCPServer, advisor: Advisor) -> None:
         "(say its line, as context that moves no number), a desk's claim about how it rates him (raters, "
         "context too), how it has moved, when it was updated and the "
         "sources. Set odds_unavailable only after looking for the match odds on the listed pages and finding "
-        "none. as_of replays an earlier question."
+        "none. His value.scoreline is what his match's expected goals, measured from his club's usual "
+        "(club_scored_per_match, club_conceded_per_match), add to or take from his rating: when it isn't 0, "
+        "say it in points as the fixture's part of his rating. as_of replays an earlier question."
     )
     def player_outlook(
         player: str, as_of: AwareDatetime | None = None, odds_unavailable: bool = False

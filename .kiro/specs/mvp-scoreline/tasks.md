@@ -45,19 +45,24 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
     - Built as: `expected_vote` still returns the vote, with the term passed in, and `scoreline_term` gives the term.
       So the earlier callers and hand-worked tests stay as they are.
 
-- [ ] 2. The simulation's votes follow the drawn score
+- [x] 2. The simulation's votes follow the drawn score
   - Branch: `feat/sl-2-simulated-votes` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 Before any change, record the scores a seeded simulation draws today, so the test can see that nothing
+  - [x] 2.1 Before any change, record the scores a seeded simulation draws today, so the test can see that nothing
     moves.
     - _Requirements: R2.3_
     - _Test: **AT-3** `tests/acceptance/scoreline/test_simulation.py::test_at3_today_with_the_values_at_0`_
-  - [ ] 2.2 `Outfielder` gains `conceded_vote`, `scored_vote` and `vote_noise`. The vote follows the drawn score and
+    - Recorded on 2026-12-01 with task 1's code: every score and mark of 400 seeded rounds of a seven-player lineup,
+      under the `start_values` fixture, each number rounded to six decimals, hashed to `8f7082f578b2f700`. The
+      maths library's last bit differs between macOS and Linux, so the first, unrounded digest failed on CI. The
+      same hash comes back with this task's code, on both. With no value set, a starter's own noise is
+      `VOTE_NOISE` itself, not the square root of its square.
+  - [x] 2.2 `Outfielder` gains `conceded_vote`, `scored_vote` and `vote_noise`. The vote follows the drawn score and
     the marks read it.
     - _Requirements: R2.1, R2.2_
     - _Test: **AT-3** `::test_at3_one_defence_moves_together`, `::test_at3_two_sides_move_apart`,
       `::test_at3_each_spread_kept`; `tests/property/scoreline/test_simulation.py::test_p3_mean_and_spread_kept`;
       `tests/unit/scoreline/test_simulation.py::test_the_noise_is_clamped_at_0`_
-  - [ ] 2.3 The season-size budgets hold.
+  - [x] 2.3 The season-size budgets hold.
     - _Requirements: R2.4_
     - _Test: the budget tests of `tests/acceptance/store/` (AT-5 of `mvp-store`), unchanged_
 
@@ -118,20 +123,23 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
         players a role, which is why AT-6's values are set apart from today's.
       - The invented ratings' noise is drawn from a hash, not `random`, so no new suppression was needed.
 
-- [ ] 5. The answers show it
+- [x] 5. The answers show it
   - Branch: `feat/sl-5-answers` · Depends on: 1 · ADRs: none
-  - [ ] 5.1 Comparisons and outlooks carry `value.scoreline` and the club's usual goals, and the two tools'
+  - [x] 5.1 Comparisons and outlooks carry `value.scoreline` and the club's usual goals, and the two tools'
     descriptions say how to show them. The agent prompt is unchanged.
     - _Requirements: R4.1, R4.4_
     - _Test: **AT-8** `tests/acceptance/scoreline/test_answers.py::test_at8_the_fixture_line`,
       `::test_at8_the_prompt_unchanged`, `::test_at8_the_lineup_keeps_its_shape`_
-  - [ ] 5.2 The flip on the opponent's expected goals for outfield players, searched when his role's conceded value
+  - [x] 5.2 The flip on the opponent's expected goals for outfield players, searched when his role's conceded value
     isn't 0, and the team's xG flip moving the vote.
     - _Requirements: R4.2_
     - _Test: **AT-8** `::test_at8_the_flip_moves_the_match`, `::test_at8_no_flip_with_the_values_at_0`_
-  - [ ] 5.3 The card's `defence_scoreline`, once a side, within 15 KB.
+  - [x] 5.3 The card's `defence_scoreline`, once a side, within 15 KB.
     - _Requirements: R4.3_
     - _Test: **AT-8** `::test_at8_the_card_shows_each_defence`; the card budget tests in `tests/acceptance/cards/`_
+    - 2026-12-01, on the copy of the owner's lake recorded in task 1, every answer asked again with this task's
+      code. 29 are identical. In 36, only new fields at 0 differ. In 41, the only changes are this slice's new
+      fields: the club's usual goals from the table, and the keepers' terms. `--compare --fields` exits 0.
 
 - [ ] 6. The real proposal, the approved set and this slice's sign-off
   - Branch: `feat/sl-6-approved` · Depends on: 2, 4, 5 · ADRs: none
