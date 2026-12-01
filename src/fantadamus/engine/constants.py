@@ -58,7 +58,17 @@ TEAM_FORM_WEIGHT = 12  # regressed team form weighs n / (n + 12) matches, withou
 # The outfield model (R9, method §A4; every role: mvp-roles R2)
 VOTE_BASELINE = 6.0  # an outfield player's expected vote before his own ratings count
 VOTE_WEIGHT = 10  # k_vote: his average counts n / (n + 10) of rated appearances
-FIXTURE_EFFECT = 0.3  # the vote moves 0.3 x (P(win) - P(loss))
+FIXTURE_EFFECT = 0.3  # the vote moves 0.3 x (P(win) - P(loss)), until the values below are approved
+# What each goal a starter's team concedes takes from his vote, and what each goal it scores adds beyond
+# his own goals' lift, by Classic role, measured from his club's usual (mvp-scoreline C1). A keeper's is
+# KEEPER_BETA. They start at 0, so nothing moves until the owner approves fitted values; then
+# FIXTURE_EFFECT goes to 0.
+CONCEDED_VOTE_D = 0.0
+CONCEDED_VOTE_C = 0.0
+CONCEDED_VOTE_A = 0.0
+SCORED_VOTE_D = 0.0
+SCORED_VOTE_C = 0.0
+SCORED_VOTE_A = 0.0
 SHARE_WEIGHT = 15  # W: shares shrink toward the prior with the weight of 15 team goals
 DEFENDER_SHARE_WEIGHT = 25  # and a defender's with 25
 

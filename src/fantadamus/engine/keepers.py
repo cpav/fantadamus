@@ -42,6 +42,10 @@ class KeeperValue(Option):
     kind: Literal["keeper"] = "keeper"
     skill: float
     expected_vote: float
+    scoreline: float = 0.0
+    """What his match's expected goals against, measured from his own usual and shrunk as his skill is,
+    take from his expected vote: -0.35 x ((a - L) - w x (g - L)), the same split the outfield answers show
+    (mvp-scoreline C2). His numbers are what they were."""
     p_clean_sheet: float
     expected_conceded: float
     key: float
@@ -71,6 +75,18 @@ def skill(keeper: KeeperInputs) -> float:
     return prior + rated / (rated + KEEPER_SKILL_WEIGHT) * (own - prior)
 
 
+def scoreline(keeper: KeeperInputs) -> float:
+    """His expected vote less 6.0 shrunk toward his average by n / (n + 9): what the opponent's expected
+    goals, measured from his usual goals conceded, add or take (mvp-scoreline C2)."""
+    league = keeper.league_goals_per_match
+    rated = keeper.rated_appearances
+    if keeper.average_rating is None or not rated:
+        return -KEEPER_BETA * (keeper.opponent_xg - league)
+    usual = keeper.goals_conceded / rated if keeper.goals_conceded is not None else league
+    w = rated / (rated + KEEPER_SKILL_WEIGHT)
+    return -KEEPER_BETA * ((keeper.opponent_xg - league) - w * (usual - league))
+
+
 def clean_sheet(opponent_xg: float) -> float:
     """The chance a side concedes nothing: Poisson at the other side's expected goals. A keeper's, and the
     match card's for his team, so the two agree (mvp-cards C2)."""
@@ -96,6 +112,7 @@ def value(keeper: KeeperInputs, scoring: Scoring) -> KeeperValue:
         e_cameo=0.0,
         skill=shrunk,
         expected_vote=vote,
+        scoreline=scoreline(keeper),
         p_clean_sheet=clean_sheet_chance,
         expected_conceded=conceded,
         key=key(keeper.p_start, start, 0.0, 0.0),

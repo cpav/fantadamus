@@ -17,24 +17,33 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
 
 ## Tasks
 
-- [ ] 1. The values and the expected vote
+- [x] 1. The values and the expected vote
   - Branch: `feat/sl-1-expected-vote` · Depends on: none · ADRs: none
-  - [ ] 1.1 This spec becomes the current one. The six values at 0 and `scoreline_values(role)`, reading them when
+  - [x] 1.1 This spec becomes the current one. The six values at 0 and `scoreline_values(role)`, reading them when
     called.
     - _Requirements: R1.3, R1.5_
     - _Test: `tests/unit/scoreline/test_values.py::test_each_role_gets_its_values`, `::test_a_keeper_gets_keeper_beta`,
-      `::test_the_values_start_at_0`; **AT-2** `tests/acceptance/scoreline/test_values.py::test_at2_each_role_and_keepers`_
-  - [ ] 1.2 `expected_vote` takes the club's usual goals, the match's expected goals and the league's average, and gives
+      `::test_the_values_start_at_0`; **AT-2** `tests/acceptance/scoreline/test_values.py::test_at2_each_role_and_keepers`;
+      `tests/acceptance/recalibrate/test_checks.py::test_at5_what_waits` (the six values wait until task 4 fits them:
+      an earlier acceptance test, changed as the design's open point 3 approved);
+      `tests/unit/checks/test_task_check.py::test_default_is_the_current_spec` (the current spec's name)_
+  - [x] 1.2 `expected_vote` takes the club's usual goals, the match's expected goals and the league's average, and gives
     the vote and its scoreline term. `OutfieldValue.scoreline`; `KeeperValue.scoreline`, its numbers unchanged.
     - _Requirements: R1.1, R1.2, R1.4_
     - _Test: **AT-1** `tests/acceptance/scoreline/test_vote.py::test_at1_a_defender_at_two_fixtures`,
       `::test_at1_today_with_the_values_at_0`; `tests/property/scoreline/test_vote.py::test_p1_the_values_at_0_change_nothing`,
       `::test_p2_from_his_club_and_from_the_league`_
-  - [ ] 1.3 `Advisor.model_inputs` and the calibration pass the club's goals against and the league's average. On a copy
+  - [x] 1.3 `Advisor.model_inputs` and the calibration pass the club's goals against and the league's average. On a copy
     of the owner's lake every answer is identical, except the new fields at 0.
     - _Requirements: R1.1, R5.3_
     - _Test: `tests/unit/scoreline/test_vote.py::test_model_inputs_carry_the_clubs_usual`; **AT-9**
       `python -m tests.real_lake --compare`, from here_
+    - 2026-12-01, the lake as it stood that day: 78 answers recorded with `main`'s code, then asked again with this
+      task's. 37 are identical. In 28, only new fields at 0 differ. In 13, the only change is a keeper's new term, which
+      splits the vote he already had, so it isn't 0. The comparison classes this slice's new fields by name (the
+      design's open point 1): `python -m tests.real_lake --compare --fields` exits 0.
+    - Built as: `expected_vote` still returns the vote, with the term passed in, and `scoreline_term` gives the term.
+      So the earlier callers and hand-worked tests stay as they are.
 
 - [ ] 2. The simulation's votes follow the drawn score
   - Branch: `feat/sl-2-simulated-votes` · Depends on: 1 · ADRs: none

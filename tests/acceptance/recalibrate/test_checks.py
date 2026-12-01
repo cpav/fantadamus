@@ -239,6 +239,9 @@ def test_at5_what_waits() -> None:
         "ROLE_PRIORS": "started outfield players whose goals are known",
         "KEEPER_SKILL_WEIGHT": "started keepers whose clean sheet is known",
         "VOTE_BASELINE": "rated players with the league's rating, and cards in each match",
+        "CONCEDED_VOTE_D": (
+            "each match's score beside its ratings, from the ratings page (mvp-scoreline task 3)"
+        ),
         "P_START_STARTER": "each outlet's own views against who started, which the sets don't keep yet",
         "OWN_GOAL_RATE": "own goals, which the statistics page doesn't count",
         "CAMEO_RATED": "held at the method's 60% (mvp-cameos R1.4)",
