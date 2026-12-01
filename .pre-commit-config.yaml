@@ -5,6 +5,10 @@
 # remote hook repositories are pinned to a commit SHA, with the release noted beside it (R9.4).
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
+# Node for the markdownlint hook, pinned like every other tool (tool-versions.toml). Unpinned, pre-commit asks nodeenv
+# for the latest Node, which fails when the newest release is a pre-release ("0-alpha"), and CI used the runner's own.
+default_language_version:
+  node: 26.12.1
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
