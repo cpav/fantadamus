@@ -48,6 +48,12 @@ def _newest(rows: Sequence[MatchRatingRow]) -> list[MatchRatingRow]:
     return [row for row in rows if (row.captured_at, row.content_sha256) == newest[row.round]]
 
 
+def rounds_without_scores(rows: Sequence[MatchRatingRow]) -> list[int]:
+    """The rounds whose newest stored read has a match without its final score, oldest first: read before
+    scores were kept, or before a match was over (mvp-scoreline C5)."""
+    return sorted({row.round for row in _newest(rows) if row.home_goals is None})
+
+
 def desk_bias(rows: Sequence[MatchRatingRow]) -> list[Bias]:
     """Each player's bias from each desk, over the matches all three desks rated; none for a player without
     such a match."""

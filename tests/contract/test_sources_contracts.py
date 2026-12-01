@@ -116,7 +116,7 @@ def test_ratings_payload() -> None:
     )
     assert payload.matches[0].players[0].ratings[1].rating is None
     assert (payload.matches[0].players[0].came_on, payload.matches[0].players[0].minutes) == (False, None)
-    assert RatingsPayload.__version__ == "1.0.0"
+    assert RatingsPayload.__version__ == "1.1.0"  # mvp-scoreline C4: the score and each player's goals
     wrong: list[tuple[dict[str, Any], str]] = [
         ({"club": "Gamma"}, "plays in neither"),
         ({"ratings": [{"desk": "Napoli", "rating": 6.0}]}, "desk"),
