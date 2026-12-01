@@ -10,12 +10,15 @@ import datetime as dt
 import math
 from collections.abc import Iterable, Mapping, Sequence
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
-from fantadamus.contracts.types import UtcDatetime
+from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.domains.calibration import RATING, STARTING, Pair, Scored, SetRow, scored_chance
 from fantadamus.domains.facts import latest_by
+from fantadamus.domains.raters import newest_reads
+from fantadamus.domains.ratings.silver import MatchRatingRow
 from fantadamus.domains.season.silver import PlayerSeasonRow, TeamSeasonRow
+from fantadamus.engine import constants, outfield
 from fantadamus.engine.constants import (
     CAMEO_RATED,
     CAMEO_SHARE,
@@ -28,15 +31,22 @@ from fantadamus.engine.constants import (
     START_MAP,
     YELLOW_PRIOR,
 )
+from fantadamus.engine.outfield import scoreline_values, scoreline_with
 from fantadamus.engine.recalibrate import (
     IDENTITY,
+    SCORELINE_NAMES,
     Rate,
+    ScorelineFit,
+    ScoreRow,
+    Slope,
     StartMap,
+    adjusted,
     cameo_share,
     cameo_share_priced,
     counted,
     fit_start_map,
     mapped,
+    scoreline_fit,
 )
 
 
@@ -375,8 +385,6 @@ def waiting(rows: Sequence[SetRow]) -> list[Wait]:
             names=[
                 "VOTE_BASELINE",
                 "VOTE_WEIGHT",
-                "FIXTURE_EFFECT",
-                "KEEPER_BETA",
                 "VOTE_NOISE",
                 "KEEPER_VOTE_NOISE",
                 "GOAL_VOTE_LIFT",
@@ -388,17 +396,6 @@ def waiting(rows: Sequence[SetRow]) -> list[Wait]:
             needs="rated players with the league's rating, and cards in each match",
             have=sum(row.rating is not None for row in rows),
             minimum=MINIMUM_SAMPLE["ratings"],
-        ),
-        Wait(
-            names=[
-                "CONCEDED_VOTE_D",
-                "CONCEDED_VOTE_C",
-                "CONCEDED_VOTE_A",
-                "SCORED_VOTE_D",
-                "SCORED_VOTE_C",
-                "SCORED_VOTE_A",
-            ],
-            needs="each match's score beside its ratings, from the ratings page (mvp-scoreline task 3)",
         ),
         Wait(
             names=["P_START_STARTER", "P_START_BENCH"],
@@ -436,14 +433,245 @@ _EVIDENCE = {
 """What each check counts; a red-card rate counts rated games."""
 
 
+SCORELINE_GROUPS: dict[Role, str] = {"D": "defenders", "C": "midfielders", "A": "forwards", "P": "keepers"}
+"""Each role's check of its values per goal (mvp-scoreline C7)."""
+SCORELINE_SET = "the set"
+"""The outfield values together, `FIXTURE_EFFECT` going to 0, checked before kickoff against today's term."""
+SCORELINE_EVIDENCE = "rated players whose match's score is known"
+
+
+class KickoffVote(BaseModel):
+    """A rated starter as the model saw him at his match's kickoff, with the league's rating he got: what the
+    check before kickoff scores (mvp-scoreline C7)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    round: int
+    role: Role
+    rating: float
+    rated: int
+    average: float | None
+    p_win: float
+    p_loss: float
+    team_xg: float
+    opponent_xg: float
+    club_scored: float | None
+    club_conceded: float | None
+    league: float
+
+
+def scoreline_rows(rows: Sequence[MatchRatingRow]) -> list[ScoreRow]:
+    """Every starter with the Fantacalcio.it desk's rating whose match has its score, from each round's newest
+    read of the ratings page: his side's goals each way and his own goals (mvp-scoreline C6)."""
+    found = []
+    for row in newest_reads(rows):
+        if (
+            row.desk != "Fantacalcio.it"
+            or row.rating is None
+            or row.came_on
+            or row.home_goals is None
+            or row.away_goals is None
+            or row.role not in SCORELINE_GROUPS
+        ):
+            continue
+        home = row.club == row.home
+        found.append(
+            ScoreRow(
+                round=row.round,
+                role=SCORELINE_ROLES[row.role],
+                player=f"{row.club}|{row.name}",
+                rating=row.rating,
+                conceded=row.away_goals if home else row.home_goals,
+                scored=row.home_goals if home else row.away_goals,
+                goals=row.goals or 0,
+            )
+        )
+    return found
+
+
+SCORELINE_ROLES: dict[str, Role] = {"P": "P", "D": "D", "C": "C", "A": "A"}
+
+
+def held_out_fits(rows: Sequence[ScoreRow]) -> dict[int, ScorelineFit]:
+    """For each round, the values fitted on every other round: what its held-out checks use (mvp-scoreline
+    C7)."""
+    rounds = sorted({row.round for row in rows})
+    return {round_: scoreline_fit([row for row in rows if row.round != round_]) for round_ in rounds}
+
+
+def _today(role: Role) -> tuple[float, float]:
+    """A role's values per goal as they stand: `engine/constants.py`'s, `KEEPER_BETA` for keepers."""
+    return scoreline_values(role)
+
+
+def _values(fit: ScorelineFit, role: Role) -> tuple[float, float]:
+    """A role's fitted values per goal, or today's where the fit couldn't give them."""
+    today = _today(role)
+    names = SCORELINE_NAMES[role]
+    return fit.value(names[0], today[0]), fit.value(names[1], today[1]) if len(names) > 1 else 0.0
+
+
+def _deviation_error(
+    train: Sequence[ScoreRow], test: Sequence[ScoreRow], values: tuple[float, float]
+) -> tuple[float, int]:
+    """The mean squared error, over the held-out starts of players seen in `train`, of each one's adjusted
+    rating less his mean there, against what the values make of his side's goals less his means there."""
+    by_player: dict[str, list[ScoreRow]] = {}
+    for row in train:
+        by_player.setdefault(row.player, []).append(row)
+    conceded, scored = values
+    errors = []
+    for row in test:
+        games = by_player.get(row.player)
+        if not games:
+            continue
+        mean = math.fsum(adjusted(game) for game in games) / len(games)
+        mean_conceded = math.fsum(game.conceded for game in games) / len(games)
+        mean_scored = math.fsum(game.scored for game in games) / len(games)
+        predicted = -conceded * (row.conceded - mean_conceded) + scored * (row.scored - mean_scored)
+        errors.append((adjusted(row) - mean - predicted) ** 2)
+    return (math.fsum(errors) / len(errors), len(errors)) if errors else (math.nan, 0)
+
+
+def _decided_error(
+    name: str, count: int, minimum: int, folds: list[RatingFold], *, before_kickoff: bool
+) -> ErrorCheck:
+    where = "before kickoff" if before_kickoff else "where it wasn't fitted"
+    missed = [fold.held_out for fold in folds if not fold.after < fold.before]
+    if count < minimum:
+        proposed, why = False, f"below its minimum sample: {count} of {minimum}"
+    elif not folds:
+        proposed, why = False, f"nothing to check it on {where}"
+    elif missed:
+        proposed, why = False, f"it doesn't improve {where}: " + ", ".join(missed)
+    else:
+        proposed = True
+        why = "it improves wherever it was held out" + (", before kickoff" if before_kickoff else "")
+    return ErrorCheck(name=name, count=count, minimum=minimum, folds=folds, proposed=proposed, why=why)
+
+
+def _vote(vote: KickoffVote, values: tuple[float, float], *, fixture: bool) -> float:
+    """His expected vote at kickoff at `values` per goal, with today's fixture term or without it."""
+    term = scoreline_with(
+        *values,
+        rated=vote.rated,
+        average=vote.average,
+        team_xg=vote.team_xg,
+        opponent_xg=vote.opponent_xg,
+        club_scored=vote.club_scored,
+        club_conceded=vote.club_conceded,
+        league=vote.league,
+    )
+    win, loss = (vote.p_win, vote.p_loss) if fixture else (0.0, 0.0)
+    return outfield.expected_vote(vote.rated, vote.average, p_win=win, p_loss=loss, scoreline=term)
+
+
+def check_scoreline(
+    rows: Sequence[ScoreRow],
+    *,
+    kickoff: Sequence[KickoffVote] = (),
+    minimum: int = MINIMUM_SAMPLE["ratings"],
+) -> list[ErrorCheck]:
+    """Each role's values held out one round at a time, against today's; then the outfield set, before
+    kickoff on the rounds `kickoff` gives, against today's expected vote with its fixture term. A role whose
+    own check fails counts at 0 in the set (mvp-scoreline C7)."""
+    count = len(rows)
+    fits = held_out_fits(rows)
+    checks: dict[str, ErrorCheck] = {}
+    for role, group in SCORELINE_GROUPS.items():
+        mine = [row for row in rows if row.role == role]
+        folds = []
+        for round_, fit in fits.items():
+            test = [row for row in mine if row.round == round_]
+            train = [row for row in mine if row.round != round_]
+            before, scored = _deviation_error(train, test, _today(role))
+            after, _ = _deviation_error(train, test, _values(fit, role))
+            if scored:
+                folds.append(RatingFold(held_out=f"round {round_}", count=scored, before=before, after=after))
+        checks[group] = _decided_error(group, count, minimum, folds, before_kickoff=False)
+    folds = []
+    for round_ in sorted({vote.round for vote in kickoff}):
+        fit = fits[round_] if round_ in fits else scoreline_fit(rows)
+        votes = [vote for vote in kickoff if vote.round == round_ and vote.role in ("D", "C", "A")]
+        if not votes:
+            continue
+
+        def fitted(role: Role, fit: ScorelineFit = fit) -> tuple[float, float]:
+            return _values(fit, role) if checks[SCORELINE_GROUPS[role]].proposed else (0.0, 0.0)
+
+        today = [(vote.rating - _vote(vote, _today(vote.role), fixture=True)) ** 2 for vote in votes]
+        new = [(vote.rating - _vote(vote, fitted(vote.role), fixture=False)) ** 2 for vote in votes]
+        folds.append(
+            RatingFold(
+                held_out=f"before kickoff, round {round_}",
+                count=len(votes),
+                before=math.fsum(today) / len(votes),
+                after=math.fsum(new) / len(votes),
+            )
+        )
+    checks[SCORELINE_SET] = _decided_error(SCORELINE_SET, count, minimum, folds, before_kickoff=True)
+    return list(checks.values())
+
+
+def scoreline_proposed(
+    rows: Sequence[ScoreRow], kickoff: Sequence[KickoffVote]
+) -> tuple[list[Proposed], list[str]]:
+    """The vote follows the score, as the proposal lists it: each outfield role's two values, at 0 where its
+    check fails; `FIXTURE_EFFECT` going to 0 with the set; `KEEPER_BETA` on its own (mvp-scoreline C7)."""
+    if not rows:
+        return [], []
+    fit = scoreline_fit(rows)
+    checks = {check.name: check for check in check_scoreline(rows, kickoff=kickoff)}
+    slopes = {slope.name: slope for slope in fit.slopes}
+    listed = []
+    for role in ("D", "C", "A"):
+        check = checks[SCORELINE_GROUPS[role]]
+        for index, name in enumerate(SCORELINE_NAMES[role]):
+            slope = slopes.get(name)
+            new = slope.value if slope is not None and check.proposed else 0.0
+            listed.append(Proposed(name=name, old=_today(role)[index], new=new, slope=slope, check=check))
+    listed.append(
+        Proposed(name="FIXTURE_EFFECT", old=constants.FIXTURE_EFFECT, new=0.0, check=checks[SCORELINE_SET])
+    )
+    keepers, beta, today = checks[SCORELINE_GROUPS["P"]], slopes.get("KEEPER_BETA"), _today("P")[0]
+    new = beta.value if beta is not None and keepers.proposed else today
+    listed.append(Proposed(name="KEEPER_BETA", old=today, new=new, slope=beta, check=keepers))
+    return listed, fit.missing
+
+
+class RatingFold(BaseModel):
+    """One held-out check of values per goal (mvp-scoreline C7): what was held out, how many ratings it
+    scored, and their mean squared error with today's values and with the values fitted without it."""
+
+    held_out: str
+    count: int
+    before: float
+    after: float
+
+
+class ErrorCheck(BaseModel):
+    """Values per goal checked before they're proposed (mvp-scoreline C7): their sample against its minimum
+    and each held-out check, by the ratings' squared error. Proposed only with enough evidence, and only if
+    they help wherever they were held out."""
+
+    name: str
+    count: int
+    minimum: int
+    folds: list[RatingFold]
+    proposed: bool
+    why: str
+
+
 class Proposed(BaseModel):
-    """One value (C8): today's, the fitted one, its count and interval if it's a rate, and its check."""
+    """One value (C8): today's, the fitted one, its count and interval if it's a rate or a value per goal, and
+    its check."""
 
     name: str
     old: Value
     new: Value
     rate: Rate | None = None
-    check: Check
+    slope: Slope | None = None
+    check: Check | ErrorCheck
 
 
 class Proposal(BaseModel):
@@ -461,6 +689,9 @@ class Proposal(BaseModel):
     season: list[Proposed]
     not_counted: list[str]
     waits: list[Wait]
+    scoreline: list[Proposed] = []
+    """The vote follows the score: each outfield role's values per goal, `FIXTURE_EFFECT` going to 0, then
+    `KEEPER_BETA` (mvp-scoreline C7); none without a match's score beside its ratings."""
 
 
 def propose(
@@ -470,8 +701,12 @@ def propose(
     *,
     made_at: dt.datetime,
     missing: Iterable[int] = (),
+    scorelines: Sequence[ScoreRow] = (),
+    kickoff: Sequence[KickoffVote] = (),
 ) -> Proposal:
-    """The proposal from the stored sets, one statistics read and the table."""
+    """The proposal from the stored sets, one statistics read and the table; with `scorelines`, the starters
+    whose match's score is known, and `kickoff`, them as the model saw them before kickoff, the vote follows
+    the score too (mvp-scoreline C7)."""
     rows = [row for round in sorted(sets) for row in sets[round]]
     cameos, cameo_checks = cameo_rates(rows), {check.name: check for check in check_cameos(sets)}
     season = season_rates(players, teams)
@@ -479,6 +714,7 @@ def propose(
     start = Proposed(
         name="START_MAP", old=START_MAP, new=fit_start_map(start_pairs(rows)), check=check_start_map(sets)
     )
+    scoreline, unfitted = scoreline_proposed(scorelines, kickoff)
     return Proposal(
         made_at=made_at,
         rounds=sorted(sets),
@@ -504,8 +740,9 @@ def propose(
             )
             for rate in season.rates
         ],
-        not_counted=[*cameos.missing, *season.missing],
+        not_counted=[*cameos.missing, *season.missing, *unfitted],
         waits=waiting(rows),
+        scoreline=scoreline,
     )
 
 
@@ -534,7 +771,15 @@ def _knots(knots: Value) -> str:
 def _value_lines(value: Proposed) -> list[str]:
     check = value.check
     lines = [f"{value.name}: {'proposed' if check.proposed else 'not proposed'}: {check.why}"]
-    if value.rate is None:
+    if value.slope is not None:
+        slope = value.slope
+        lines.append(
+            f"  today: {_knots(value.old)}; fitted: {slope.value:.3f} over {slope.count} starts of "
+            f"{slope.players} players, 90% between {slope.low:.3f} and {slope.high:.3f}"
+        )
+    elif isinstance(check, ErrorCheck):
+        lines.append(f"  today: {_knots(value.old)}; with the set: {_knots(value.new)}")
+    elif value.rate is None:
         lines += [f"  today: {_knots(value.old)}", f"  fitted: {_knots(value.new)}"]
     else:
         rate = value.rate
@@ -542,13 +787,16 @@ def _value_lines(value: Proposed) -> list[str]:
             f"  today: {_knots(value.old)}; fitted: {rate.value:.3f} over {rate.count}, "
             f"90% between {rate.low:.3f} and {rate.high:.3f}"
         )
-    unit = _EVIDENCE.get(check.name, "rated games")
+    unit = SCORELINE_EVIDENCE if isinstance(check, ErrorCheck) else _EVIDENCE.get(check.name, "rated games")
     lines.append(f"  evidence: {check.count} {unit} (its minimum: {check.minimum})")
-    lines += [
-        f"  held out {fold.held_out}: Brier {fold.before.brier:.3f} to {fold.after.brier:.3f}, "
-        f"reliability gap {reliability_gap(fold.before):.3f} to {reliability_gap(fold.after):.3f}"
-        for fold in check.folds
-    ]
+    for fold in check.folds:
+        if isinstance(fold, RatingFold):
+            lines.append(f"  held out {fold.held_out}: squared error {fold.before:.3f} to {fold.after:.3f}")
+        else:
+            lines.append(
+                f"  held out {fold.held_out}: Brier {fold.before.brier:.3f} to {fold.after.brier:.3f}, "
+                f"reliability gap {reliability_gap(fold.before):.3f} to {reliability_gap(fold.after):.3f}"
+            )
     return lines
 
 
@@ -585,6 +833,14 @@ def render_proposal(proposal: Proposal) -> str:
     ]
     lines += ["", "The season's own rates: counts, not forecasts", _counted_from(proposal)]
     lines += [line for value in proposal.season for line in _value_lines(value)]
+    if proposal.scoreline:
+        lines += [
+            "",
+            "The vote follows the score (mvp-scoreline)",
+            "Approved together: each role's values per goal, with FIXTURE_EFFECT going to 0; "
+            "KEEPER_BETA on its own.",
+            *(line for value in proposal.scoreline for line in _value_lines(value)),
+        ]
     if proposal.not_counted:
         lines += ["", "Not counted", *(f"  {entry}" for entry in proposal.not_counted)]
     lines += ["", "What waits", *(_wait_line(wait) for wait in proposal.waits)]

@@ -153,16 +153,43 @@ def scoreline_term(player: OutfieldInputs) -> float:
     (mvp-scoreline C2). His average less his club's usual, shrunk, then this match: the keepers' shape (§A6).
     A club's usual that the table doesn't give counts as the league's, and so does a missing opponent's xG."""
     conceded, scored = scoreline_values(player.role)
+    known = player.club_conceded_per_match is not None
+    return scoreline_with(
+        conceded,
+        scored,
+        rated=player.rated_appearances,
+        average=player.average_rating,
+        team_xg=player.team_xg,
+        opponent_xg=player.opponent_xg,
+        club_scored=player.club_goals_per_match if known else None,
+        club_conceded=player.club_conceded_per_match,
+        league=player.league_goals_per_match,
+    )
+
+
+def scoreline_with(
+    conceded: float,
+    scored: float,
+    *,
+    rated: int,
+    average: float | None,
+    team_xg: float,
+    opponent_xg: float | None,
+    club_scored: float | None,
+    club_conceded: float | None,
+    league: float,
+) -> float:
+    """The scoreline term at the values given, for a recalibration's check as much as for an answer
+    (mvp-scoreline C2, C7). A club's usual that isn't known counts as the league's, and so does a missing
+    opponent's xG."""
     if not conceded and not scored:
         return 0.0
-    league = player.league_goals_per_match
-    known = player.club_conceded_per_match is not None
-    usual_against = player.club_conceded_per_match if player.club_conceded_per_match is not None else league
-    usual_for = player.club_goals_per_match if known else league
-    against = player.opponent_xg if player.opponent_xg is not None else league
-    w = vote_weight(player.rated_appearances, player.average_rating)
+    usual_against = club_conceded if club_conceded is not None else league
+    usual_for = club_scored if club_scored is not None else league
+    against = opponent_xg if opponent_xg is not None else league
+    w = vote_weight(rated, average)
     return -conceded * ((against - league) - w * (usual_against - league)) + scored * (
-        (player.team_xg - league) - w * (usual_for - league)
+        (team_xg - league) - w * (usual_for - league)
     )
 
 

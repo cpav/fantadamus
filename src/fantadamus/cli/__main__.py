@@ -25,7 +25,8 @@ from fantadamus.core.clock import utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.calibration import render
 from fantadamus.domains.facts import read_silver, rebuild
-from fantadamus.domains.recalibration import propose, render_proposal, season_read
+from fantadamus.domains.ratings.silver import MATCH_RATINGS
+from fantadamus.domains.recalibration import propose, render_proposal, scoreline_rows, season_read
 from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
 from fantadamus.lake.alert_log import AlertLog
@@ -143,12 +144,16 @@ def _recalibrate(args: argparse.Namespace) -> int:
     players, teams = season_read(
         read_silver(lake, SEASON_STATS, None, now), read_silver(lake, TEAM_SEASONS, None, now), as_of=now
     )
+    log = DecisionLog(Path(args.lake).parent / "decisions")
+    calibrator = Calibrator(lake=lake, log=log, store=scores, clock=utc_now)  # no collector: it reads no page
     proposal = propose(
         sets,
         players,
         teams,
         made_at=now,
         missing=[round for round in asked if round not in sets],
+        scorelines=scoreline_rows(read_silver(lake, MATCH_RATINGS)),
+        kickoff=[vote for round in sorted(sets) for vote in calibrator.kickoff_votes(round)],
     )
     scores.keep_proposal(proposal)
     print(render_proposal(proposal))
