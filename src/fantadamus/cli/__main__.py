@@ -5,6 +5,7 @@
   store their facts; `--round` picks the round, `--fact` reads only the page that carries one fact. With
   `--due` it reads only what is past its cadence (the schedule, C7), scores a finished round, then checks
   whether what it stored changes the user's call (mvp-alerts C7). `--report` shows the last run (C10).
+  `--scores` reads once more each stored round's ratings page that lacks a match's score (mvp-scoreline C5).
 - `alerts`: print the alerts sent and the calls kept; `--test` sends a sample notification.
 - `calibrate`: print a finished round's report, scoring it if it hasn't been; `--again` scores it again.
 - `recalibrate`: propose new starting values from the stored calibration sets, changing nothing
@@ -238,6 +239,15 @@ def _collect(args: argparse.Namespace) -> int:
             print(f"  {url}: {when:%Y-%m-%d %H:%M} UTC")
         return 0
     collector = _collector(args, log)
+    if args.scores:
+        reports = collector.collect_scores()
+        for report in reports:
+            log.append(report)
+            print(f"Round {report.round}:")
+            print("\n".join(_run_lines(report)))
+        if not reports:
+            print("Every stored round has its scores.")
+        return 0
     if args.due:
         due = collect_due(collector, log)
         calibrator = _calibrator(args)
@@ -277,6 +287,11 @@ def _parser() -> argparse.ArgumentParser:
     which.add_argument("--round", type=int, help="the round to read (default: the next round)")
     which.add_argument("--due", action="store_true", help="read only if a fact is past its cadence (launchd)")
     which.add_argument("--fact", choices=FACTS, help="read only the page that carries this fact")
+    which.add_argument(
+        "--scores",
+        action="store_true",
+        help="read once more each stored round's ratings page that lacks a match's score (mvp-scoreline)",
+    )
     collect.add_argument("--report", action="store_true", help="show the last run instead of collecting")
     collect.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
     collect.add_argument("--sources", default=str(DEFAULT_SOURCES), help="allowlist (TOML)")

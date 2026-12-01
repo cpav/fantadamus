@@ -28,6 +28,10 @@ _TITLE = re.compile(r"Voti .*?(\d+)\s*ª\s*Giornata", re.IGNORECASE)
 _RATING = re.compile(r"(\d{1,2}),(\d{1,2})")
 _CAME_ON = re.compile(r"Entrato dalla panchina\D*(\d+) minuti")
 _TAKEN_OFF = re.compile(r"Sostituito dopo (\d+) minuti")
+_SCORE = re.compile(r"(\d+)\s*:\s*(\d+)")
+_GOALS = re.compile(r"(\d+)\s+(?:Goal Segnat|Rigor[ei] Segnat)")
+"""A mark of his own goals: "2 Goal Segnati su Azione", "1 Rigore Segnato". A keeper's "2 Goal Subiti" carries
+an icon that reads like a brace (`fantaicon-2-goal`), so only the mark's title counts (mvp-scoreline C4)."""
 UNRATED = "s.v."
 
 
@@ -47,6 +51,25 @@ def _name(row: Element) -> str | None:
     whole = shown.text().strip()
     surname = whole[: len(whole) - len(initial)].strip() if initial and whole.endswith(initial) else whole
     return f"{surname} {initial}." if initial and surname else surname or None
+
+
+def _goals(row: Element) -> int:
+    """His goals, from the titles of the marks in his row: open play and penalties; nothing else counts."""
+    titles = [
+        (mark.attr("data-original-title") or "").strip()
+        for bonus in row.find_all("span", "prb-bonus")
+        for mark in bonus.find_all(None, "tip")
+    ]
+    return sum(int(found[1]) for title in titles if (found := _GOALS.match(title)) is not None)
+
+
+def _score(pane: Element) -> tuple[int, int] | None:
+    """The match's final score from its header, once the page says it's over; None before, or unreadable."""
+    shown = pane.find("p", "prb-incontro__punteggio")
+    if shown is None or pane.find("p", "prb-incontro__stato--chiusa") is None:
+        return None
+    found = _SCORE.fullmatch(shown.text().strip())
+    return (int(found[1]), int(found[2])) if found is not None else None
 
 
 def _player(row: Element, club: str, desks: list[Desk | None]) -> PlayerRatings | None:
@@ -75,6 +98,7 @@ def _player(row: Element, club: str, desks: list[Desk | None]) -> PlayerRatings 
         came_on=came_on is not None,
         minutes=int(played[1]) if played else None,
         ratings=ratings,
+        goals=_goals(row),
     )
 
 
@@ -94,7 +118,16 @@ def _match(pane: Element) -> MatchRatings | None:
             for row in table.find_all("tr"):
                 if (player := _player(row, club, desks)) is not None:
                     players.append(player)
-    return MatchRatings(home=named[0], away=named[1], players=players) if players else None
+    if not players:
+        return None
+    score = _score(pane)
+    return MatchRatings(
+        home=named[0],
+        away=named[1],
+        home_goals=score[0] if score else None,
+        away_goals=score[1] if score else None,
+        players=players,
+    )
 
 
 def read_ratings(html: str, round: int | None) -> RatingsFacts:
@@ -113,6 +146,10 @@ def read_ratings(html: str, round: int | None) -> RatingsFacts:
         try:
             if (match := _match(pane)) is not None:
                 matches.append(match)
+                if match.home_goals is None and pane.find("p", "prb-incontro__stato--chiusa") is not None:
+                    problems.append(
+                        f"{match.home} v {match.away}: the page says it's over, but its score can't be read"
+                    )
         except ValidationError as error:
             problems.append(f"A match: {error.errors()[0]['msg']}")
     if not matches:
