@@ -56,9 +56,18 @@ Price the bonus separately from the vote. Never shrink a single average fantavot
 run gets averaged away.
 
 **Expected vote.** A role baseline of 6.0 shrunk toward his season average:
-`6.0 + n/(n + k_vote) × (MV − 6.0)`, with k_vote ≈ 10 *(start)*. Fixture effect:
-`+ 0.3 × (P(win) − P(loss))` from the 1X2 line *(start)*. The vote moves only about ±0.15 with the result;
-win probability predicts clean sheets, not bonuses.
+`6.0 + n/(n + k_vote) × (MV − 6.0)`, with k_vote ≈ 10 *(start)*.
+
+- **A defender's vote follows the expected score**, measured from his club's usual: each goal his team is expected to
+  concede beyond its usual takes c from it, and each goal it's expected to score adds s, with his average read net of
+  his club's usual goals and shrunk as above (the keepers' shape, §A6). c = 0.310 and s = 0.112
+  *(calibrated 2026-12-01 on rounds 1 to 13: `CONCEDED_VOTE_D` and `SCORED_VOTE_D`, in the
+  [calibration log](calibration-log.md))*: about ±0.6 between a heavy defeat and a clean win, where ±0.15 had been
+  assumed.
+- **For midfielders and forwards** the fixture effect stays: `+ 0.3 × (P(win) − P(loss))` from the 1X2 line
+  *(start)*. Their values per goal were fitted too, and failed their checks before kickoff, so they're 0; a role whose
+  values are approved drops the fixture effect, which counted his club's strength a second time.
+- Win probability predicts clean sheets, not bonuses.
 
 **Expected goals and assists.**
 
@@ -124,7 +133,8 @@ E = expected vote + clean-sheet bonus × P(clean sheet) − malus per goal × ex
 - Price the opponent's attack from the lines, not the venue. Take P(clean sheet) from the same fit.
 - **Read the vote net of goals conceded.** Skill = MV + β × goals conceded per game, shrunk with k ≈ 9.
   Expected vote = skill − β × expected goals conceded, with β ≈ 0.35 *(start)*. Otherwise a season average
-  mixes the keeper with his defence.
+  mixes the keeper with his defence. β was refitted on rounds 1 to 13 (0.133) and didn't improve where it wasn't
+  fitted, so it stays (`mvp-scoreline`).
 - A backup keeper from the same club plays exactly when the starter doesn't. Put him first on the bench and
   the slot is covered.
 - A keeper's saved penalties, red cards and own goals are expected values, as in §A4.
@@ -141,7 +151,10 @@ E = expected vote + clean-sheet bonus × P(clean sheet) − malus per goal × ex
   join the score before the thresholds. The captain and the vice are the pair who bring the most over the rounds,
   the vice counting when the captain has no rating.
 - **Model same-match links.** A keeper's goals conceded include the opposing striker's goals. Links like
-  this don't change expectations, but they do change the spread.
+  this don't change expectations, but they do change the spread. For defenders the vote follows the drawn score:
+  each one's simulated vote moves by c and s times the goals his team concedes and scores in that draw, less what
+  was expected, and his own noise shrinks so that his whole spread stays the same. A club's defenders rise and fall
+  together (`mvp-scoreline`).
 - **Close calls.** When options are within about 0.15, call it a coin flip and let the user's situation
   decide: variance helps an underdog.
 - **Information timing.** Players in the deadline match have official lineups before the lock. Prefer them

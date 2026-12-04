@@ -158,7 +158,8 @@ changed only when I approve them.
 - **R5.3** On a copy of the owner's lake, with the values at 0, every answer SHALL be identical to today's.
 
 The code lands after round 14 has been answered on the approved cameo share. Round 14 then shows that share alone, and
-the values come at the earliest for round 15.
+the values come at the earliest for round 15. Amended by the owner on 2026-12-01: the defenders' values land before
+round 14's alert window (the amendment below).
 
 ## Acceptance tests
 

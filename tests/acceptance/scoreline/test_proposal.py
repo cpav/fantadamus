@@ -8,13 +8,16 @@ from __future__ import annotations
 import datetime as dt
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from fantadamus.domains.recalibration import propose, render_proposal
 from fantadamus.engine import constants
+from fantadamus.lake.decision_log import LoggedPlayer
 from tests.acceptance.scoreline.test_fit import kickoff
 from tests.cameos_rows import flat
+from tests.lineup_harness import CLUBS, LINES, a_round, player_id
 from tests.scoreline_rows import VALUES, starts
 
 pytestmark = pytest.mark.usefixtures("start_values")
@@ -115,3 +118,55 @@ def test_at7_without_scores_nothing_is_listed() -> None:
     proposal = propose({11: [flat(11, 0, 1, rated=True)]}, [], [], made_at=MADE)
     assert proposal.scoreline == []
     assert "The vote follows the score (mvp-scoreline)" not in render_proposal(proposal).splitlines()
+
+
+def _shape(answer: Any) -> Any:
+    """Every key an answer has, at every depth, without its values: a value that may be None, such as a
+    formation call's ceiling, is the same shape either way."""
+    if isinstance(answer, dict):
+        return {key: _shape(value) for key, value in answer.items()}
+    if isinstance(answer, list):
+        return [_shape(item) for item in answer[:1]]
+    return "value"
+
+
+async def _round(tmp_path: Path) -> tuple[dict[str, Any], dict[str, Any], dict[int, LoggedPlayer]]:
+    """The lineup, a card, and what the lineup logged for each player of the squad."""
+    async with a_round(tmp_path) as here:
+        lineup = await here.ask()
+        card = await here.client.call_tool("match_card", {"club": "Alfa"})
+        decision = next(found for found in here.log.read() if found.kind == "lineup")
+    assert card.structured_content is not None
+    return lineup, card.structured_content, {player.player_id: player for player in decision.players}
+
+
+@pytest.mark.anyio
+async def test_at7_what_it_moves(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """mvp-scoreline task 6.4 (R3.6): the defenders' approved values move defenders' values and nothing else:
+    no chance of starting, no other role's value; the card gives each side's defence line; every answer keeps
+    its shape."""
+    shipped = _shipped()
+    for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):
+        monkeypatch.setattr(constants, name, shipped[name])
+    approved, approved_card, now = await _round(tmp_path / "approved")
+    for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):
+        monkeypatch.setattr(constants, name, 0.0)
+    started, started_card, was = await _round(tmp_path / "started")
+
+    assert _shape(approved) == _shape(started)
+    assert _shape(approved_card) == _shape(started_card)
+    roles = {player_id(club, word): role for club in CLUBS for word, (role, _) in LINES.items()}
+    defenders = [id for id in now if roles[id] == "D"]
+    assert defenders
+    assert any(now[id].key != pytest.approx(was[id].key) for id in defenders), "a defender's value moves"
+    for id in now:
+        assert now[id].p_start == was[id].p_start
+        if roles[id] != "D":
+            assert now[id].key == pytest.approx(was[id].key), id
+
+    def lines(card: dict[str, Any]) -> list[float | None]:
+        return [card["card"]["numbers"][side]["defence_scoreline"] for side in ("home", "away")]
+
+    assert all(line is not None for line in lines(approved_card))
+    assert any(line != 0 for line in lines(approved_card)), "the card's defence line follows the values"
+    assert lines(started_card) == [0.0, 0.0]

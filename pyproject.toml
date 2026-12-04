@@ -112,6 +112,9 @@ pytest_add_cli_args_test_selection = [
     "tests/property/alerts/test_text.py",
     "tests/property/alerts/test_check.py::test_p3_one_alert_for_the_same_facts",  # pure; P1 goes through the lake
     "tests/property/alerts/test_check.py::test_p4_a_change_back_alerts_again",
+    "tests/unit/scoreline/test_values.py",  # pure: each role's values and the fixture term (mvp-scoreline)
+    "tests/acceptance/scoreline/test_fit.py",  # pure: the fit and its checks, by hand
+    "tests/property/scoreline/test_fit.py",
     "tests/unit/store/test_months.py",  # the pure ones: the rest write files
     "tests/unit/store/test_in_step.py",
     "tests/property/store/test_months.py",

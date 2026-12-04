@@ -53,3 +53,23 @@ def test_a_role_with_values_drops_the_fixture_term(
     vote = expected_vote(10, 6.5, p_win=0.6, p_loss=0.2, fixture=fixture_effect("D"))
     assert vote == pytest.approx(6.0 + 10 / 20 * 0.5)
     assert expected_vote(10, 6.5, p_win=0.6, p_loss=0.2) == pytest.approx(6.25 + 0.2 * 0.4)
+
+
+def test_a_defenders_value_follows_the_score_not_the_odds(monkeypatch: pytest.MonkeyPatch) -> None:
+    """mvp-scoreline task 6.3, through the whole model: with the defenders' values set, a defender's expected
+    vote is the same at any P(win) and P(loss), and a midfielder's still moves 0.3 x (P(win) - P(loss))."""
+    from fantadamus.engine import outfield
+    from fantadamus.league.rules import CLASSIC, scoring_for
+    from tests.roles_data import outfield as player
+
+    monkeypatch.setattr(constants, "CONCEDED_VOTE_D", 0.31)
+    monkeypatch.setattr(constants, "SCORED_VOTE_D", 0.112)
+    for name in ("CONCEDED_VOTE_C", "SCORED_VOTE_C"):
+        monkeypatch.setattr(constants, name, 0.0)
+
+    def vote(role: Role, p_win: float, p_loss: float) -> float:
+        inputs = player(role, None, p_win=p_win, p_loss=p_loss, team_xg=1.4, opponent_xg=1.2)
+        return outfield.value(inputs, scoring_for(CLASSIC, role)).expected_vote
+
+    assert vote("D", 0.7, 0.1) == pytest.approx(vote("D", 0.1, 0.7))
+    assert vote("C", 0.7, 0.1) - vote("C", 0.1, 0.7) == pytest.approx(0.3 * 1.2)

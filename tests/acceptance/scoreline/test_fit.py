@@ -148,6 +148,7 @@ def test_at6_each_role_before_kickoff_on_its_own() -> None:
             kickoff=[
                 *kickoff(8, follows_the_score=True),
                 *kickoff(8, follows_the_score=False, role="C"),
+                *kickoff(8, follows_the_score=True, role="P"),
             ],
             minimum=100,
         )
@@ -157,8 +158,28 @@ def test_at6_each_role_before_kickoff_on_its_own() -> None:
     assert not checks["midfielders"].proposed
     assert checks["midfielders"].folds[-1].held_out == "before kickoff, round 8"
     assert checks["midfielders"].why == "it doesn't improve where it wasn't fitted: before kickoff, round 8"
-    for name in ("forwards", "keepers"):
+    for name in (
+        "forwards",
+        "keepers",
+    ):  # a keeper's vote isn't the outfield one: his kickoff votes don't count
         assert not any(fold.held_out.startswith("before kickoff") for fold in checks[name].folds), name
+    assert checks["defenders"].folds[-1].after < 0.002, "the fitted vote drops the fixture term"
+
+
+def test_at6_before_kickoff_never_fitted_on_its_round() -> None:
+    """Round 8's own ratings, made to follow ten times the values, would pull a fit that kept them; the
+    check before kickoff on round 8 uses the values fitted without it, which its ratings at the true values
+    match."""
+    rows = [
+        *starts(range(1, 8), 60, values=CLEAR),
+        *starts(range(8, 9), 60, values={role: (10 * c, 10 * s) for role, (c, s) in CLEAR.items()}),
+    ]
+    defenders = {
+        check.name: check
+        for check in check_scoreline(rows, kickoff=kickoff(8, follows_the_score=True), minimum=100)
+    }["defenders"]
+    assert defenders.folds[-1].held_out == "before kickoff, round 8"
+    assert defenders.folds[-1].after < 0.002
 
 
 def test_at6_below_the_minimum() -> None:

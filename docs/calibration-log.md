@@ -21,7 +21,14 @@ fixture term counted his club's strength twice, once in his average and once in 
 
 ### What it moves
 
-WHAT_IT_MOVES
+On round 13's stored facts, from a copy of the lake, a minute before the lock, with the values at 0 and as approved:
+
+- **The lineup:** the same formation, captain and vice; one of the eleven and 5 of the 12 bench places change. The
+  expected score stays about 70.6, its eight-in-ten range moves from 63.4–78.4 to 63.6–78.4, and each threshold's
+  chance moves by 0.6 points at most.
+- **The cards:** of 308 players on the ten cards, no chance of starting moves, and 126 values do, every one a
+  defender's, by 0.07 on average and 0.22 at most. Each side's defence line runs from −0.37 to +0.33.
+- **The answers' shape** stays the same.
 
 ### Not changed
 
