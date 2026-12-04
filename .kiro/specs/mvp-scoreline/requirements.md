@@ -158,7 +158,8 @@ changed only when I approve them.
 - **R5.3** On a copy of the owner's lake, with the values at 0, every answer SHALL be identical to today's.
 
 The code lands after round 14 has been answered on the approved cameo share. Round 14 then shows that share alone, and
-the values come at the earliest for round 15.
+the values come at the earliest for round 15. Amended by the owner on 2026-12-01: the defenders' values land before
+round 14's alert window (the amendment below).
 
 ## Acceptance tests
 
@@ -229,3 +230,7 @@ The owner chose (2026-12-01): **defenders only**, so that a role whose values ar
 the others keep it, each role checked before kickoff on its own (R1.2, R1.5, R3.4 above). And **now, for round 14**:
 the values land before round 14's alert window (Thursday 3 December, 20:45 Rome), so round 14 is answered with both the
 cameo share and the defenders' values, and the cameo share gets no round of its own.
+
+On 4 December the values had missed that window: the session building them ended before their pull request. The
+owner chose to land them anyway, on the morning of round 14's lock, and to ask for the lineup again so that the alerts
+compare with it ("Now, for tonight"). R3.5's timing is waived for this one change.

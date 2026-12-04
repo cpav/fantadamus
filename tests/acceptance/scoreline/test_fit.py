@@ -8,9 +8,12 @@ import datetime as dt
 
 import pytest
 
+from fantadamus.contracts.types import Role
 from fantadamus.domains.recalibration import KickoffVote, check_scoreline, scoreline_rows
 from fantadamus.engine.recalibrate import scoreline_fit
 from tests.scoreline_rows import VALUES, page_rows, starts
+
+pytestmark = pytest.mark.usefixtures("start_values")  # numbers worked out by hand on the starting values
 
 AT = dt.datetime(2026, 11, 10, 8, tzinfo=dt.UTC)
 
@@ -72,21 +75,21 @@ def test_at6_held_out_by_round() -> None:
         assert check.proposed, check.why
 
 
-def kickoff(round_: int, *, follows_the_score: bool) -> list[KickoffVote]:
-    """A round's defenders before kickoff: their ratings follow either their match's expected goals from
-    their club's usual, at the defenders' values, or today's fixture term."""
+def kickoff(round_: int, *, follows_the_score: bool, role: Role = "D") -> list[KickoffVote]:
+    """A round's starters of a role before kickoff: their ratings follow either their match's expected goals
+    from their club's usual, at the role's values, or today's fixture term."""
     votes = []
     for player in range(12):
         against, usual = 0.8 + (player % 5) * 0.4, 1.3
         p_win, p_loss = 0.6 - (player % 5) * 0.1, 0.15 + (player % 5) * 0.1
         if follows_the_score:
-            rating = 6.1 - VALUES["D"][0] * (against - usual)
+            rating = 6.1 - VALUES[role][0] * (against - usual)
         else:
             rating = 6.1 + 0.3 * (p_win - p_loss)
         votes.append(
             KickoffVote(
                 round=round_,
-                role="D",
+                role=role,
                 rating=rating,
                 rated=10**6,
                 average=6.1,
@@ -103,8 +106,9 @@ def kickoff(round_: int, *, follows_the_score: bool) -> list[KickoffVote]:
 
 
 def test_at6_before_kickoff_against_today() -> None:
-    """Before kickoff, on rounds 7 and 8: when ratings follow the expected score, the set beats today's term
-    and is proposed; when they follow today's term, it isn't."""
+    """Before kickoff, on rounds 7 and 8: when the defenders' ratings follow the expected score, their values
+    beat today's term and are proposed; when they follow today's term, they aren't (the owner's amendment of
+    2026-12-01: each role on its own)."""
     better = {
         check.name: check
         for check in check_scoreline(
@@ -112,9 +116,13 @@ def test_at6_before_kickoff_against_today() -> None:
             kickoff=[*kickoff(7, follows_the_score=True), *kickoff(8, follows_the_score=True)],
             minimum=100,
         )
-    }["the set"]
-    assert [fold.held_out for fold in better.folds] == ["before kickoff, round 7", "before kickoff, round 8"]
+    }["defenders"]
+    assert [fold.held_out for fold in better.folds][-2:] == [
+        "before kickoff, round 7",
+        "before kickoff, round 8",
+    ]
     assert better.proposed, better.why
+    assert better.why == "it improves wherever it was held out, before kickoff"
     worse = {
         check.name: check
         for check in check_scoreline(
@@ -122,9 +130,56 @@ def test_at6_before_kickoff_against_today() -> None:
             kickoff=[*kickoff(7, follows_the_score=False), *kickoff(8, follows_the_score=False)],
             minimum=100,
         )
-    }["the set"]
+    }["defenders"]
     assert not worse.proposed
-    assert worse.why.startswith("it doesn't improve before kickoff")
+    assert worse.why == (
+        "it doesn't improve where it wasn't fitted: before kickoff, round 7, before kickoff, round 8"
+    )
+
+
+def test_at6_each_role_before_kickoff_on_its_own() -> None:
+    """The defenders' ratings follow the score before kickoff and the midfielders' follow today's term: the
+    defenders' values are proposed and the midfielders' aren't, though both pass held out; the forwards and
+    keepers, with nothing before kickoff, keep their held-out checks alone."""
+    checks = {
+        check.name: check
+        for check in check_scoreline(
+            starts(range(1, 9), 60, values=CLEAR),
+            kickoff=[
+                *kickoff(8, follows_the_score=True),
+                *kickoff(8, follows_the_score=False, role="C"),
+                *kickoff(8, follows_the_score=True, role="P"),
+            ],
+            minimum=100,
+        )
+    }
+    assert set(checks) == {"defenders", "midfielders", "forwards", "keepers"}, "no set any more"
+    assert checks["defenders"].proposed, checks["defenders"].why
+    assert not checks["midfielders"].proposed
+    assert checks["midfielders"].folds[-1].held_out == "before kickoff, round 8"
+    assert checks["midfielders"].why == "it doesn't improve where it wasn't fitted: before kickoff, round 8"
+    for name in (
+        "forwards",
+        "keepers",
+    ):  # a keeper's vote isn't the outfield one: his kickoff votes don't count
+        assert not any(fold.held_out.startswith("before kickoff") for fold in checks[name].folds), name
+    assert checks["defenders"].folds[-1].after < 0.002, "the fitted vote drops the fixture term"
+
+
+def test_at6_before_kickoff_never_fitted_on_its_round() -> None:
+    """Round 8's own ratings, made to follow ten times the values, would pull a fit that kept them; the
+    check before kickoff on round 8 uses the values fitted without it, which its ratings at the true values
+    match."""
+    rows = [
+        *starts(range(1, 8), 60, values=CLEAR),
+        *starts(range(8, 9), 60, values={role: (10 * c, 10 * s) for role, (c, s) in CLEAR.items()}),
+    ]
+    defenders = {
+        check.name: check
+        for check in check_scoreline(rows, kickoff=kickoff(8, follows_the_score=True), minimum=100)
+    }["defenders"]
+    assert defenders.folds[-1].held_out == "before kickoff, round 8"
+    assert defenders.folds[-1].after < 0.002
 
 
 def test_at6_below_the_minimum() -> None:

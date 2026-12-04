@@ -53,11 +53,11 @@ class Side(BaseModel):
     p_win: float
     expected_goals: float
     p_clean_sheet: float
+    """e^-xG of the other side's expected goals, as a keeper's is."""
     defence_scoreline: float | None = None
     """What this match's expected goals, against the side's season, add to or take from a regular defender's
     expected vote: -c x (a - A) + s x (f - F); 0 with the values at 0, None without a season (mvp-scoreline
     C8)."""
-    """e^-xG of the other side's expected goals, as a keeper's is."""
     season: Season | None
 
 

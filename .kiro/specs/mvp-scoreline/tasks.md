@@ -143,31 +143,40 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
 
 - [ ] 6. The real proposal, the approved set and this slice's sign-off
   - Branch: `feat/sl-6-approved` · Depends on: 2, 4, 5 · ADRs: none
-  - [ ] 6.1 `fantadamus recalibrate` from stored facts only, on a copy: the set and `KEEPER_BETA`, with their evidence
+  - [x] 6.1 `fantadamus recalibrate` from stored facts only, on a copy: the set and `KEEPER_BETA`, with their evidence
     and checks.
     - _Requirements: R3.5_
     - _Test: the real proposal from here, counts only, in the task report_
-  - [ ] 6.2 **Owner:** read the proposal and approve or turn down the set and `KEEPER_BETA`.
+    - 2026-12-01, on a copy of the owner's lake, rounds 1 to 13, 2,844 rated starters with their match's score:
+      defenders 0.310 and 0.112, better in all 13 held-out rounds and before kickoff in rounds 12 and 13; midfielders
+      0.178 each way, better held out, not before kickoff; forwards and `KEEPER_BETA` (0.133) fail held out.
+  - [x] 6.2 **Owner:** read the proposal and approve or turn down the set and `KEEPER_BETA`.
     - _Requirements: R3.5_
     - _Test: **AT-7**, recorded in the slice report_
-  - [ ] 6.3 The approved values in `engine/constants.py`, the calibration log entry and the `start_values` fixture. A role
+    - Approved by the owner on 2026-12-01: the defenders' values only, landing for round 14 (the amendment).
+  - [x] 6.3 The approved values in `engine/constants.py`, the calibration log entry and the `start_values` fixture. A role
     whose values are approved drops the fixture term (`outfield.fixture_effect`), and the proposal checks each role
     before kickoff on its own (the owner's amendment, 2026-12-01). Merged between one round's last match and the next
-    round's alert window: before round 14's, Thursday 3 December, 20:45 Rome.
+    round's alert window: before round 14's, Thursday 3 December, 20:45 Rome. That window was missed, and on 4 December
+    the owner chose to land them that morning anyway (the requirements' amendment).
     - _Requirements: R1.5, R3.5_
     - _Test: **AT-7** `tests/acceptance/scoreline/test_proposal.py::test_at7_the_log_has_the_values`;
       `tests/unit/scoreline/test_values.py::test_the_values_start_at_0`, on the fixture;
       `tests/unit/scoreline/test_values.py::test_a_role_with_values_drops_the_fixture_term`;
-      `tests/acceptance/scoreline/test_fit.py::test_at6_each_role_before_kickoff_on_its_own`_
-  - [ ] 6.4 What the values move on the last scored round's stored facts at its lock: the owner's lineup and the round's
+      `tests/acceptance/scoreline/test_fit.py::test_at6_each_role_before_kickoff_on_its_own`,
+      `::test_at6_before_kickoff_never_fitted_on_its_round`;
+      `tests/unit/scoreline/test_values.py::test_a_defenders_value_follows_the_score_not_the_odds`_
+  - [x] 6.4 What the values move on the last scored round's stored facts at its lock: the owner's lineup and the round's
     cards, counts and averages only.
     - _Requirements: R3.6_
     - _Test: **AT-7** `tests/acceptance/scoreline/test_proposal.py::test_at7_what_it_moves`_
-  - [ ] 6.5 Method §A4, §A6 and §A7, `answer-formats.md`, the constants' comments and `product.md`'s figure; no new
+  - [x] 6.5 Method §A4, §A6 and §A7, `answer-formats.md`, the constants' comments and `product.md`'s figure; no new
     dependency; a mutation run on the changed functions; the slice report.
     - _Requirements: R5.1, R5.2_
     - _Test: **AT-9** `tests/acceptance/scoreline/test_docs.py::test_at9_no_new_dependency`,
-      `::test_at9_the_method_has_the_values`_
+      `::test_at9_the_method_has_the_values`, `::test_at9_the_answers_say_it`_
+    - `make mutate` stops on pytest 9.2 (`mutmut` 3.7 reads `_nodeid`), so the changed functions were broken by hand:
+      10 faults, all caught after four tests were added. The slice report is `docs/reports/slice-mvp-scoreline.md`.
   - [ ] 6.6 **Owner:** sign the slice off.
     - _Requirements: all_
     - _Test: the slice report_

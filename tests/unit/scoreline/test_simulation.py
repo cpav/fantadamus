@@ -22,6 +22,8 @@ def built(against: float) -> float:
 def test_the_noise_is_clamped_at_0(monkeypatch: pytest.MonkeyPatch) -> None:
     """At 0.35 a goal conceded the score's share passes 0.6² once the opponent is expected to score
     0.36 / 0.35², about 2.94: below it his own noise is what's left, from there on nothing."""
+    monkeypatch.setattr(constants, "CONCEDED_VOTE_D", 0.0)
+    monkeypatch.setattr(constants, "SCORED_VOTE_D", 0.0)
     assert built(3.5) == VOTE_NOISE  # no values: today's noise
     monkeypatch.setattr(constants, "CONCEDED_VOTE_D", 0.35)
     assert built(2.0) == pytest.approx((VOTE_NOISE**2 - 0.35**2 * 2.0) ** 0.5)

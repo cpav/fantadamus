@@ -11,6 +11,8 @@ from fantadamus.league.rules import CLASSIC, scoring_for
 from tests.roles_data import keeper
 from tests.roles_data import outfield as player
 
+pytestmark = pytest.mark.usefixtures("start_values")  # numbers worked out by hand on the starting values
+
 OUTFIELD: tuple[Role, ...] = ("D", "C", "A")
 HARD = {"team_xg": 1.1, "opponent_xg": 1.7}
 EASY = {"team_xg": 1.9, "opponent_xg": 0.9}
@@ -21,7 +23,7 @@ USUAL = {"club_goals_per_match": 1.5, "club_conceded_per_match": 1.0, "league_go
 def test_at2_each_role_and_keepers(monkeypatch: pytest.MonkeyPatch, role: Role) -> None:
     """With only his role's values set, the gap between a hard and an easy fixture is his role's: c x 0.8 for
     the goals against and s x 0.8 for the goals for, at any record (the club's usual cancels)."""
-    monkeypatch.setattr(outfield, "FIXTURE_EFFECT", 0.0)
+    monkeypatch.setattr(constants, "FIXTURE_EFFECT", 0.0)
     monkeypatch.setattr(constants, f"CONCEDED_VOTE_{role}", 0.3)
     monkeypatch.setattr(constants, f"SCORED_VOTE_{role}", 0.1)
     scoring = scoring_for(CLASSIC, role)

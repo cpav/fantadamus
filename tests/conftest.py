@@ -111,7 +111,8 @@ def git_repo(tmp_path: Path) -> tuple[Path, Git]:
 def start_values() -> Iterator[None]:
     """The calibrated values back at their starting values (see docs/calibration-log.md), for a test module
     that works its numbers out by hand on those: the chance of starting as the outlets' plain mean, 0.15
-    yellow cards per appearance, and half of the players who don't start coming on. The calibrated values are
+    yellow cards per appearance, half of the players who don't start coming on, and no value per goal, so that
+    every role keeps the fixture term. The calibrated values are
     checked through the tools in tests/acceptance/recalibrate/test_moves.py and
     tests/acceptance/cameos/test_moves.py, and against the log in recalibrate's test_proposal.py and cameos'
     test_moves.py."""
@@ -127,4 +128,7 @@ def start_values() -> Iterator[None]:
         patch.setattr(constants, "CAMEO_SHARE", 0.5)
         patch.setattr(recalibration, "CAMEO_SHARE", 0.5)
         patch.setitem(recalibration._TODAY, "CAMEO_SHARE", 0.5)
+        for role in ("D", "C", "A"):  # no value per goal, so every role keeps FIXTURE_EFFECT (mvp-scoreline)
+            patch.setattr(constants, f"CONCEDED_VOTE_{role}", 0.0)
+            patch.setattr(constants, f"SCORED_VOTE_{role}", 0.0)
         yield

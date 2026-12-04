@@ -21,7 +21,6 @@ from fantadamus.engine.constants import (
     CAMEO_RATED,
     CAMEO_RATING,
     DEFENDER_SHARE_WEIGHT,
-    FIXTURE_EFFECT,
     LEAGUE_GOALS_PER_MATCH,
     MINUTES_CAMEO,
     PENALTY_CONVERSION,
@@ -140,6 +139,14 @@ def scoreline_values(role: Role) -> tuple[float, float]:
     return conceded[role], scored[role]
 
 
+def fixture_effect(role: Role) -> float:
+    """What P(win) - P(loss) adds to his vote: `FIXTURE_EFFECT` for a role whose values per goal are 0, and
+    nothing for a role whose values are set, whose vote follows the score instead (mvp-scoreline R1.2, the
+    owner's amendment of 2026-12-01). Read when it's called."""
+    conceded, scored = scoreline_values(role)
+    return 0.0 if conceded or scored else constants.FIXTURE_EFFECT
+
+
 def vote_weight(rated: int, average: float | None) -> float:
     """How much of his own average his expected vote takes: n / (n + 10), and nothing without ratings
     (R9.2)."""
@@ -194,12 +201,20 @@ def scoreline_with(
 
 
 def expected_vote(
-    rated: int, average: float | None, *, p_win: float, p_loss: float, scoreline: float = 0.0
+    rated: int,
+    average: float | None,
+    *,
+    p_win: float,
+    p_loss: float,
+    scoreline: float = 0.0,
+    fixture: float | None = None,
 ) -> float:
-    """6.0 shrunk toward his average by n / (n + 10), plus 0.3 x (P(win) - P(loss)) (R9.2), plus his scoreline
-    term (mvp-scoreline C2)."""
+    """6.0 shrunk toward his average by n / (n + 10), plus `fixture` x (P(win) - P(loss)) (R9.2), plus his
+    scoreline term (mvp-scoreline C2). `fixture` is his role's `fixture_effect`; `FIXTURE_EFFECT` if not
+    given."""
     form = 0.0 if average is None else rated / (rated + VOTE_WEIGHT) * (average - VOTE_BASELINE)
-    return VOTE_BASELINE + form + FIXTURE_EFFECT * (p_win - p_loss) + scoreline
+    effect = constants.FIXTURE_EFFECT if fixture is None else fixture
+    return VOTE_BASELINE + form + effect * (p_win - p_loss) + scoreline
 
 
 def share(prior: float, *, events: int, team_goals: float, weight: float = SHARE_WEIGHT) -> float:
@@ -260,6 +275,7 @@ def value(player: OutfieldInputs, scoring: Scoring) -> OutfieldValue:
         p_win=player.p_win,
         p_loss=player.p_loss,
         scoreline=term,
+        fixture=fixture_effect(player.role),
     )
     conceded = player.opponent_xg or 0.0
     start = (

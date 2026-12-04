@@ -175,6 +175,10 @@ Sources: Fantacalcio-Online, round 11 probable lineups · Wikipedia, Champions L
 - **Rest days and a rater's claim are context** (`mvp-sources`): said as their lines, never in a number. A player the
   injured or suspended page has out gets his reason and return ("out: thigh muscle injury, back from late November"),
   and the line "one booking from a ban" where the page lists him among the diffidati.
+- **A defender's fixture line** (`mvp-scoreline`): what this match's expected goals, against his club's usual, add to
+  or take from his rating, in points: "Fixture: −0.27 on his rating: Inter usually concede 1.0 a match and are
+  expected to concede 1.7 here." Said only when it isn't 0; a midfielder's and a forward's fixture is inside his
+  value, as before.
 
 For a keeper:
 
@@ -200,6 +204,7 @@ Your players: Rossi (Inter) 88% to start, worth about 7.4; Greco (Inter) 60%, ab
 
 Inter 58% · draw 23% · Como 19%. Expected goals: Inter about 1.9, Como about 0.9; 3 goals or more 52%.
 Clean sheets: Inter 41%, Como 15%. Two odds pages, 3 points apart.
+Defence: a regular Inter defender's rating +0.18 for this match's expected goals, Como's −0.24.
 So far: Inter 2.0 scored and 0.9 conceded a match, 7 won, 1 drawn, 1 lost; last five W W D W W.
         Como 1.5 and 1.1 a match, 5 won, 2 drawn, 2 lost; last five W L D W W.
 
@@ -223,6 +228,8 @@ Wikipedia, Champions League
 - **In this order:** the context line, the user's players first, the match in numbers, each side's season so far, each
   side's rest days, the lineups with their disputed places and who's out, the takers, the likeliest scorers, the rotation risks, when the
   official lineups are due, and the sources at the bottom.
+- **The defence line** (`mvp-scoreline`): for a regular defender of each side, what the match's expected goals, against
+  that side's season, add to or take from his rating. It moves the defenders' values, which the card's players show.
 - **The season so far is context.** The record and the last five results (oldest first) are what happened; the numbers
   come from the odds, and the form never moves one.
 - **Out means "listed as out by N outlets"**, never "injured", unless the injured or suspended page says why and until

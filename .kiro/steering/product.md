@@ -85,7 +85,7 @@ not what happens to it.
 
 - **Price context at its real size, and always show it.** Context feels big and usually moves numbers very
   little. Most of a "new coach bounce" is a struggling team regressing to its normal level; a defender's
-  rating moves only about ±0.15 with his team's result (the owner's estimate; to be measured). Any adjustment from context is
+  rating moves about ±0.6 between a heavy defeat and a clean win (measured on rounds 1 to 13 in `mvp-scoreline`, where ±0.15 had been guessed), and a midfielder's and a forward's less. Any adjustment from context is
   **bounded, logged and visible** in the breakdown.
 - **Context mostly changes uncertainty, not the expected score.** A new coach's first match, a reported
   tactical change or a dressing-room rumour mainly widens uncertainty on the lineup (more disputed places,

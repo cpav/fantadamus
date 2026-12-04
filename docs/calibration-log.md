@@ -4,6 +4,42 @@ Each change to a starting value in `engine/constants.py`, from a `fantadamus rec
 approved (mvp-recalibrate R8). Newest first. Aggregates only: no player, club or league is named. A change is
 undone the same way: a later proposal, approved, and an entry here.
 
+## 2026-12-01: rounds 1 to 13
+
+Approved by the owner on 2026-12-01, defenders only, from the proposal on rounds 1 to 13, run from stored facts only
+(`mvp-scoreline`, with the owner's amendment: each role on its own, and a role whose values are approved drops the
+fixture term). The evidence is each match's score from the ratings page, read again for every round played.
+
+| Value | Old | New | Evidence | Where it wasn't fitted |
+|---|---|---|---|---|
+| `CONCEDED_VOTE_D` | 0.000 | 0.310 | 2844 rated players whose match's score is known, 894 starts of 121 defenders; 90% between 0.289 and 0.331 | each of rounds 1 to 13 held out: squared error lower in all 13; before kickoff, round 12: 0.561 to 0.514, round 13: 0.384 to 0.340 |
+| `SCORED_VOTE_D` | 0.000 | 0.112 | the same 894 starts; 90% between 0.089 and 0.136 | checked with `CONCEDED_VOTE_D`, as one |
+
+A defender's rating falls about 0.31 for each goal his team concedes and rises about 0.11 for each it scores, measured
+from his club's usual: about ±0.6 between a heavy defeat and a clean win, against the ±0.15 the method had assumed. The
+fixture term counted his club's strength twice, once in his average and once in the odds; for defenders it goes.
+
+### What it moves
+
+On round 13's stored facts, from a copy of the lake, a minute before the lock, with the values at 0 and as approved:
+
+- **The lineup:** the same formation, captain and vice; one of the eleven and 5 of the 12 bench places change. The
+  expected score stays about 70.6, its eight-in-ten range moves from 63.4–78.4 to 63.6–78.4, and each threshold's
+  chance moves by 0.6 points at most.
+- **The cards:** of 308 players on the ten cards, no chance of starting moves, and 126 values do, every one a
+  defender's, by 0.07 on average and 0.22 at most. Each side's defence line runs from −0.37 to +0.33.
+- **The answers' shape** stays the same.
+
+### Not changed
+
+- `CONCEDED_VOTE_C` and `SCORED_VOTE_C`: fitted at 0.178 each way and better wherever they were held out after the fact,
+  but before kickoff they don't beat today's fixture term (round 12: 0.371 to 0.383; round 13: 0.386 to 0.387).
+  Midfielders keep the fixture term.
+- `CONCEDED_VOTE_A` and `SCORED_VOTE_A`: fitted at 0.073 and 0.196, but worse in rounds 3 and 12 held out, and before
+  kickoff in both rounds. Forwards keep the fixture term.
+- `KEEPER_BETA`: refitted at 0.133, worse in rounds 5, 10 and 13 held out. It stays 0.35.
+- `FIXTURE_EFFECT`: stays 0.3 for midfielders and forwards; defenders no longer take it.
+
 ## 2026-11-24: rounds 10 to 12
 
 Approved by the owner on 2026-11-24, from the proposal on rounds 10 to 12, run from stored facts only (`mvp-cameos`).
