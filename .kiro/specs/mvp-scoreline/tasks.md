@@ -141,7 +141,7 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
       code. 29 are identical. In 36, only new fields at 0 differ. In 41, the only changes are this slice's new
       fields: the club's usual goals from the table, and the keepers' terms. `--compare --fields` exits 0.
 
-- [ ] 6. The real proposal, the approved set and this slice's sign-off
+- [x] 6. The real proposal, the approved set and this slice's sign-off
   - Branch: `feat/sl-6-approved` · Depends on: 2, 4, 5 · ADRs: none
   - [x] 6.1 `fantadamus recalibrate` from stored facts only, on a copy: the set and `KEEPER_BETA`, with their evidence
     and checks.
@@ -177,6 +177,6 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
       `::test_at9_the_method_has_the_values`, `::test_at9_the_answers_say_it`_
     - `make mutate` stops on pytest 9.2 (`mutmut` 3.7 reads `_nodeid`), so the changed functions were broken by hand:
       10 faults, all caught after four tests were added. The slice report is `docs/reports/slice-mvp-scoreline.md`.
-  - [ ] 6.6 **Owner:** sign the slice off.
+  - [x] 6.6 **Owner:** sign the slice off. Signed off on 2026-12-04 ("Sign it off").
     - _Requirements: all_
     - _Test: the slice report_
