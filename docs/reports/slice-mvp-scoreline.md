@@ -1,6 +1,6 @@
 # Slice report: `mvp-scoreline`
 
-2026-12-01 · After Phase 2, before Phase 3 · **Awaiting the owner's sign-off** (task 6.6)
+2026-12-01 · After Phase 2, before Phase 3 · **Signed off by the owner on 2026-12-04** (task 6.6)
 
 A defender's expected rating now follows his match's expected goals, measured from his club's usual, and in the
 simulation his rating follows the drawn score, with his club's other defenders. The values were fitted on 2,844 rated
@@ -127,7 +127,7 @@ $0: no paid service, no account, no new dependency. Task 3.3 read 13 pages from 
 
 ## Decisions for the owner
 
-1. **Sign off this slice?** Recommendation: yes. Every acceptance test passes, the defenders' values are in with their
+1. **Sign off this slice?** Signed off on 2026-12-04 ("Sign it off"). Every acceptance test passes, the defenders' values are in with their
    log entry, and what they move on round 13 is small and where it should be.
 2. **Restart Claude Desktop (⌘Q, then open it), then ask for your lineup again,** before tonight's 20:45 lock, so
    that round 14's answers use the defenders' values and the alerts compare with them. Only you can.
