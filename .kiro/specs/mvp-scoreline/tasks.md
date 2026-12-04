@@ -157,7 +157,8 @@ Status: **Approved by the owner, 2026-12-01** · From the approved [requirements
   - [x] 6.3 The approved values in `engine/constants.py`, the calibration log entry and the `start_values` fixture. A role
     whose values are approved drops the fixture term (`outfield.fixture_effect`), and the proposal checks each role
     before kickoff on its own (the owner's amendment, 2026-12-01). Merged between one round's last match and the next
-    round's alert window: before round 14's, Thursday 3 December, 20:45 Rome.
+    round's alert window: before round 14's, Thursday 3 December, 20:45 Rome. That window was missed, and on 4 December
+    the owner chose to land them that morning anyway (the requirements' amendment).
     - _Requirements: R1.5, R3.5_
     - _Test: **AT-7** `tests/acceptance/scoreline/test_proposal.py::test_at7_the_log_has_the_values`;
       `tests/unit/scoreline/test_values.py::test_the_values_start_at_0`, on the fixture;

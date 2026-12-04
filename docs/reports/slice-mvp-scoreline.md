@@ -53,8 +53,10 @@ starters whose match's score is known, against a minimum of 1,500.
 | `KEEPER_BETA` (0.35) | 0.133 (0.082–0.184) | worse in rounds 5, 10 and 13 | — | Stays 0.35 |
 
 Squared errors of the league's rating. The owner approved the defenders' values on 2026-12-01 ("Defenders only") and
-asked for them now, for round 14 ("Now, for round 14"), so round 14 is answered with both the cameo share and these
-values. The calibration log has the entry.
+asked for them for round 14 ("Now, for round 14"), so round 14 is answered with both the cameo share and these values.
+They missed round 14's alert window, which opened on Thursday 3 December at 20:45, because the session building them
+ended first; on 4 December the owner chose to land them anyway, that morning ("Now, for tonight"), and to ask for the
+lineup again so that the alerts compare with it. The calibration log has the entry.
 
 ## Real data
 
@@ -72,9 +74,9 @@ values. The calibration log has the entry.
 
 | Measure | Value |
 |---|---|
-| Tests | TESTS |
-| Coverage | COVERAGE |
-| `make check` (19 checks) | MAKECHECK |
+| Tests | 1,837, 10 of them skipped without the private data, as in CI (1,760 at the end of `mvp-cameos`) |
+| Coverage | 98.7% of lines and 95.8% of branches; the floor is 90% |
+| `make check` (19 checks) | 9.2 minutes on the owner's Mac, the test suite most of it |
 | CI per pull request | 223 to 389 s over the last ten; **median 327 s against the 300 s budget** |
 | Code | 18,491 lines of product code, 36,910 of tests |
 | Agent prompt | unchanged; the two tools' descriptions say how to show the fixture's part |
@@ -117,9 +119,9 @@ $0: no paid service, no account, no new dependency. Task 3.3 read 13 pages from 
   only rounds with odds held then. Each round from 14 adds one; `fantadamus recalibrate` lists them.
 - **Round 14 shows both changes at once.** The cameo share (2026-11-25) never had a round of its own, since Claude
   Desktop's servers ran the old share in round 13; round 14 now brings both. The review after it can't tell them apart.
-- **Claude Desktop must be restarted** before round 14's alert window (Thursday 3 December, 20:45): its two servers
-  started at 17:27 today, before tasks 2, 5 and 6, so they answer without the defenders' values. The schedule starts a
-  fresh process each run, so its alerts already use them once your checkout is pulled.
+- **Landed inside round 14's alert window.** Until the owner asks for the lineup again, the schedule's checks compare
+  with a call made without the values, so one alert may come from the values themselves, saying "Your call changed".
+  Claude Desktop must be restarted for its answers to use them; the schedule starts a fresh process each run.
 - **The gate is over its time.** CI's median is 327 s against 300; Phase 3 starts with the gate (`product.md`).
 - **`make mutate` is broken** until pytest and `mutmut` agree again (decision 3).
 
@@ -127,8 +129,8 @@ $0: no paid service, no account, no new dependency. Task 3.3 read 13 pages from 
 
 1. **Sign off this slice?** Recommendation: yes. Every acceptance test passes, the defenders' values are in with their
    log entry, and what they move on round 13 is small and where it should be.
-2. **Restart Claude Desktop (⌘Q, then open it) before Thursday 3 December, 20:45 Rome,** so that round 14's answers
-   use the defenders' values. Only you can.
+2. **Restart Claude Desktop (⌘Q, then open it), then ask for your lineup again,** before tonight's 20:45 lock, so
+   that round 14's answers use the defenders' values and the alerts compare with them. Only you can.
 3. **Fix `make mutate` first in Phase 3's gate work.** Recommendation: yes. Pin pytest below 9.2 in the mutation group,
    or move to a `mutmut` that reads `nodeid`, whichever the lockfile allows on the Intel Mac.
 
