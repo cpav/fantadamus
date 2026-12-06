@@ -1,6 +1,6 @@
 # Requirements Document: `mvp-gate` (Phase 3, first spec)
 
-Status: **Draft, for the owner's approval** · Workflow: requirements-first · Depends on: Phase 2 (signed off 2026-11-24)
+Status: **Approved by the owner, 2026-12-06**, with both recommendations · Workflow: requirements-first · Depends on: Phase 2 (signed off 2026-11-24)
 and `mvp-scoreline` (signed off 2026-12-04) · Abbreviation: `gt` · Research: GitHub's record of the last ten pull-request
 runs, the suite timed test by test on the owner's Mac, `make mutate` tried on pytest 9.2.0 and 9.1.1, and PyPI's release
 records of `mutmut`, libcst and pytest, all on 2026-12-06 (counts and times only)
@@ -234,6 +234,8 @@ Small ones, made by the agent and logged as `structure.md` asks:
   list.
 
 ## Decisions for the owner
+
+Both decided by the owner on 2026-12-06, as recommended ("Approve both").
 
 1. **Aim for a median under 4 minutes, not just under 5?**
    - **Recommendation:** yes, for this spec, with the budget itself left at 5 minutes. The slices of Phase 2 added 20 to

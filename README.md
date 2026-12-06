@@ -70,7 +70,7 @@ Before Phase 3, one more slice: `mvp-scoreline`, in which a defender's expected 
 score, measured from his club's usual. The owner approved the defenders' values only, for round 14, and signed the
 slice off on 2026-12-04 ([report](docs/reports/slice-mvp-scoreline.md)).
 Phase 3 starts with `mvp-gate`: the gate back under its time, and `make mutate` working again
-([requirements](.kiro/specs/mvp-gate/requirements.md), drafted on 2026-12-06).
+([requirements](.kiro/specs/mvp-gate/requirements.md), approved on 2026-12-06).
 
 | Phase | Builds | Status |
 |---|---|---|
