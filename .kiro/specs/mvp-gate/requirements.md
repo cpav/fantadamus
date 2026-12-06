@@ -83,7 +83,7 @@ call the application rather than the protocol, waits for the application to leav
 |---|---|
 | Pull-request gate | `make check`, the same locally and in CI (`quality.md`); its time is CI's, from a run's start to its finish |
 | Thorough run | The set this spec moves out of the pull-request gate, run in full: every property test with 500 examples, and Phase 0's tests of ruff and mypy. Run at each phase gate (and weekly in CI, decision 2) |
-| Disk-bound property test | A Hypothesis test that reaches the disk, the lake or the tools, in whichever layer it is; and any test under `tests/property` that does. *Amended with the design (2026-12-06, for the owner's approval): it said "a test under `tests/property`", which left out three Hypothesis tests in `integration/store`* |
+| Disk-bound property test | A Hypothesis test that reaches the disk, the lake or the tools, in whichever layer it is; and any test under `tests/property` that does. *Amended with the design, approved by the owner on 2026-12-06: it said "a test under `tests/property`", which left out three Hypothesis tests in `integration/store`* |
 | Pure property test | Any other property test: it calls functions with no I/O |
 | Through-the-tools test | A test that asks a question through an in-process MCP client, on a lake the test builds |
 | Finished lake | A harness's round once its first question has collected and stored it: the lake, the collection log, the robots cache and the decision log as that question leaves them |
@@ -134,7 +134,7 @@ all of them at a phase gate, as I approved on 2026-11-24, so that the gate keeps
 - **R3.1** Every disk-bound property test SHALL either be restated as a property of a pure function, where what it
   states is about one (the review found the as-of reads and "context moves nothing" to be), or be marked as
   disk-bound, or, where it runs no Hypothesis examples, move to the integration layer, where it runs as today.
-  *Amended with the design (2026-12-06, for the owner's approval): the last option added, for three tests that run
+  *Amended with the design, approved by the owner on 2026-12-06: the last option added, for three tests that run
   once and that fewer examples can't speed.*
 - **R3.2** THE pull-request gate SHALL run each marked test with 100 examples, and every other property test with
   `hypothesis_ci_examples`, 500, as today.

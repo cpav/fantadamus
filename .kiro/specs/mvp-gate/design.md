@@ -1,7 +1,7 @@
 # Design Document: `mvp-gate` (Phase 3, first spec)
 
-Status: **Draft, for the owner's approval** · From the approved [requirements](requirements.md) (2026-12-06, both
-decisions as recommended), with an amendment proposed below (R3.1 and the glossary) · Research: the code on `main`, the suite timed test
+Status: **Approved by the owner, 2026-12-06**, with both open points as recommended · From the approved
+[requirements](requirements.md) (2026-12-06, both decisions as recommended), amended below (R3.1 and the glossary) · Research: the code on `main`, the suite timed test
 by test, the set-up of a through-the-tools test timed part by part, the lockfile tried with each change, and the whole
 mutation set run once, all on the owner's Mac on 2026-12-06
 
@@ -204,7 +204,7 @@ tests and the faster `make test-fast` save nothing in CI. Open point 2.
 - ADR-0001: a dated note, `sqlfluff` retired until a `.sql` file exists, and pytest held below 9.2.
 - `.github/dependabot.yml` (C1); the README and `product.md` when the spec is signed off.
 
-## Amendment to the requirements, for approval with this design
+## Amendment to the requirements, approved with this design
 
 - **R3.1**, the words in bold added: "Every disk-bound property test SHALL either be restated as a property of a pure
   function, where what it states is about one (…), or be marked as disk-bound**, or, where it runs no Hypothesis
@@ -279,6 +279,9 @@ on, which roughly halves without it, over four workers.
 6. **The measurements, the docs and the report** (C7, C8), then the owner's sign-off.
 
 ## Open points for the owner
+
+Both decided by the owner on 2026-12-06, as recommended ("Approve both"): the amendment is in the requirements, and
+the 4-minute target stays, with R6.4 if it's missed.
 
 1. **The amendment** (above): three tests that run no examples move to the integration layer instead of being marked,
    and three disk-bound Hypothesis tests in `integration/store` are marked too.
