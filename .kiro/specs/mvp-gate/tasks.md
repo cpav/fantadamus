@@ -1,7 +1,7 @@
 # Implementation Plan: `mvp-gate` (Phase 3, first spec)
 
-Status: **Draft, for the owner's approval** · From the approved [requirements](requirements.md) and
-[design](design.md) (2026-12-06)
+Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the approved
+[requirements](requirements.md) and [design](design.md) (2026-12-06)
 
 ## How to read and run these tasks
 
