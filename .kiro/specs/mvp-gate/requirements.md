@@ -83,7 +83,7 @@ call the application rather than the protocol, waits for the application to leav
 |---|---|
 | Pull-request gate | `make check`, the same locally and in CI (`quality.md`); its time is CI's, from a run's start to its finish |
 | Thorough run | The set this spec moves out of the pull-request gate, run in full: every property test with 500 examples, and Phase 0's tests of ruff and mypy. Run at each phase gate (and weekly in CI, decision 2) |
-| Disk-bound property test | A test under `tests/property` that reaches the disk, the lake or the tools |
+| Disk-bound property test | A Hypothesis test that reaches the disk, the lake or the tools, in whichever layer it is; and any test under `tests/property` that does. *Amended with the design, approved by the owner on 2026-12-06: it said "a test under `tests/property`", which left out three Hypothesis tests in `integration/store`* |
 | Pure property test | Any other property test: it calls functions with no I/O |
 | Through-the-tools test | A test that asks a question through an in-process MCP client, on a lake the test builds |
 | Finished lake | A harness's round once its first question has collected and stored it: the lake, the collection log, the robots cache and the decision log as that question leaves them |
@@ -133,7 +133,9 @@ all of them at a phase gate, as I approved on 2026-11-24, so that the gate keeps
 
 - **R3.1** Every disk-bound property test SHALL either be restated as a property of a pure function, where what it
   states is about one (the review found the as-of reads and "context moves nothing" to be), or be marked as
-  disk-bound.
+  disk-bound, or, where it runs no Hypothesis examples, move to the integration layer, where it runs as today.
+  *Amended with the design, approved by the owner on 2026-12-06: the last option added, for three tests that run
+  once and that fewer examples can't speed.*
 - **R3.2** THE pull-request gate SHALL run each marked test with 100 examples, and every other property test with
   `hypothesis_ci_examples`, 500, as today.
 - **R3.3** The thorough run SHALL run every property test with 500 examples.
@@ -201,7 +203,7 @@ don't push it over again.
 | AT-1 | On the owner's Intel Mac, from the lockfile: the mutation group installs from wheels alone, and `make mutate` on one module runs to the end and reports what it caught; a run whose stats fail exits non-zero; Dependabot skips pytest 9.2 and later, with the reason | R1.1 to R1.4 |
 | AT-2 | The whole mutation set runs within its limit, or in named parts that each do; every survivor in code changed since 2026-11-24 is caught or recorded with why; the share caught is given beside 97.7% | R1.5, R2.3, R2.4 |
 | AT-3 | The two pure files are in the selection, and each of the 8 mutants is caught there or named with the test that catches it; with the chances dropped from an override's advice, a fast test fails | R2.1, R2.2 |
-| AT-4 | Every property test that reaches the disk or the tools is restated as pure or marked; an unmarked one that opens a lake or a client fails; in `make check` the marked tests run 100 examples and the others 500; the thorough run runs every one with 500 | R3.1 to R3.4 |
+| AT-4 | Every property test that reaches the disk or the tools is restated as pure, marked, or, if it runs no examples, moved to the integration layer; an unmarked one that opens a lake or a client fails; in `make check` the marked tests run 100 examples and the others 500; the thorough run runs every one with 500 | R3.1 to R3.4 |
 | AT-5 | `make test-fast` runs no marked test and takes under 20 s on the owner's Mac, the median of three runs | R3.5 |
 | AT-6 | The ratchet refuses `hypothesis_ci_examples` below 500 and the new threshold below 100 | R3.6, R6.2 |
 | AT-7 | No `sqlfluff` check, configuration, hook or dependency is left; a committed `.sql` file fails a test; Phase 0's two tests run in the thorough run, not in `make check`, and each still fails on a bad file | R4 |
