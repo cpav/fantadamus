@@ -146,7 +146,8 @@ thing: making Fantadamus easy to reach and install. The slices after `mvp-lineup
 
 Phase 3 starts with the gate (the report's decision 1, the owner, 2026-11-24): the review's two gate changes, its cheaper
 through-the-tools tests (R8) and the mutation set's two gaps, before Phase 3 adds tests of its own. Its platform is in
-`tech.md` (decision 2).
+`tech.md` (decision 2). The gate is `mvp-gate`, which also brings `make mutate` back and the pull-request gate's median
+under its budget; requirements approved 2026-12-06, with both recommendations.
 
 Trades, auctions and market valuation stay out of scope.
 
