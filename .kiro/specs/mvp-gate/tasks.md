@@ -21,9 +21,9 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
 
 ## Tasks
 
-- [ ] 1. `make mutate` again, and the override's chances
+- [x] 1. `make mutate` again, and the override's chances
   - Branch: `fix/gt-1-mutate` · Depends on: none · ADRs: ADR-0001
-  - [ ] 1.1 This spec becomes the current one. The tests of what changes, seen failing: with pytest 9.2.0 locked
+  - [x] 1.1 This spec becomes the current one. The tests of what changes, seen failing: with pytest 9.2.0 locked
     beside `mutmut` 3.7, with `make mutate` passing when `uv` can't be found, and with an override's advice dropping
     its chances.
     - _Requirements: R1.2, R1.4, R2.2, R7.1, R7.2_
@@ -31,20 +31,22 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
       `::test_at1_a_run_that_cannot_start_fails`, `::test_at1_dependabot_skips_pytest_9_2`;
       **AT-3** `tests/unit/review/test_advice.py::test_an_overrides_advice_keeps_the_chances`;
       `tests/unit/checks/test_task_check.py` (the current spec)_
-  - [ ] 1.2 The hold: `"pytest>=9.1,<9.2"` in the dev group with its reason, the lockfile (pytest 9.1.1 and nothing
+  - [x] 1.2 The hold: `"pytest>=9.1,<9.2"` in the dev group with its reason, the lockfile (pytest 9.1.1 and nothing
     else), Dependabot's rule for pytest beside libcst's and `mutmut`'s with what lifts all three, `exec @ARGV or die`
     in `make mutate`, and ADR-0001's dated note.
     - _Requirements: R1.1, R1.2, R1.3, R1.4, R7.3_
     - _Test: **AT-1** as above_
-  - [ ] 1.3 The selection gains `tests/property/fixes/test_record.py` and `tests/unit/fixes/test_review_log.py`.
+  - [x] 1.3 The selection gains `tests/property/fixes/test_record.py` and `tests/unit/fixes/test_review_log.py`.
     - _Requirements: R2.1_
     - _Test: **AT-3** `tests/acceptance/gate/test_at3_selection.py::test_at3_the_two_files_are_in_the_selection`_
-  - [ ] 1.4 Two named parts, `make mutate PART=engine` and `PART=rest`, both run one after the other when neither is
+  - [x] 1.4 Two named parts, `make mutate PART=engine` and `PART=rest`, both run one after the other when neither is
     named; `ONLY=` unchanged. One module run to the end on the owner's Mac (`ONLY='fantadamus.engine.odds*'`), with the
     mutation group installed from wheels alone.
     - _Requirements: R1.1, R1.5_
     - _Test: **AT-1** the run, its counts and time in the pull request; `make mutate PART=nothing` fails, naming the
       parts (`tests/acceptance/gate/test_at1_mutate.py::test_at1_an_unknown_part_fails`)_
+    - 2026-12-12, on the owner's Mac: the mutation group's dependencies install from wheels alone (`uv sync
+      --no-build`); `make mutate ONLY='fantadamus.engine.odds*'` ran 168 mutants to the end in 82 s, 164 caught.
 
 - [ ] 2. The disk mark
   - Branch: `test/gt-2-disk-mark` · Depends on: 1 · ADRs: none

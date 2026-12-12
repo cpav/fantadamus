@@ -29,7 +29,9 @@ dev = [
     "mypy>=2.4,<3",
     "pip-audit>=2.10,<3",
     "pre-commit>=4.7,<5",
-    "pytest>=9.1,<10",
+    # 9.2 dropped the `_nodeid` that mutmut 3.7 reads, and every later mutmut needs libcst 1.9, which the Intel Mac
+    # can't install: held until a mutmut that reads `nodeid` installs there (mvp-gate R1, ADR-0001).
+    "pytest>=9.1,<9.2",
     "pytest-cov>=7.1,<8",
     "pytest-socket>=0.8,<1",
     "pytest-timeout>=2.4,<3",
@@ -81,7 +83,9 @@ pytest_add_cli_args_test_selection = [
     "tests/acceptance/rules/test_events.py::test_at3_a_goal_per_role_still_works",
     "tests/acceptance/rules/test_events.py::test_at4_share_events_by_hand",
     "tests/unit/review",
+    "tests/unit/fixes/test_review_log.py",  # pure, and a log in a temporary folder (mvp-gate R2.1)
     "tests/property/review",
+    "tests/property/fixes/test_record.py",  # pure: the record of reviews (mvp-gate R2.1)
     "tests/acceptance/review/test_round.py",  # pure: a round from two reads, by hand
     "tests/acceptance/review/test_score.py",  # pure: a real score, by hand
     "tests/acceptance/review/test_decisions.py",  # pure: each decision, on stand-ins

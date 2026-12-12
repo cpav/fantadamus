@@ -324,11 +324,19 @@ def test_mutation_run_stays_fast() -> None:
             assert slow not in text, f"{test.name} reaches the lake or the tools: {slow}"
     assert "--timeout=30" in mutmut["pytest_add_cli_args"]
 
-    target = (ROOT / "Makefile").read_text(encoding="utf-8").split("\nmutate:", 1)[1].split("\n\n", 1)[0]
-    assert "alarm" in target
-    assert "600" in target
-    assert "HYPOTHESIS_PROFILE=dev" in target
-    assert "--group mutation" in target
+    # What `make mutate` runs, as make expands it: one run per part, each stopped after 10 minutes
+    # (mvp-gate R1.5).
+    runs = [
+        line
+        for line in run_command(["make", "-n", "-s", "mutate"], cwd=ROOT).stdout.splitlines()
+        if "mutmut" in line
+    ]
+    assert len(runs) == 2
+    for run in runs:
+        assert "alarm" in run
+        assert " 600 " in run
+        assert "HYPOTHESIS_PROFILE=dev" in run
+        assert "--group mutation" in run
     assert "mutants/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
