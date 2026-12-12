@@ -48,37 +48,51 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
     - 2026-12-12, on the owner's Mac: the mutation group's dependencies install from wheels alone (`uv sync
       --no-build`); `make mutate ONLY='fantadamus.engine.odds*'` ran 168 mutants to the end in 82 s, 164 caught.
 
-- [ ] 2. The disk mark
+- [x] 2. The disk mark
   - Branch: `test/gt-2-disk-mark` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 The tests, seen failing: the examples by profile and kind, the guard with and without the mark, every
+  - [x] 2.1 The tests, seen failing: the examples by profile and kind, the guard with and without the mark, every
     disk-bound property test marked or moved, the counts in the gate and the thorough run, the new threshold's ratchet,
     and the fast loop without marked tests.
     - _Requirements: R3.1, R3.2, R3.3, R3.4, R3.5, R3.6_
     - _Test: **P1** `tests/unit/gate/test_examples.py::test_p1_examples_by_profile_and_kind`;
-      **P2** `tests/unit/gate/test_guard.py::test_p2_an_unmarked_property_test_that_writes_fails`,
+      **P2** `tests/unit/gate/test_guard.py::test_p2_reading_is_never_stopped`,
+      `::test_p2_writing_is_stopped_outside_the_let_through_folders`,
+      `::test_p2_changing_a_folder_is_stopped_outside_the_let_through_folders`,
+      `::test_p2_starting_a_process_is_always_stopped`, `::test_p2_other_operations_are_left_alone`; and in a real run,
+      `tests/integration/gate/test_guard.py::test_p2_an_unmarked_property_test_that_writes_fails`,
       `::test_p2_a_marked_test_is_never_stopped`, `::test_p2_reading_is_never_stopped`,
-      `::test_p2_asking_for_a_temporary_folder_fails_at_collection`;
+      `::test_p2_asking_for_a_temporary_folder_fails_before_it_runs`;
       **AT-4** `tests/acceptance/gate/test_at4_disk.py::test_at4_every_disk_bound_property_test_is_marked_or_moved`,
       `::test_at4_the_counts_in_the_gate_and_the_thorough_run`;
       **AT-5** `tests/acceptance/gate/test_at5_fast_loop.py::test_at5_the_fast_loop_runs_no_disk_bound_test`;
       **AT-6** `tests/acceptance/gate/test_at6_ratchet.py::test_at6_neither_count_can_fall`_
-  - [ ] 2.2 The `disk` mark, `disk_bound` and `examples` in `tests/hypothesis_profiles.py`, the `thorough` profile, and
+  - [x] 2.2 The `disk` mark, `disk_bound` and `examples` in `tests/hypothesis_profiles.py`, the `thorough` profile, and
     `hypothesis_disk_examples` at 100 in `config/thresholds.toml`.
     - _Requirements: R3.2, R3.3, R3.6_
     - _Test: **P1**, **AT-6** as above_
-  - [ ] 2.3 The guard in `tests/property/conftest.py`: the collection check and the audit hook, with `.hypothesis/`
+  - [x] 2.3 The guard in `tests/property/conftest.py`: the collection check and the audit hook, with `.hypothesis/`
     let through.
     - _Requirements: R3.4_
     - _Test: **P2** as above_
-  - [ ] 2.4 The marks on the disk-bound Hypothesis tests the guard finds, and on the three in `integration/store`; the
+    - The temporary folders a test asks for are followed through its own fixtures only: every test inherits
+      `tmp_path_factory` from the session's timing fixture. The guard's error isn't an `Exception`, so a test's own
+      `except Exception` can't hide it.
+  - [x] 2.4 The marks on the disk-bound Hypothesis tests the guard finds, and on the three in `integration/store`; the
     three tests that run no examples moved to `tests/integration/` under the same names; the mutation selection's
     `-m "not disk"` in place of the `--ignore`s the mark covers.
     - _Requirements: R3.1, R5.4_
     - _Test: **AT-4** as above; the suite's count of tests the same before and after_
-  - [ ] 2.5 `make test-fast` with `-m "(unit or property) and not disk"`; three runs on the owner's Mac, each under 20
+    - The guard found nine in `tests/property`, one more than the design listed (`recalibrate/test_sets.py` P4
+      makes a temporary folder); `lineup/test_squads.py` P8 and `store/test_same_answers.py` P4 write nothing and
+      stay unmarked. The mutation selection keeps its `--ignore`s instead of `-m "not disk"`: `mutmut` can't run
+      what reaches DuckDB, and the mark is wider than that (a JSON-lines log is fine there and catches mutants).
+      The moved card test's `--ignore` went with it.
+  - [x] 2.5 `make test-fast` with `-m "(unit or property) and not disk"`; three runs on the owner's Mac, each under 20
     seconds. The faults by hand: the guard switched off, and the disk count read as 500.
     - _Requirements: R3.5, R7.1_
     - _Test: **AT-5** as above, and the three times in the pull request_
+    - 2026-12-12, on the owner's Mac: 15.4, 17.9 and 15.4 s (34 to 43 s before). The guard switched off fails
+      three of its tests; the disk count read as 500 fails AT-4's counts and P1.
 
 - [ ] 3. The thorough run, and what leaves the gate
   - Branch: `chore/gt-3-thorough` · Depends on: 2 · ADRs: ADR-0001

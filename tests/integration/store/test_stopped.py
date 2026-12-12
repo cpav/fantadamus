@@ -13,11 +13,12 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.domains.fixtures.silver import FIXTURES
 from fantadamus.lake.duckdb_store import LakeStore
+from tests.hypothesis_profiles import disk_bound
 from tests.integration.store.test_append import Step, store_step
 from tests.store_lake import URL, Told, bronze_bytes, fixtures, table, told_by_bronze
 
@@ -77,7 +78,7 @@ def stopping(at: int, done: bool) -> Iterator[None]:
 # A store makes at most six writes, so stopping before or after each of the first six, on a lake with a
 # table and on one without, for each kind of store, is every way a store can stop: Hypothesis goes through
 # all 72 and stops there.
-@settings(deadline=None)
+@disk_bound
 @given(
     already=st.booleans(),
     stopped=st.sampled_from(STOPPED),

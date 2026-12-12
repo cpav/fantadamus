@@ -13,6 +13,10 @@ direction = "up"
 value = 500
 direction = "up"
 
+[hypothesis_disk_examples]
+value = 100
+direction = "up"
+
 [ci_time_budget_minutes]
 value = 5
 direction = "down"

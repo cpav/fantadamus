@@ -16,6 +16,7 @@ from fantadamus.mcp.advisor import ReadingItem
 from fantadamus.mcp.tools.pages import NotOnReadingListError, PageReader
 from fantadamus.web.fetch import Fetcher, Response
 from tests.collect_harness import FakeTime
+from tests.hypothesis_profiles import disk_bound
 
 READING = {
     "team_season": ReadingItem(
@@ -60,6 +61,7 @@ class AnyPage:
         return Response(200, {"Content-Type": "text/html; charset=utf-8"}, b"<p>ok</p>")
 
 
+@disk_bound
 @given(case=st.one_of(listed.map(lambda url: (True, url)), unlisted.map(lambda url: (False, url))))
 def test_p8_only_listed_addresses(case: tuple[bool, str]) -> None:
     listed_by_construction, url = case

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from hypothesis import settings
 from scripts.checks._common import run_command
 
 from tests import hypothesis_profiles
@@ -55,6 +56,20 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 def _uses_timings(item: pytest.Item) -> bool:
     return isinstance(item, pytest.Function) and "timings" in item.fixturenames
+
+
+@pytest.fixture(autouse=True)
+def _disk_examples(request: pytest.FixtureRequest) -> Iterator[None]:
+    """A disk-bound test that builds its `@given` while it runs gets the disk-bound count too, under the
+    gate's profile (mvp-gate R3.2, design C3); a decorated one has it from `disk_bound` already."""
+    if request.node.get_closest_marker("disk") is None or hypothesis_profiles.loaded() != "ci":
+        yield
+        return
+    settings.load_profile(hypothesis_profiles.DISK_PROFILE)
+    try:
+        yield
+    finally:
+        settings.load_profile("ci")
 
 
 @pytest.fixture(scope="session")

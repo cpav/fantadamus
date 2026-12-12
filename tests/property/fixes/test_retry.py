@@ -17,6 +17,7 @@ from fantadamus.web.cadence import RETRY_AFTER, may_read_after
 from fantadamus.web.collector import PageKind
 from fantadamus.web.fetch import Fetcher, Response, RobotsUnreadableError
 from tests.collect_harness import FakeTime, FakeWeb
+from tests.hypothesis_profiles import disk_bound
 
 DAY = dt.datetime(2026, 11, 21, 7, 2, tzinfo=dt.UTC)
 ROBOTS = "https://site.example/robots.txt"
@@ -30,6 +31,7 @@ FAILURES: tuple[Response | Exception, ...] = (
 )
 
 
+@disk_bound
 @given(
     st.lists(st.sampled_from(PATHS), min_size=1, max_size=8),
     st.sampled_from(FAILURES),

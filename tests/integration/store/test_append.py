@@ -9,13 +9,14 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.contracts.xy.fixtures import FixturesPayload, OtherFixturesPayload
 from fantadamus.domains import facts
 from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.lake.duckdb_store import STORING, Incoming, LakeStore
+from tests.hypothesis_profiles import disk_bound
 from tests.store_lake import FOUR, URL, Told, bronze_bytes, fixtures, store_one, store_page, table
 from tests.xy_harness import CLUBS
 
@@ -56,7 +57,7 @@ def store_step(store: LakeStore, told: Told, step: Step) -> list[str]:
 # count still comes from the profile. The table is looked at once, after the last store: a history's every
 # beginning is a history too, so nothing a store could break goes unseen, and an example costs a read less
 # for each store.
-@settings(deadline=None)
+@disk_bound
 @given(history=st.lists(steps, min_size=1, max_size=3))
 def test_p1_appending_gives_what_a_rebuild_gives(history: list[Step]) -> None:
     with tempfile.TemporaryDirectory() as root:

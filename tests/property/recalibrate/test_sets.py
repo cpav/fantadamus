@@ -12,6 +12,7 @@ from hypothesis import strategies as st
 
 from fantadamus.domains.calibration import CalibrationSet, Outcome, SetRow, Tally
 from fantadamus.lake.calibration_store import CalibrationStore
+from tests.hypothesis_profiles import disk_bound
 
 SCORED_AT = dt.datetime(2026, 11, 1, 5, 0, tzinfo=dt.UTC)
 _CHANCE = st.floats(min_value=0.0, max_value=1.0)
@@ -54,6 +55,7 @@ def _kept(rows: list[SetRow]) -> list[SetRow]:
     return tally.rows()
 
 
+@disk_bound
 @given(rows=_rows(), data=st.data())
 def test_p4_same_set(rows: list[SetRow], data: st.DataObject) -> None:
     kept = _kept(rows)

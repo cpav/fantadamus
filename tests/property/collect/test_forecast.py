@@ -28,6 +28,7 @@ from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import CLASSIC, RulesStore
 from fantadamus.mcp.advisor import Advisor, Facts, load_reading_list, movement
+from tests.hypothesis_profiles import disk_bound
 from tests.xy_harness import CLUBS, GAMMA_NOVE, NOW, ROOT, TAKERS, TEAM_TABLE, URL, lineup, odds_for, page
 
 READ = NOW - dt.timedelta(hours=1)
@@ -78,6 +79,7 @@ def _filled(store: LakeStore) -> tuple[Advisor, Facts]:
     return advisor, Facts.read(store, NOW)
 
 
+@disk_bound
 @given(minutes=st.tuples(st.integers(0, 600), st.integers(0, 600)))  # within the lineups' 12 hours
 def test_p6_no_new_facts_no_movement(lake: tuple[Advisor, Facts], minutes: tuple[int, int]) -> None:
     advisor, known = lake

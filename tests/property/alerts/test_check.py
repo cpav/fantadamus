@@ -24,6 +24,7 @@ from tests.alerts_harness import (
     check,
     collect_officials,
 )
+from tests.hypothesis_profiles import disk_bound
 from tests.lineup_harness import a_round
 
 pytestmark = pytest.mark.anyio
@@ -70,6 +71,7 @@ def test_p4_a_change_back_alerts_again(first: Call, second: Call) -> None:
     assert _run([first, second, first]) == (2 if changes(first, second, ROLES) else 0)
 
 
+@disk_bound
 async def test_p1_nothing_outside_the_window(tmp_path: Path) -> None:
     """A run that benched a starter, checked at any time from eight days before the deadline to eight after,
     switched on or off, for the user or for someone with no league: an alert only inside the window, switched

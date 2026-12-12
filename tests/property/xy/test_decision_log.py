@@ -11,6 +11,7 @@ from hypothesis import strategies as st
 
 from fantadamus.lake.decision_log import Decision, DecisionLog, LoggedPlayer
 from fantadamus.league.rules import CLASSIC, StoredRules
+from tests.hypothesis_profiles import disk_bound
 
 AT = dt.datetime(2026, 10, 26, 10, 0, tzinfo=dt.UTC)
 TEMPLATE = Decision(
@@ -28,6 +29,7 @@ TEMPLATE = Decision(
 )
 
 
+@disk_bound
 @given(
     st.lists(st.tuples(st.integers(min_value=0, max_value=70), st.floats(0, 5, allow_nan=False)), max_size=8)
 )

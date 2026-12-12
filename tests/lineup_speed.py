@@ -145,7 +145,7 @@ async def _sources(plain: Path, into: Path) -> tuple[float, float]:
     """A card and an outlook with rest days, injuries, bans and a season of ratings stored: two reads of each
     of 38 rounds, about 27,000 rows, as many as a whole season gives."""
     from tests.acceptance.sources.test_detail import PAGES
-    from tests.property.sources.test_no_number_moves import CHAMPIONS, IN_EUROPE
+    from tests.integration.sources.test_no_number_moves import CHAMPIONS, IN_EUROPE
 
     async with _copy(plain, into, unavailable=PAGES, other={CHAMPIONS: IN_EUROPE}) as here:
         await here.ask()

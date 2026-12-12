@@ -14,6 +14,7 @@ from hypothesis import strategies as st
 from fantadamus.core.clock import fixed_clock
 from fantadamus.web.fetch import Fetcher, FetchError, Response
 from tests.collect_harness import FakeTime, FakeWeb
+from tests.hypothesis_profiles import disk_bound
 
 HOSTS = ["a.example", "b.example", "c.example"]
 DAY = dt.datetime(2026, 10, 31, tzinfo=dt.UTC)
@@ -38,6 +39,7 @@ def _run(web: FakeWeb, time: FakeTime, visits: list[tuple[str, str]]) -> None:
                 fetcher.fetch(f"https://{host}{path}")
 
 
+@disk_bound
 @given(requests)
 def test_p1_one_request_per_second(visits: list[tuple[str, str]]) -> None:
     time = FakeTime()
@@ -50,6 +52,7 @@ def test_p1_one_request_per_second(visits: list[tuple[str, str]]) -> None:
         last[host] = at
 
 
+@disk_bound
 @given(st.lists(paths, max_size=3), requests)
 def test_p2_robots_never_broken(disallowed: list[str], visits: list[tuple[str, str]]) -> None:
     robots = "User-agent: *\n" + "".join(f"Disallow: {path}\n" for path in disallowed)

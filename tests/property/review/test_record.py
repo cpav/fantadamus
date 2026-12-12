@@ -13,6 +13,7 @@ from hypothesis import strategies as st
 
 from fantadamus.domains.review import LoggedChoice, LoggedReview, record
 from fantadamus.lake.review_log import ReviewLog
+from tests.hypothesis_profiles import disk_bound
 
 AT = dt.datetime(2026, 11, 24, 9, 0, tzinfo=dt.UTC)
 
@@ -43,6 +44,7 @@ def _reviews(draw: st.DrawFn) -> LoggedReview:
     )
 
 
+@disk_bound
 @given(reviews=st.lists(_reviews(), max_size=12), order=st.randoms(use_true_random=False))
 def test_p5_append_only(reviews: list[LoggedReview], order: random.Random) -> None:
     with tempfile.TemporaryDirectory() as folder:
