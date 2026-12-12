@@ -67,8 +67,7 @@ async def test_at7_in_budget(tmp_path: Path, timings: dict[str, Any]) -> None:
     `tests/lineup_speed.py`."""
     for timed in ("review", "review_replayed"):
         assert timings[timed] < 3.0, timed
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         finished(here)
         result = await review(here, as_advised=True)
         pages = [url for url, _, _ in here.web.calls]

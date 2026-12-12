@@ -24,8 +24,7 @@ async def _content(here: Round, tool: str, args: dict[str, Any]) -> dict[str, An
 async def test_p4_as_player_outlook(tmp_path: Path) -> None:
     """Every player of both clubs the card names, on both matches of the round: his chance of starting, of
     scoring if he starts and in the match, and his worth, are the outlook's."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         at = here.clock.now.isoformat()
         for club in ("Alfa", "Gamma"):
             found = (await _content(here, "match_card", {"club": club, "as_of": at}))["card"]
@@ -44,8 +43,7 @@ async def test_p4_as_player_outlook(tmp_path: Path) -> None:
 
 async def test_p5_a_replay_logs_nothing(tmp_path: Path) -> None:
     """An earlier as-of never logs, however often it's asked; the clock's time logs once a call."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         at = here.clock.now.isoformat()
         before = len(here.log.read())
         for _ in range(3):

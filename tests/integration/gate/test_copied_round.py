@@ -11,8 +11,10 @@ from typing import Any
 
 import pytest
 
+from fantadamus.lake.duckdb_store import LakeStore
+from tests import tool_cache
 from tests.lineup_harness import Round, a_round, built_rounds
-from tests.xy_harness import NOW
+from tests.xy_harness import NOW, tools
 
 pytestmark = pytest.mark.anyio
 
@@ -70,3 +72,14 @@ async def test_at8_a_test_changes_only_its_own_copy(tmp_path: Path) -> None:
     async with a_round(tmp_path / "second") as second:
         assert not (second.store.root / "mine.txt").exists()
     assert {path: _files(path) for path in built_rounds()} == shared
+
+
+async def test_at8_a_cached_schema_is_a_fresh_one(tmp_path: Path) -> None:
+    """mvp-gate R5.2: a tool made once per worker lists exactly as one made afresh, as outside the tests."""
+    async with tools(LakeStore(tmp_path / "cached")) as client:
+        cached = (await client.list_tools()).tools
+    assert tool_cache.cached() >= len(cached) > 0
+    with tool_cache.disabled():
+        async with tools(LakeStore(tmp_path / "fresh")) as client:
+            fresh = (await client.list_tools()).tools
+    assert [tool.model_dump() for tool in cached] == [tool.model_dump() for tool in fresh]

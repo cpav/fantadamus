@@ -41,8 +41,7 @@ async def test_the_identity_changes_no_answer(tmp_path: Path, monkeypatch: pytes
 async def test_the_set_keeps_the_raw_chance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(consensus, "START_MAP", A_MAP)
     finished = fco_round_page(*(FcoMatch(m.home, m.away, kickoff=m.kickoff, confirmed=True) for m in MATCHES))
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, finished.encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(200, HTML, stats_after().encode())

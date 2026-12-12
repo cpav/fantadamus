@@ -96,8 +96,7 @@ async def test_at12_an_official_lineup_never_feeds_the_model(tmp_path: Path) -> 
         FcoMatch("Alfa", "Beta", confirmed=True),
         FcoMatch("Gamma", "Delta", kickoff="31/10/2026 18:00", confirmed=True),
     )
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, live.encode())
         here.clock.now = dt.datetime(2026, 10, 31, 13, 0, tzinfo=dt.UTC)  # an hour before the first kickoff
         await here.ask()
@@ -124,8 +123,7 @@ async def test_at12_what_cant_be_scored_is_named(tmp_path: Path) -> None:
         FcoMatch("Alfa", "Beta", confirmed=True),
         FcoMatch("Gamma", "Delta", kickoff="31/10/2026 18:00", confirmed=True),
     )
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, finished.encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(500, {}, b"")
@@ -172,8 +170,7 @@ async def test_at12_the_command_prints_the_report(
         FcoMatch("Alfa", "Beta", confirmed=True),
         FcoMatch("Gamma", "Delta", kickoff="31/10/2026 18:00", confirmed=True),
     )
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, finished.encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(200, HTML, stats_after().encode())
@@ -213,8 +210,7 @@ async def test_at12_the_schedule_scores_it_too(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """`collect --due` does what a question would, with nobody asking, and only once."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(
             200,
             HTML,
@@ -274,8 +270,7 @@ async def test_at12_a_name_written_two_ways_counts_once(tmp_path: Path) -> None:
     )
     assert fco_name("Alfa Nove") in finished
     finished = finished.replace(fco_name("Alfa Nove"), "Nove A.")
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, finished.encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(200, HTML, stats_after().encode())
@@ -293,8 +288,7 @@ async def test_at12_a_name_nobody_knows_is_named_as_unscored(tmp_path: Path) -> 
         FcoMatch("Alfa", "Beta", confirmed=True),
         FcoMatch("Gamma", "Delta", kickoff="31/10/2026 18:00", confirmed=True),
     ).replace(fco_name("Alfa Dodici"), fco_name("Nessuno Sconosciuto"))
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, finished.encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(200, HTML, stats_after().encode())

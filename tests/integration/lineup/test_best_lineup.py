@@ -219,8 +219,7 @@ async def test_what_moved_since_the_last_lineup(tmp_path: Path) -> None:
 
 
 async def test_a_new_round_starts_with_nothing_moved(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         decision = here.log.read()[0]
         for path in here.log.root.glob("*.jsonl"):
             path.unlink()
@@ -244,8 +243,7 @@ async def test_warnings_about_basic_data(tmp_path: Path) -> None:
 
 async def test_each_source_once(tmp_path: Path) -> None:
     """R5.4: a page read twice is one line, as read most recently."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         result = await send(
             here.client,
             "submit_team_season",
@@ -315,8 +313,7 @@ async def test_a_name_matched_by_surname_is_said(tmp_path: Path) -> None:
 
 
 async def test_a_keeper_whose_goals_conceded_are_unknown(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         profile = stats_row("Alfa", "P", "Por", player_id("Alfa", "Uno"), name="Alfa Uno")
         del profile["goals_conceded"]
         here.clock.now = NOW + dt.timedelta(minutes=1)
@@ -382,8 +379,7 @@ async def test_a_change_of_formation_is_said(tmp_path: Path) -> None:
 
 
 async def test_a_replay_never_collects(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.clock.now = NOW + dt.timedelta(hours=30)
         calls = len(here.web.calls)
         replay = await here.ask(

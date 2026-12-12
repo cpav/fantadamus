@@ -163,8 +163,7 @@ async def test_a_replay_scores_nothing(tmp_path: Path) -> None:
 
 async def test_both_kinds_of_answer_log_the_chance_of_a_rating(tmp_path: Path) -> None:
     """The chance of coming on and the chance of a rating differ (R8.3): calibration needs the second."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         await compare(here.client)
         decisions = here.log.read()
     assert {decision.kind for decision in decisions} == {"lineup", "compare"}
@@ -207,8 +206,7 @@ async def test_a_page_updated_before_the_mark_still_counts(tmp_path: Path) -> No
 async def test_a_page_that_hasnt_moved_isnt_the_read_after(tmp_path: Path) -> None:
     """If the page still shows the figures from before the round, it hasn't updated yet: this waits, rather
     than saying nobody got a rating."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, fco_round_page(*_marks()).encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.clock.now = AFTER
@@ -226,8 +224,7 @@ async def test_a_page_that_hasnt_moved_isnt_the_read_after(tmp_path: Path) -> No
 async def test_a_page_stored_again_isnt_the_read_after(tmp_path: Path) -> None:
     """A page unchanged since before the round can be stored again once its last read leaves the window. That
     says nothing has moved, so scoring still waits, rather than saying nobody got a rating."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, fco_round_page(*_marks()).encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(
             200,

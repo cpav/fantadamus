@@ -70,8 +70,7 @@ async def test_statuses(tmp_path: Path) -> None:
 
 async def test_no_statistics_after_the_round(tmp_path: Path) -> None:
     """The page can't be read, so no read after the round is stored: it says to ask again later."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         finished(here)
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(500, {}, b"")
         result = await review(here, as_advised=True)
