@@ -77,6 +77,9 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
     - The temporary folders a test asks for are followed through its own fixtures only: every test inherits
       `tmp_path_factory` from the session's timing fixture. The guard's error isn't an `Exception`, so a test's own
       `except Exception` can't hide it.
+    - Fixed after it merged: the guard acts only on the thread that runs the test. It had stopped the timing
+      process's thread writing its result while that worker ran an unmarked property test, and the budget
+      tests waited out their 15 minutes (found building task 4).
   - [x] 2.4 The marks on the disk-bound Hypothesis tests the guard finds, and on the three in `integration/store`; the
     three tests that run no examples moved to `tests/integration/` under the same names; the mutation selection's
     `-m "not disk"` in place of the `--ignore`s the mark covers.
