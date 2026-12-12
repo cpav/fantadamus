@@ -92,12 +92,13 @@ def test_real_runner_passes_the_environment() -> None:
 
 
 def test_main_runs_the_named_group(monkeypatch: pytest.MonkeyPatch) -> None:
-    seen: list[list[run_all.Check]] = []
+    seen: list[tuple[list[run_all.Check], str]] = []
 
-    def fake_run_checks(checks: Sequence[run_all.Check]) -> int:
-        seen.append(list(checks))
+    def fake_run_checks(checks: Sequence[run_all.Check], env: dict[str, str]) -> int:
+        seen.append((list(checks), env["HYPOTHESIS_PROFILE"]))
         return 0
 
     monkeypatch.setattr(run_all, "run_checks", fake_run_checks)
     assert run_all.main(["audit"]) == 0
-    assert seen == [run_all.GROUPS["audit"]]
+    assert run_all.main(["thorough"]) == 0  # its own profile (mvp-gate R3.3)
+    assert seen == [(run_all.GROUPS["audit"], "ci"), (run_all.GROUPS["thorough"], "thorough")]

@@ -160,6 +160,12 @@ suite: the lockfile keeps one version per package, and a hold in the mutation gr
 tools. The lockfile changed by that one package, 9.2.0 to 9.1.1, the suite's version until 1 December. Dependabot skips
 pytest 9.2 beside libcst 1.9 and `mutmut` 3.8, and all three are lifted together once libcst ships that wheel.
 
+**2026-12-12, `mvp-gate` task 3 (`sqlfluff` retired).** The repository has no `.sql` file, so `sqlfluff` had nothing to
+lint: it left `make check`, the pre-commit hooks and the dev group, with its configuration, and eight packages left the
+lockfile with it (chardet, diff-cover, jinja2, markupsafe, regex, sqlfluff, tblib and tqdm). A test fails when a `.sql`
+file is committed while it is gone, so it returns with the first one, as `engineering-foundation` R4.3 says (the owner's
+decision of 2026-11-24).
+
 ## Sources
 
 - Each tool's repository and licence file, read through the GitHub API on 2026-10-24:

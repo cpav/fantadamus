@@ -340,6 +340,18 @@ def test_mutation_run_stays_fast() -> None:
     assert "mutants/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
 
 
+def test_no_sql_file_without_sqlfluff() -> None:
+    """mvp-gate R4.2: `sqlfluff` left the gate while the repository had no `.sql` file. One arriving needs it
+    back in `make check`, as `engineering-foundation` R4.3 says."""
+    dev = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["dependency-groups"]["dev"]
+    if any(dependency.startswith("sqlfluff") for dependency in dev):
+        return
+    tracked = run_command(["git", "-C", str(ROOT), "ls-files", "*.sql"]).stdout.split()
+    assert not tracked, (
+        f"a SQL file needs sqlfluff back in make check (engineering-foundation R4.3): {tracked}"
+    )
+
+
 def test_method_marks_each_calibrated_value() -> None:
     """mvp-recalibrate R10.1: each value in the calibration log is marked calibrated in the method, with the
     date and the constant's name, in place of its *(start)* mark."""

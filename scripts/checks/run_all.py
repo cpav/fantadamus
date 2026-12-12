@@ -21,7 +21,7 @@ from scripts.checks._common import run_command
 UV = ("uv", "run", "--frozen")
 # The test suite uses every core, and the coverage gate reads what it wrote: these two run on their own,
 # after the other checks have run side by side, a few at a time.
-ALONE = {"tests", "coverage"}
+ALONE = {"tests", "coverage", "thorough"}
 PARALLEL = 4
 AWS_BLOCKERS = {"AWS_CONFIG_FILE": "/dev/null", "AWS_SHARED_CREDENTIALS_FILE": "/dev/null"}
 
@@ -45,7 +45,6 @@ STATIC = [
     Check("lint", (*UV, "ruff", "check", "--no-cache", ".")),
     Check("types", (*UV, "mypy")),
     Check("yaml", (*UV, "yamllint", "--strict", ".")),
-    Check("sql", (*UV, "sqlfluff", "lint", ".")),
     Check("markdown", (*UV, "pre-commit", "run", "markdownlint-cli2", "--all-files")),
     Check("actions", _module("actions")),
     Check("suppressions", _module("suppressions")),
@@ -59,25 +58,59 @@ STATIC = [
 TESTS = [
     Check(
         "tests",
-        (*UV, "pytest", "-n", "4", "--dist", "worksteal", "--cov", "--cov-report=json", "--cov-report=term"),
+        # Phase 0's tests of ruff and mypy run in the thorough run instead (mvp-gate R4.3).
+        (
+            *UV,
+            "pytest",
+            "-m",
+            "not selftest",
+            "-n",
+            "4",
+            "--dist",
+            "worksteal",
+            "--cov",
+            "--cov-report=json",
+            "--cov-report=term",
+        ),
     ),
     Check("coverage", _module("coverage_gate")),
 ]
 AUDIT = [Check("audit", _module("audit"))]
+# Every property test with 500 examples, the disk-bound ones included, and Phase 0's tests of ruff and mypy:
+# weekly in CI and at each phase gate, under the `thorough` profile (mvp-gate R3.3, R4.3).
+THOROUGH = [
+    Check(
+        "thorough",
+        (
+            *UV,
+            "pytest",
+            "-m",
+            "property or disk or selftest",
+            "-n",
+            "4",
+            "--dist",
+            "worksteal",
+            "-p",
+            "no:cacheprovider",
+        ),
+    )
+]
 
 GROUPS: dict[str, list[Check]] = {
     "static": STATIC,
     "tests": TESTS,
     "audit": AUDIT,
+    "thorough": THOROUGH,
     "all": [*STATIC, *TESTS, *AUDIT],
 }
 
 
-def check_env(base: Mapping[str, str]) -> dict[str, str]:
-    """The environment for checks: no AWS credentials or profiles, and the `ci` Hypothesis profile."""
+def check_env(base: Mapping[str, str], profile: str = "ci") -> dict[str, str]:
+    """The environment for checks: no AWS credentials or profiles, and a Hypothesis profile, `ci` unless the
+    thorough run asks for `thorough`."""
     env = {key: value for key, value in base.items() if not key.startswith("AWS_")}
     env.update(AWS_BLOCKERS)
-    env["HYPOTHESIS_PROFILE"] = "ci"
+    env["HYPOTHESIS_PROFILE"] = profile
     return env
 
 
@@ -131,7 +164,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(args) != 1 or args[0] not in GROUPS:
         print(f"usage: python -m scripts.checks.run_all {{{','.join(GROUPS)}}}", file=sys.stderr)
         return 2
-    return run_checks(GROUPS[args[0]])
+    profile = "thorough" if args[0] == "thorough" else "ci"
+    return run_checks(GROUPS[args[0]], env=check_env(os.environ, profile))
 
 
 if __name__ == "__main__":

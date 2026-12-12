@@ -1,4 +1,5 @@
-# The weekly dependency audit (R11.6). A failure sends GitHub's workflow-failure e-mail to the owner.
+# The weekly dependency audit (R11.6), and the thorough run: every property test with 500 examples and Phase
+# 0's tests of ruff and mypy (mvp-gate R3.3, R4.3). A failure sends GitHub's workflow-failure e-mail to the owner.
 name: audit
 
 on:
@@ -19,3 +20,22 @@ jobs:
         with:
           version: "0.11.26"
       - run: make check-audit
+
+  thorough:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          version: "0.11.26"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/.cache/pre-commit
+            bin
+          key: tools-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'tool-versions.toml') }}
+      - run: make setup
+      - run: make check-thorough
