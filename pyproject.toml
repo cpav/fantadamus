@@ -37,7 +37,6 @@ dev = [
     "pytest-timeout>=2.4,<3",
     "pytest-xdist>=3.8,<4",
     "ruff>=0.17,<0.18",
-    "sqlfluff>=4.4,<5",
     "types-pyyaml>=6",
     "yamllint>=1.38,<2",
 ]
@@ -154,6 +153,7 @@ markers = [
     "integration: several components together, on DuckDB and moto; no network",
     "acceptance: the spec's acceptance tests",
     "disk: a property test that reaches the disk, the lake or the tools; 100 examples in make check, 500 in the thorough run (mvp-gate R3)",
+    "selftest: Phase 0's proof that ruff and mypy block a bad file; in the thorough run, not in make check (mvp-gate R4.3)",
 ]
 
 [tool.ruff]

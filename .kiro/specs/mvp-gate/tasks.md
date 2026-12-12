@@ -94,9 +94,9 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
     - 2026-12-12, on the owner's Mac: 15.4, 17.9 and 15.4 s (34 to 43 s before). The guard switched off fails
       three of its tests; the disk count read as 500 fails AT-4's counts and P1.
 
-- [ ] 3. The thorough run, and what leaves the gate
+- [x] 3. The thorough run, and what leaves the gate
   - Branch: `chore/gt-3-thorough` · Depends on: 2 · ADRs: ADR-0001
-  - [ ] 3.1 The tests, seen failing: `make check` without `sqlfluff` and without the `selftest` tests, the thorough
+  - [x] 3.1 The tests, seen failing: `make check` without `sqlfluff` and without the `selftest` tests, the thorough
     group with its profile and its selection, the weekly job, and a committed `.sql` file failing.
     - _Requirements: R3.3, R4.1, R4.2, R4.3_
     - _Test: `tests/unit/gate/test_run_all.py::test_the_gate_runs_no_sqlfluff_and_no_selftest`,
@@ -105,20 +105,22 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
       `tests/unit/test_repo_hygiene.py::test_no_sql_file_without_sqlfluff`;
       **AT-7** `tests/acceptance/gate/test_at7_tools.py::test_at7_sqlfluff_is_gone`,
       `::test_at7_phase_0s_tests_run_in_the_thorough_run_only`_
-  - [ ] 3.2 `make check-thorough`: the `thorough` group in `run_all.py`, and `check_env` taking the profile; the
-    `thorough` job in `audit.yml`, with CI's pinned steps, read-only permissions and 20 minutes. Run once by hand on
+  - [x] 3.2 `make check-thorough`: the `thorough` group in `run_all.py`, and `check_env` taking the profile; the
+    `thorough` job in `audit.yml`, with CI's pinned steps, read-only permissions and 10 minutes, the limit every job keeps. Run once by hand on
     the pull request's branch (`workflow_dispatch`), its time in the pull request.
     - _Requirements: R3.3_
     - _Test: as 3.1; the job's run_
-  - [ ] 3.3 The `selftest` mark on `test_at1_format_lint_gate` and `test_at2_type_gate`, and `make check`'s pytest
+  - [x] 3.3 The `selftest` mark on `test_at1_format_lint_gate` and `test_at2_type_gate`, and `make check`'s pytest
     with `-m "not selftest"`. Each still fails on its bad file, in the thorough run.
     - _Requirements: R4.3_
     - _Test: **AT-7** as above_
-  - [ ] 3.4 `sqlfluff` out of `run_all.py`, `.pre-commit-config.yaml`, `.sqlfluff`, the dev group and the lockfile
+  - [x] 3.4 `sqlfluff` out of `run_all.py`, `.pre-commit-config.yaml`, `.sqlfluff`, the dev group and the lockfile
     (eight packages); the hygiene test for `.sql` files.
     - _Requirements: R4.1, R4.2_
     - _Test: **AT-7** and the hygiene test, as above_
-  - [ ] 3.5 `quality.md` (the lint row, the profiles, the approval of 2026-11-24, the phase gate's runs, the fast loop)
+    - Seen failing with a `.sql` file committed for one run. `tests/unit/checks/test_run_all.py::test_main_runs_the_named_group`
+      gained the thorough group's profile; its assertion about the audit group stays.
+  - [x] 3.5 `quality.md` (the lint row, the profiles, the approval of 2026-11-24, the phase gate's runs, the fast loop)
     and ADR-0001's note on `sqlfluff`.
     - _Requirements: R7.3_
     - _Test: **AT-10** `tests/acceptance/gate/test_at10_docs.py::test_at10_the_docs_name_the_thorough_run_and_the_counts`_

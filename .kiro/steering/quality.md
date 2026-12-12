@@ -51,8 +51,9 @@ Slices are **vertical**: one source or data product end to end, never all of bro
 5. **Deploy gate.** Nothing reaches AWS without the owner's approval. The owner sees the `terraform plan` (or
    `cdk diff`) first. The budget alarm is in the bootstrap module, the first one applied. A smoke test runs after every deploy.
 6. **Phase gate.** The exit criteria are met. A phase report covers tests, coverage, quality results, cost
-   and open risks, and from Phase 2 on a mutation-testing run on the core modules. The owner signs off
-   before the next spec starts.
+   and open risks, and from Phase 2 on a mutation-testing run on the core modules (`make mutate`, both parts)
+   and, from Phase 3 on, the thorough run (`make check-thorough`). The owner signs off before the next spec
+   starts.
 
 ### Never weaken a gate to get to green
 
@@ -61,7 +62,10 @@ suppressions. **Every suppression** is rule-specific, carries a written reason (
 field for file-based allowlists), and has an entry in `docs/quality/suppressions.md` with the owner's
 approval date. An agent may propose an entry but leaves the approval date blank; only the owner fills it
 in. Dependency-audit allowlist entries also carry an expiry date. Gate thresholds move only in their safe
-direction: coverage and Hypothesis examples up, the CI time budget down.
+direction: coverage and Hypothesis examples up, the CI time budget down. One exception, approved by the owner on
+2026-11-24 (`mvp-gate`): a property test that reaches the disk, marked `disk_bound`, runs
+`hypothesis_disk_examples` (100) in the pull-request gate and `hypothesis_ci_examples` (500) in the thorough run.
+Both are thresholds that only rise, and every other property test runs 500 in the gate.
 
 ## `make check`: one command, the same locally and in CI
 
@@ -71,7 +75,7 @@ updated with the final list.
 | Check | Proposed tool | Runs in |
 |---|---|---|
 | Format | `ruff format --check` | Hook, pre-commit, CI |
-| Lint | `ruff check` (incl. bugbear `B` and bandit `S` rules); `sqlfluff` for SQL; `yamllint`; `markdownlint`; `actionlint` | Hook, pre-commit, CI |
+| Lint | `ruff check` (incl. bugbear `B` and bandit `S` rules); `yamllint`; `markdownlint`; `actionlint` | Hook, pre-commit, CI |
 | Types | `mypy --strict` | Pre-commit, CI |
 | Unit and property tests | `pytest` with Hypothesis | Hook, CI |
 | Contract tests | `pytest` against recorded source payloads | CI |
@@ -85,16 +89,18 @@ updated with the final list.
 | Tool versions | Every non-Python tool pinned with its checksum and installed by `make setup` into a project-local `bin/`; a version mismatch fails | Hook, CI |
 | IAM policy self-test | Deny-wins evaluator (adapted from gamegusto's `verify_policy.py`) on the rendered deploy policy and boundary: escalation, blast radius (including `gamegusto-*`), still-does-its-job, size limit | CI |
 | Commit messages | Conventional Commits | Pre-commit (commit-msg) |
-| Mutation testing | `make mutate`: `mutmut` on the core modules, on fast tests only, and it stops itself after 10 minutes. `ONLY=<names>` runs just what a task changed | Phase gate; a task's own module with `ONLY` |
+| Mutation testing | `make mutate`: `mutmut` on the core modules, on fast tests only, in two parts (`PART=engine`, `PART=rest`), each stopping itself after 10 minutes. `ONLY=<names>` runs just what a task changed | Phase gate; a task's own module with `ONLY` |
+| Thorough run | `make check-thorough`: every property test with 500 examples, the disk-bound ones included, and Phase 0's proof that ruff and mypy block a bad file (`selftest`) | Weekly in CI, phase gate |
 
 Four of these don't run yet, because what they check doesn't exist yet: data-quality rules defined once (v1), the
-infrastructure checks and the IAM policy self-test (Phase 3, with `infra/`), and golden files.
+infrastructure checks and the IAM policy self-test (Phase 3, with `infra/`), and golden files. `sqlfluff` left
+with `mvp-gate`, since there is no `.sql` file to lint; a test brings it back with the first one.
 
 - Dependencies are managed with `uv` and a committed lockfile.
 - **The pull-request gate stays under 5 minutes**: the median of the last 10 runs, wall clock, all required
   checks; any run over 8 minutes fails the gate's own acceptance test.
-- `make test-fast` is the inner loop: format, lint, unit and property tests with the fast Hypothesis profile,
-  in under 20 seconds. `make check` runs its quick checks side by side and the test suite in parallel; slowness
+- `make test-fast` is the inner loop: format, lint, unit and pure property tests (not the disk-bound ones) with
+  the fast Hypothesis profile, in under 20 seconds. `make check` runs its quick checks side by side and the test suite in parallel; slowness
   is treated as a defect, and any single test over two minutes fails with a traceback. The budget tests' shared
   timing process runs outside any one test with a limit of its own, 15 minutes, so the two minutes count each
   budget test's own code and not its wait for that process (`mvp-store`).
@@ -131,8 +137,10 @@ infrastructure checks and the IAM policy self-test (Phase 3, with `infra/`), and
   time; after each round, Brier score and reliability by bucket, next to the market's numbers (method §A8).
   This audits decisions, not results, and is reported in each phase report.
 
-Hypothesis profiles, selected by `HYPOTHESIS_PROFILE`: `ci` (thorough) for `make check`, locally and in CI, so a
-green local run predicts a green pull request; `dev` (fast) for `make test-fast` only.
+Hypothesis profiles, selected by `HYPOTHESIS_PROFILE`: `ci` for `make check`, locally and in CI, so a green local
+run predicts a green pull request: 500 examples, and 100 for a test marked `disk_bound`; `thorough` for `make
+check-thorough`, 500 for every property test; `dev` (fast) for `make test-fast` only. A property test that writes,
+makes a folder or starts a process without the mark fails (`mvp-gate`).
 
 **Fixtures** come only from approved routes or our manual CSVs, and they never contain a FantaCreator's real
 name. Because the repository is public, a fixture is committed only if its source's terms permit public

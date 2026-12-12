@@ -55,6 +55,7 @@ def _push(git: Git, repo: Path, env: dict[str, str]) -> int:
     return pre_push.main(env={**env, "PRE_COMMIT_FROM_REF": ZEROS, "PRE_COMMIT_TO_REF": head}, repo=repo)
 
 
+@pytest.mark.selftest  # in the thorough run, not in make check (mvp-gate R4.3)
 def test_at1_format_lint_gate(tmp_path: Path) -> None:
     messy = tmp_path / "messy.py"
     messy.write_text("x=[1,2 ,3]\n", encoding="utf-8")
@@ -76,6 +77,7 @@ def test_at1_format_lint_gate(tmp_path: Path) -> None:
     assert _static("lint")[-3:] == ("check", "--no-cache", ".")
 
 
+@pytest.mark.selftest  # in the thorough run, not in make check (mvp-gate R4.3)
 def test_at2_type_gate(tmp_path: Path) -> None:
     wrong = tmp_path / "wrong.py"
     wrong.write_text('def answer() -> int:\n    return "forty-two"\n', encoding="utf-8")

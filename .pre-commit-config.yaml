@@ -51,11 +51,6 @@ repos:
         entry: .venv/bin/yamllint --strict
         language: system
         types: [yaml]
-      - id: sqlfluff
-        name: sqlfluff
-        entry: .venv/bin/sqlfluff lint
-        language: system
-        types: [sql]
       - id: actionlint
         name: actionlint
         entry: bin/actionlint
