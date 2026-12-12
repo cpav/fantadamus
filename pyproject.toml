@@ -116,11 +116,18 @@ pytest_add_cli_args_test_selection = [
     "tests/property/alerts/test_check.py::test_p3_one_alert_for_the_same_facts",  # pure; P1 goes through the lake
     "tests/property/alerts/test_check.py::test_p4_a_change_back_alerts_again",
     "tests/unit/scoreline/test_values.py",  # pure: each role's values and the fixture term (mvp-scoreline)
+    "tests/unit/scoreline/test_simulation.py",
+    "tests/unit/scoreline/test_fit_by_hand.py",  # pure: the fit, the terms and the check by hand (mvp-gate R2.3)
+    "tests/unit/scoreline/test_terms_at_values.py",
+    "tests/unit/scoreline/test_flip.py",
+    "tests/unit/scoreline/test_check_parts.py",
     "tests/acceptance/scoreline/test_fit.py",  # pure: the fit and its checks, by hand
     "tests/property/scoreline/test_fit.py",
+    "tests/acceptance/scoreline/test_proposal.py::test_at7_the_set_and_keeper_beta_listed",  # pure: the proposal
+    "tests/acceptance/scoreline/test_proposal.py::test_at7_without_scores_nothing_is_listed",
     "tests/acceptance/scoreline/test_vote.py",  # pure: each role's vote, by hand (mvp-gate R2.3)
     "tests/acceptance/scoreline/test_values.py",
-    "tests/unit/scoreline/test_simulation.py",
+    "tests/acceptance/scoreline/test_simulation.py",
     "tests/property/scoreline/test_vote.py",
     "tests/property/scoreline/test_simulation.py",
     "tests/property/next_round/test_cadence.py",  # pure: the round page daily (mvp-gate R2.3)

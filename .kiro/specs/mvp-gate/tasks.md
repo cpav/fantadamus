@@ -166,19 +166,31 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
       break with every new test)_
     - The key without `players` fails P3; the copy without the set-up's requests fails AT-8's request test.
 
-- [ ] 5. The full mutation run, and its survivors
+- [x] 5. The full mutation run, and its survivors
   - Branch: `test/gt-5-survivors` · Depends on: 4 · ADRs: none
-  - [ ] 5.1 Both parts on the owner's Mac, each within its 10 minutes, with their times and counts.
+  - [x] 5.1 Both parts on the owner's Mac, each within its 10 minutes, with their times and counts.
     - _Requirements: R1.5, R2.3_
     - _Test: **AT-2** the two runs, in the pull request_
-  - [ ] 5.2 Each survivor in code changed since 2026-11-24 (`mvp-cameos`, `mvp-next-round`, `mvp-scoreline`) applied to
+    - 2026-12-12, on the owner's Mac: `PART=engine` in 6 min 14 s and 7 min 16 s in two runs (making all the mutants and the stats run
+      included), `PART=rest` in 4 min 0 s and 3 min 40 s, each inside its 10 minutes.
+  - [x] 5.2 Each survivor in code changed since 2026-11-24 (`mvp-cameos`, `mvp-next-round`, `mvp-scoreline`) applied to
     the code and run against the slower tests, then caught by a new fast test or recorded as equivalent or harmless,
     with why. A test that needs a change to `src/` stops the task and asks.
     - _Requirements: R2.3, R7.4_
     - _Test: **AT-2** the new tests, named in the pull request, and the record of the rest_
-  - [ ] 5.3 The run again with the new tests, and the share caught beside Phase 2's 97.7%.
+    - 263 survivors in code changed since `0346e96`. The pure test files the slices hadn't added catch 116:
+      seven of `mvp-scoreline`'s and `mvp-next-round`'s, and two of `test_proposal.py`'s tests by name. Four
+      new files in `tests/unit/scoreline/`, with the simulation tests put right below, catch 110 more: the fit
+      by hand, the card's and the keeper's terms, the flip by the opponent's goals, and the check's and
+      proposal's parts. The 37 left are equivalent or harmless, each with why in the pull request. No test
+      needed a change to `src/`.
+    - Found on the way: `tests/acceptance/scoreline/test_simulation.py` passed only after its module's first
+      test had switched on `start_values`, and failed run alone; every test there now starts from them.
+  - [x] 5.3 The run again with the new tests, and the share caught beside Phase 2's 97.7%.
     - _Requirements: R2.4_
     - _Test: **AT-2** the second run's counts_
+    - 6,070 of the 6,208 mutants the fast tests reach caught; 138 survive, the 37 recorded,
+      and 101 in code Phase 2's run read, unchanged since.
 
 - [ ] 6. The measurements, the report and the sign-off
   - Branch: `docs/gt-6-gate` · Depends on: 5 · ADRs: none
