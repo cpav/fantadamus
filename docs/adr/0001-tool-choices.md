@@ -152,6 +152,14 @@ evidence is in [the gate self-test report](../reports/gate-selftest-2026-10-25.m
 With them, and with the quick checks running side by side, `make check` went from about 135 to 66 seconds
 on the owner's Mac. The Hypothesis example counts are unchanged.
 
+**2026-12-12, `mvp-gate` task 1 (pytest held below 9.2).** pytest 9.2.0, taken with the week's updates in #177,
+keeps a test's id as `nodeid` and no longer as `_nodeid`, which `mutmut` 3.7 reads while it collects its stats, so
+`make mutate` stopped before its first mutant. Every `mutmut` that reads `nodeid` (3.8 to 3.10) needs libcst 1.9, which
+still ships no macOS x86_64 wheel for Python 3.12. So pytest is held at `>=9.1,<9.2` in the dev group, for the whole
+suite: the lockfile keeps one version per package, and a hold in the mutation group alone would mean a second set of test
+tools. The lockfile changed by that one package, 9.2.0 to 9.1.1, the suite's version until 1 December. Dependabot skips
+pytest 9.2 beside libcst 1.9 and `mutmut` 3.8, and all three are lifted together once libcst ships that wheel.
+
 ## Sources
 
 - Each tool's repository and licence file, read through the GitHub API on 2026-10-24:

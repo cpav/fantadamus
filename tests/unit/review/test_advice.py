@@ -105,3 +105,28 @@ def test_last_advice_keeps_the_chances() -> None:
     assert found is not None
     assert found.chances == {4: 0.9, 90: 0.3}
     assert found == Advice("3-4-3", [4, 5, 6], [90, 91], 4, 5, LATE.as_of)
+
+
+def test_an_overrides_advice_keeps_the_chances() -> None:
+    """mvp-gate task 1.1 (R2.2): an override is logged with its answer's players, and the advice behind it
+    keeps their chances of starting, which an alert's "why" quotes (mvp-alerts C4). `Advice` leaves `chances`
+    out of its comparison, so the override test above can't see them."""
+    players = [
+        {"player_id": 4, "name": "A", "p_start": 0.9, "p_cameo": 0.05, "key": 6.5},
+        {"player_id": 90, "name": "B", "p_start": 0.3, "p_cameo": 0.4, "key": 5.9},
+    ]
+    priced = _decision(
+        1,
+        [20, 21, 22],
+        override_cost=0.4,
+        advised_starters=[4, 5, 30],
+        advised_formation="4-3-3",
+        advised_bench=[90],
+        advised_captain=4,
+        advised_vice=5,
+        players=players,
+    )
+    found = last_advice([priced], user="user-1", team="mine", round=12, lock=LOCK)
+    assert found is not None
+    assert found.starters == [4, 5, 30]
+    assert found.chances == {4: 0.9, 90: 0.3}

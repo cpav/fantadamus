@@ -29,8 +29,24 @@ test-fast: ## Format, lint, and unit and property tests with the fast profile (R
 	$(UV) ruff check .
 	HYPOTHESIS_PROFILE=dev $(UV) pytest -m "unit or property" -p no:cacheprovider -n 4 --dist worksteal
 
-mutate: ## Break the core modules on purpose, on fast tests; stops itself after 10 minutes (ONLY=<names> for part)
-	HYPOTHESIS_PROFILE=dev perl -e 'alarm shift; exec @ARGV' 600 uv run --frozen --group mutation mutmut run --max-children 6 $(ONLY)
+# The mutation set in two parts, each under its own 10 minutes: the whole set outgrew them (mvp-gate R1.5).
+MUTATE_PARTS := engine rest
+MUTATE_engine := 'fantadamus.engine.*'
+MUTATE_rest := 'fantadamus.domains.*' 'fantadamus.lake.*' 'fantadamus.web.*'
+# `or die`: a run that can't start fails, where `exec` alone let perl exit 0 (mvp-gate R1.4).
+MUTATE_RUN := HYPOTHESIS_PROFILE=dev perl -e 'alarm shift; exec @ARGV or die "make mutate: cannot start $$ARGV[0]: $$!\n"' \
+	600 uv run --frozen --group mutation mutmut run --max-children 6
+
+mutate: ## Break the core modules on purpose, on fast tests; each part stops after 10 minutes (PART=engine|rest, ONLY=<names>)
+ifneq ($(ONLY),)
+	$(MUTATE_RUN) $(ONLY)
+else ifneq ($(PART),)
+	@$(if $(MUTATE_$(PART)),true,echo "make mutate: no part '$(PART)'; the parts are: $(MUTATE_PARTS)" >&2; exit 2)
+	$(MUTATE_RUN) $(MUTATE_$(PART))
+else
+	$(MUTATE_RUN) $(MUTATE_engine)
+	$(MUTATE_RUN) $(MUTATE_rest)
+endif
 
 task-check: ## Before a task: dependencies done, requirements and tests named, ADRs Accepted (TASK=<id> [SPEC=<spec>], R17.4)
 	@$(UV) python -m scripts.checks.task_check $(if $(SPEC),--spec $(SPEC)) $(TASK)

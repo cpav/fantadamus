@@ -11,12 +11,16 @@ updates:
     cooldown:
       default-days: 14
     # libcst 1.9 ships no macOS x86_64 wheel for Python 3.12, and mutmut 3.8 needs it, so the owner's Intel Mac
-    # couldn't install the mutation group (ADR-0001, pyproject's caps). Lift these once libcst ships that wheel.
+    # couldn't install the mutation group (ADR-0001, pyproject's caps). pytest 9.2 dropped the `_nodeid` that
+    # mutmut 3.7 reads (mvp-gate R1.3). Lift all three once libcst ships that wheel, so that a mutmut reading
+    # `nodeid` installs on the Intel Mac.
     ignore:
       - dependency-name: libcst
         versions: [">=1.9"]
       - dependency-name: mutmut
         versions: [">=3.8"]
+      - dependency-name: pytest
+        versions: [">=9.2"]
     groups:
       all:
         patterns: ["*"]
