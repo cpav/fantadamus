@@ -23,8 +23,7 @@ BENCHED = ["Alfa Sei"]  # in the harness's advised eleven
 
 
 async def test_at2_outside_the_window(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         report = collect_officials(here, DEADLINE - dt.timedelta(hours=25), benched=BENCHED)
         shown = Shown()
         assert check(here, report, shown).outcome == "outside the window"
@@ -32,8 +31,7 @@ async def test_at2_outside_the_window(tmp_path: Path) -> None:
 
 
 async def test_at2_after_the_deadline(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         report = collect_officials(here, DEADLINE + dt.timedelta(minutes=5), benched=BENCHED)
         shown = Shown()
         assert check(here, report, shown).outcome == "outside the window"
@@ -68,8 +66,7 @@ async def test_at2_chances_alone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     stay at 0 here: with them, even this nudge reorders a near tie."""
     for name in ("CONCEDED_VOTE_D", "SCORED_VOTE_D"):
         monkeypatch.setattr(constants, name, 0.0)
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         likelier = dataclasses.replace(MATCHES[1], percents={"Gamma Dodici": (12, 30, 5, 30)})
         report = collect_round(here, IN_WINDOW, (MATCHES[0], likelier), "probable_lineups")
         shown = Shown()
@@ -78,8 +75,7 @@ async def test_at2_chances_alone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 
 
 async def test_at2_nothing_new_stored(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         report = collect_officials(here, IN_WINDOW, benched=BENCHED)
         shown = Shown()
         nothing = report.model_copy(
@@ -93,8 +89,7 @@ async def test_at2_nothing_new_stored(tmp_path: Path) -> None:
 
 
 async def test_at2_a_squad_saved_after_the_baseline(tmp_path: Path) -> None:
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.clock.now = IN_WINDOW - dt.timedelta(hours=2)
         await here.set_squad()
         report = collect_officials(here, IN_WINDOW, benched=BENCHED)
@@ -107,8 +102,7 @@ async def test_at2_a_squad_saved_after_the_baseline(tmp_path: Path) -> None:
 
 async def test_at2_the_window_edges(tmp_path: Path) -> None:
     """A minute before the window opens, nothing; as it opens, the check runs."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         opens = DEADLINE - dt.timedelta(hours=ALERT_WINDOW_HOURS)
         report = collect_officials(here, opens - dt.timedelta(minutes=1), benched=BENCHED)
         shown = Shown()
@@ -122,8 +116,7 @@ async def test_at2_the_switch_off(tmp_path: Path) -> None:
     config = tmp_path / "private.toml"
     config.write_text("[alerts]\nenabled = false\n", encoding="utf-8")
     enabled, _ = alerts_enabled({CONFIG_VAR: str(config)})
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         report = collect_officials(here, IN_WINDOW, benched=BENCHED)
         shown = Shown()
         checked = check(here, report, shown, enabled=enabled)

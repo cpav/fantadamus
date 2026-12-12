@@ -44,8 +44,7 @@ async def test_unchanged_pages_still_answer_after_a_long_pause(tmp_path: Path) -
 
 async def test_a_squad_nobody_knows_asks_for_the_statistics(tmp_path: Path) -> None:
     """If the statistics page is down as well, the plan says so, rather than asking for nothing."""
-    async with a_round(tmp_path, matches=FAR) as here:
-        await here.ask()
+    async with a_round(tmp_path, matches=FAR, asked=True) as here:
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(500, {}, b"")
         here.clock.now = NOW + FACTS_WINDOW + dt.timedelta(days=6)
         await _table_again(here)

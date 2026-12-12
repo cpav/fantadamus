@@ -25,8 +25,7 @@ async def test_recalibrate_on_invented_rounds(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     finished = fco_round_page(*(FcoMatch(m.home, m.away, kickoff=m.kickoff, confirmed=True) for m in MATCHES))
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_10}"] = Response(200, HTML, finished.encode())
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, the_next_round().encode())
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(200, HTML, stats_after().encode())

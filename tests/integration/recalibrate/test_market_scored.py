@@ -35,8 +35,7 @@ async def test_a_round_scores_the_market(tmp_path: Path) -> None:
     later = fco_round_page(
         *(FcoMatch(m.home, m.away, kickoff=m.kickoff, odds=("1,20", "6,00", "12,00")) for m in MATCHES)
     )
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         here.routes[f"{here.base}{ROUND_ROUTE}"] = Response(200, HTML, later.encode())
         here.clock.now = BETWEEN
         await here.ask()

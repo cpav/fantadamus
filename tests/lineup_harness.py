@@ -3,8 +3,13 @@ page with two matches, the table and the takers, through the real tools. Clubs a
 
 from __future__ import annotations
 
+import atexit
 import contextlib
 import datetime as dt
+import hashlib
+import json
+import shutil
+import tempfile
 from collections.abc import AsyncIterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -135,6 +140,28 @@ class Round:
         assert not result.is_error, result
 
 
+_BUILT: dict[str, Path] = {}
+_HOME: list[Path] = []
+
+
+def round_key(**options: object) -> str:
+    """Which built round a call with these options shares: the same key exactly for the same options."""
+    return hashlib.sha256(json.dumps(options, sort_keys=True, default=repr).encode()).hexdigest()[:20]
+
+
+def built_rounds() -> list[Path]:
+    """The rounds this process has built and copies from."""
+    return sorted(_BUILT.values())
+
+
+def _home() -> Path:
+    if not _HOME:
+        home = Path(tempfile.mkdtemp(prefix="fantadamus-rounds-"))
+        atexit.register(shutil.rmtree, home, ignore_errors=True)
+        _HOME.append(home)
+    return _HOME[0]
+
+
 @contextlib.asynccontextmanager
 async def a_round(
     tmp_path: Path,
@@ -149,11 +176,69 @@ async def a_round(
     other: Mapping[str, str] | None = None,
     unavailable: tuple[str, str] | None = None,
     ratings: str | None = None,
+    asked: bool = False,
+    shared: bool = True,
 ) -> AsyncIterator[Round]:
     """The tools over a lake that holds the table and the takers; the collector reads the pages when asked,
     the takers too once they're stale. With `takers`, it reads them from that page, and the lake has none.
     With `other`, it reads the other competitions' pages there, by address, each its raw wikitext; with
-    `unavailable`, the injured and suspended pages; with `ratings`, round 10's ratings page."""
+    `unavailable`, the injured and suspended pages; with `ratings`, round 10's ratings page. With `asked`,
+    the lineup has been asked for once, at the harness's clock, as a test's warm-up question would.
+
+    The round is built once per process for each set of options and copied into `tmp_path`, with the fake
+    web's record of the requests that built it (mvp-gate R5.1, design C6); `shared=False` builds it in place,
+    as the copies' own test does."""
+    options: dict[str, Any] = {
+        "matches": matches,
+        "players": players,
+        "league": league,
+        "squad": squad,
+        "table": table,
+        "rounds": rounds,
+        "takers": takers,
+        "other": other,
+        "unavailable": unavailable,
+        "ratings": ratings,
+    }
+    if not shared or not (league or squad or table or asked):
+        async with _a_round(tmp_path, **options) as here:
+            if asked:
+                await here.ask()
+            yield here
+        return
+    key = round_key(**options, asked=asked)
+    built = _BUILT.get(key)
+    if built is None or not built.exists():
+        built = _home() / key
+        async with _a_round(built, **options) as here:
+            if asked:
+                await here.ask()
+            calls = [[url, headers, at] for url, headers, at in here.web.calls]
+        (built / "calls.json").write_text(json.dumps(calls), encoding="utf-8")
+        _BUILT[key] = built
+    shutil.copytree(built, tmp_path, dirs_exist_ok=True, ignore=shutil.ignore_patterns("calls.json"))
+    copied = {**options, "league": False, "squad": False, "table": False}
+    async with _a_round(tmp_path, **copied) as here:
+        recorded = json.loads((built / "calls.json").read_text(encoding="utf-8"))
+        here.web.calls[:0] = [(url, headers, at) for url, headers, at in recorded]
+        yield here
+
+
+@contextlib.asynccontextmanager
+async def _a_round(
+    tmp_path: Path,
+    *,
+    matches: Sequence[FcoMatch],
+    players: Sequence[dict[str, Any]] | None,
+    league: bool,
+    squad: bool,
+    table: bool,
+    rounds: int,
+    takers: str | None,
+    other: Mapping[str, str] | None,
+    unavailable: tuple[str, str] | None,
+    ratings: str | None,
+) -> AsyncIterator[Round]:
     store, clock = LakeStore(tmp_path / "lake"), SetClock(NOW)
     base = "https://example.org"
     routes: dict[str, Response | Exception] = {

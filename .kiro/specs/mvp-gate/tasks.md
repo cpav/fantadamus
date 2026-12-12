@@ -128,32 +128,43 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
     - _Requirements: R7.3_
     - _Test: **AT-10** `tests/acceptance/gate/test_at10_docs.py::test_at10_the_docs_name_the_thorough_run_and_the_counts`_
 
-- [ ] 4. The copied round
+- [x] 4. The copied round
   - Branch: `test/gt-4-copied-round` · Depends on: 3 · ADRs: none
-  - [ ] 4.1 The tests, seen failing: the key, a copied round that is the built round, an asked round likewise, and the
+  - [x] 4.1 The tests, seen failing: the key, a copied round that is the built round, an asked round likewise, and the
     cached folder left as it was.
     - _Requirements: R5.1, R5.3_
     - _Test: **P3** `tests/unit/gate/test_round_key.py::test_p3_the_same_key_exactly_for_the_same_options`;
       **AT-8** `tests/integration/gate/test_copied_round.py::test_at8_a_copied_round_is_the_built_round`,
       `::test_at8_an_asked_round_copied_is_the_asked_round`, `::test_at8_a_test_changes_only_its_own_copy`,
       `::test_at8_the_fake_web_keeps_the_set_ups_requests`_
-  - [ ] 4.2 The set-up copied inside `a_round`: a folder per worker, the key over every option, the copy opened with
+  - [x] 4.2 The set-up copied inside `a_round`: a folder per worker, the key over every option, the copy opened with
     `table=False, league=False, squad=False`, and the fake web given the set-up's requests.
     - _Requirements: R5.1, R5.3_
     - _Test: **AT-8** as above; the whole suite passes with no assertion changed_
-  - [ ] 4.3 `a_round(..., asked=True)` for the warm-up tests: each of the 33 checked, moved where it reads nothing the
+    - Two builds aren't byte-identical: silver files take new names whenever they're written. So a copy is compared
+      by its bronze, logs and robots cache, file by file, and by three answers. The set-up itself reads robots.txt
+      and the statistics page, which the copy's fake web is given. All 243 tests in the files that use `a_round`
+      pass, none changed.
+  - [x] 4.3 `a_round(..., asked=True)` for the warm-up tests: each of the 33 checked, moved where it reads nothing the
     warm-up's own run would change, and listed with the reason where it stays.
     - _Requirements: R5.1, R5.4_
     - _Test: **AT-8** as above; the list in the pull request_
-  - [ ] 4.4 The tools registered once: measured under coverage once 4.2 and 4.3 are in; built only if it pays, with
+    - 31 found by script; 29 take the asked round. Two keep their own warm-up, because what they check depends on
+      it: `tests/acceptance/cameos/test_share.py::test_at1_each_kind_by_hand` and
+      `tests/integration/lineup/test_best_lineup.py::test_what_moved_looks_only_at_earlier_lineups`.
+  - [x] 4.4 The tools registered once: measured under coverage once 4.2 and 4.3 are in; built only if it pays, with
     its test that a cached schema equals a fresh one, and otherwise recorded as waiting for the review's R4.
     - _Requirements: R5.2_
     - _Test: the measurement in the pull request; if built,
       `tests/integration/gate/test_copied_round.py::test_at8_a_cached_schema_is_a_fresh_one`_
-  - [ ] 4.5 The count of tests before and after, none skipped that ran; the set-up's time per test before and after.
+    - Built: twenty tools' schemas took 0.16 s a test without coverage, 0.003 s from the cache
+      (`tests/tool_cache.py`, `Tool.from_function` made once per code in the test session only).
+  - [x] 4.5 The count of tests before and after, none skipped that ran; the set-up's time per test before and after.
     The faults by hand: the key leaving an option out, and the copy dropping the fake web's requests.
     - _Requirements: R5.4, R7.1_
-    - _Test: **AT-8** `tests/acceptance/gate/test_at8_counts.py::test_at8_as_many_tests_none_skipped`_
+    - _Test: **AT-8** the counts in the pull request, from the suite's own summary (a test asserting a count would
+      break with every new test)_
+    - The key without `players` fails P3; the copy without the set-up's requests fails AT-8's request test.
 
 - [ ] 5. The full mutation run, and its survivors
   - Branch: `test/gt-5-survivors` · Depends on: 4 · ADRs: none

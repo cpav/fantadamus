@@ -8,9 +8,10 @@ from typing import Any
 
 import pytest
 from hypothesis import settings
+from mcp.server.mcpserver.tools.base import Tool
 from scripts.checks._common import run_command
 
-from tests import hypothesis_profiles
+from tests import hypothesis_profiles, tool_cache
 from tests import timings as timings_module
 
 pytest_plugins = ["pytester"]
@@ -56,6 +57,15 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 def _uses_timings(item: pytest.Item) -> bool:
     return isinstance(item, pytest.Function) and "timings" in item.fixturenames
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _tools_made_once() -> Iterator[None]:
+    """Each MCP tool's schemas made once per worker, not once per test (mvp-gate R5.2,
+    `tests/tool_cache.py`)."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Tool, "from_function", classmethod(tool_cache.from_function))
+        yield
 
 
 @pytest.fixture(autouse=True)

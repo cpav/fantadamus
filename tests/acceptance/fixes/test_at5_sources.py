@@ -59,8 +59,7 @@ async def test_at5_every_answer_names_the_pages_it_shows(tmp_path: Path) -> None
 async def test_at5_the_overview_and_the_review_name_their_pages(tmp_path: Path) -> None:
     """The round at a glance names the pages of its fixtures and odds; a review names the facts priced at the
     lock and the statistics reads it scores the round from, and logs those reads with it."""
-    async with a_round(tmp_path) as here:
-        await here.ask()
+    async with a_round(tmp_path, asked=True) as here:
         overview = await here.client.call_tool("round_overview", {})
         assert overview.structured_content is not None
         assert overview.structured_content["overview"]["sources"]
