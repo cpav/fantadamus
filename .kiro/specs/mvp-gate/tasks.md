@@ -194,16 +194,20 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
 
 - [ ] 6. The measurements, the report and the sign-off
   - Branch: `docs/gt-6-gate` · Depends on: 5 · ADRs: none
-  - [ ] 6.1 Ten CI runs of the last pull request's head, one after another, and their median; `make check` once and
+  - [x] 6.1 Ten CI runs of the last pull request's head, one after another, and their median; `make check` once and
     `make test-fast` three times on the owner's Mac; the summed time per layer from one `--junitxml` run.
     - _Requirements: R6.1, R6.3, R6.4_
     - _Test: **AT-9** the ten times and the median, in the report_
-  - [ ] 6.2 Nothing under `src/` changed, or every answer on a copy of the owner's lake the same; no dependency added;
+    - 2026-12-12: ten runs of #203's head, 174 to 351 s, median 328 s: not under 4 minutes (R6.4, in the report).
+      The same commit's tests took 151 s on a fast runner and 315 s on a slow one. On the owner's Mac, back to back,
+      the suite went from 412 s to 303 s; `make check` 6 min 32 s; `make test-fast` 15.2, 17.0 and 25.3 s.
+  - [x] 6.2 Nothing under `src/` changed, or every answer on a copy of the owner's lake the same; no dependency added;
     the README and `product.md`.
     - _Requirements: R6.2, R7.3, R7.4_
     - _Test: **AT-10** `tests/acceptance/gate/test_at10_docs.py::test_at10_no_dependency_added`; the copy's answers if
       needed_
-  - [ ] 6.3 The report, `docs/reports/spec-mvp-gate.md`: the numbers before and after, every test that changed and why,
+    - Nothing under `src/` changed from the approved tasks (`7369c0c`) to the end, so the copy's answers weren't needed.
+  - [x] 6.3 The report, `docs/reports/spec-mvp-gate.md`: the numbers before and after, every test that changed and why,
     the faults by hand, the mutation runs, and, if the median isn't under 4 minutes, by how much and the next step.
     - _Requirements: R2.4, R5.4, R6.3, R6.4_
     - _Test: the report_
