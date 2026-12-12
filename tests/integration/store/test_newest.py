@@ -8,12 +8,13 @@ import json
 import tempfile
 from pathlib import Path
 
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.lake import duckdb_store
 from fantadamus.lake.duckdb_store import Incoming, LakeStore, Table
 from fantadamus.lake.months import month_of
+from tests.hypothesis_profiles import disk_bound
 from tests.store_lake import newest_submissions
 
 TABLE = Table(
@@ -81,7 +82,7 @@ def _rows(history: list[Submission]) -> Stored:
     return sorted(found, key=lambda pair: pair[0])
 
 
-@settings(deadline=None)
+@disk_bound
 @given(
     history=st.lists(submissions, min_size=1, max_size=8),
     ends=st.tuples(st.integers(0, 12), st.integers(0, 12)),

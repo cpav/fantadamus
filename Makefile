@@ -24,10 +24,10 @@ check: ## Run every gate, as CI does, then print one line per check (R1.1 to R1.
 check-audit: ## Dependency vulnerability audit against the allowlist
 	@$(UV) python -m scripts.checks.run_all audit
 
-test-fast: ## Format, lint, and unit and property tests with the fast profile (R1.4)
+test-fast: ## Format, lint, and the unit and pure property tests with the fast profile (R1.4; mvp-gate R3.5)
 	$(UV) ruff format --check .
 	$(UV) ruff check .
-	HYPOTHESIS_PROFILE=dev $(UV) pytest -m "unit or property" -p no:cacheprovider -n 4 --dist worksteal
+	HYPOTHESIS_PROFILE=dev $(UV) pytest -m "(unit or property) and not disk" -p no:cacheprovider -n 4 --dist worksteal
 
 # The mutation set in two parts, each under its own 10 minutes: the whole set outgrew them (mvp-gate R1.5).
 MUTATE_PARTS := engine rest

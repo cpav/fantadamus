@@ -138,7 +138,6 @@ pytest_add_cli_args = [
     "--ignore=tests/property/lineup/test_squads.py",
     "--ignore=tests/property/xy/test_as_of.py",
     "--ignore=tests/property/xy/test_decision_log.py",
-    "--ignore=tests/property/cards/test_card.py",  # through the tools: P4 and P5 need the whole card
 ]
 
 [tool.pytest.ini_options]
@@ -154,6 +153,7 @@ markers = [
     "contract: parsers and schemas against recorded or synthetic payloads",
     "integration: several components together, on DuckDB and moto; no network",
     "acceptance: the spec's acceptance tests",
+    "disk: a property test that reaches the disk, the lake or the tools; 100 examples in make check, 500 in the thorough run (mvp-gate R3)",
 ]
 
 [tool.ruff]

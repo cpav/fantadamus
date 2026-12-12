@@ -12,8 +12,8 @@ import pytest
 
 from fantadamus.web.collector import load_collector
 from tests.acceptance.sources.test_detail import PAGES
+from tests.integration.sources.test_no_number_moves import CHAMPIONS, IN_EUROPE
 from tests.lineup_harness import a_round
-from tests.property.sources.test_no_number_moves import CHAMPIONS, IN_EUROPE
 
 pytestmark = pytest.mark.anyio
 ROOT = Path(__file__).resolve().parents[3]
