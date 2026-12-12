@@ -24,6 +24,7 @@ def _pure(request):
 TESTS = """
 import os
 import subprocess
+import threading
 from pathlib import Path
 
 import pytest
@@ -57,6 +58,18 @@ def test_marked():
 
 def test_reads():
     assert Path(__file__).read_text()
+
+
+def test_another_thread_writes():
+    # As the timing process's thread does, in whichever worker started it, while this worker runs a test.
+    done = threading.Event()
+
+    def write():
+        Path("from-another-thread.txt").write_text("x")
+        done.set()
+
+    threading.Thread(target=write).start()
+    assert done.wait(5)
 
 
 def test_the_hypothesis_database():
@@ -104,7 +117,13 @@ def test_p2_a_marked_test_is_never_stopped(outcome: pytest.RunResult) -> None:
 
 def test_p2_reading_is_never_stopped(outcome: pytest.RunResult) -> None:
     assert {"test_reads", "test_the_hypothesis_database"}.isdisjoint(_failed(outcome))
-    outcome.assert_outcomes(passed=3, failed=4, errors=2)
+    outcome.assert_outcomes(passed=4, failed=4, errors=2)
+
+
+def test_p2_another_threads_writes_are_not_the_tests(outcome: pytest.RunResult) -> None:
+    """The timing process writes its result from a thread of the worker that started it, while that worker
+    runs other tests; the guard stopped it once, and the budget tests waited out their 15 minutes."""
+    assert "test_another_thread_writes" not in _failed(outcome)
 
 
 def test_p2_asking_for_a_temporary_folder_fails_before_it_runs(outcome: pytest.RunResult) -> None:
