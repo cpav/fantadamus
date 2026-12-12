@@ -69,8 +69,8 @@ schedule find each round by itself, signed off on 2026-11-26 ([report](docs/repo
 Before Phase 3, one more slice: `mvp-scoreline`, in which a defender's expected rating follows his match's expected
 score, measured from his club's usual. The owner approved the defenders' values only, for round 14, and signed the
 slice off on 2026-12-04 ([report](docs/reports/slice-mvp-scoreline.md)).
-Phase 3 starts with `mvp-gate`: the gate back under its time, and `make mutate` working again
-([requirements](.kiro/specs/mvp-gate/requirements.md), approved on 2026-12-06).
+Phase 3 starts with `mvp-gate`: the gate back under its time, and `make mutate` working again. It was built on
+2026-12-12 and waits for the owner's sign-off ([report](docs/reports/spec-mvp-gate.md)).
 
 | Phase | Builds | Status |
 |---|---|---|
