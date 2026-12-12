@@ -17,6 +17,10 @@ from fantadamus.league.rules import CLASSIC, scoring_for
 from tests.roles_data import keeper
 from tests.roles_data import outfield as player
 
+# Every test starts from the starting values and sets the one it studies: the first test's `start_values` used
+# to carry over to the rest, so that one of them failed when run on its own (found by mvp-gate task 5).
+pytestmark = pytest.mark.usefixtures("start_values")
+
 MATCH = (1.6, 1.2)
 """Alfa at home, expected to score 1.6; Beta away, 1.2."""
 HOME, AWAY = (0, 0), (0, 1)
