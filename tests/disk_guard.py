@@ -3,14 +3,15 @@ starts a process, or asks for a temporary folder, fails unless it is marked `dis
 
 Python's audit hooks report each such operation as it happens; reading is never stopped, so imports, saved
 pages and configuration work as they do. The Hypothesis database and Python's own bytecode cache are let
-through. The hook is installed once per process and acts only while an unmarked property test runs, as
-pytest-socket blocks the network for this layer."""
+through. The hook is installed once per process and acts only while an unmarked property test runs, and only
+on its thread, as pytest-socket blocks the network for this layer."""
 
 from __future__ import annotations
 
 import contextlib
 import os
 import sys
+import threading
 from collections.abc import Iterator
 from pathlib import PurePath
 
@@ -44,7 +45,9 @@ class ReachedTheDisk(BaseException):
     test's own `except Exception` can't hide it."""
 
 
-_running: list[str] = []
+_running: list[tuple[str, int]] = []
+"""The unmarked property test now running, and the thread it runs on: only that thread is guarded, so that
+another thread of the worker, such as the one waiting for the timing process, can still write."""
 _installed: list[bool] = []
 
 
@@ -98,12 +101,12 @@ def _name(value: object) -> str:
 
 
 def _hook(event: str, args: tuple[object, ...]) -> None:
-    if not _running:
+    if not _running or _running[-1][1] != threading.get_ident():
         return
     target = blocked(event, args)
     if target is None:
         return
-    node = _running.pop()  # one offence is enough: the test's own clean-up may write after it
+    node, _ = _running.pop()  # one offence is enough: the test's own clean-up may write after it
     raise ReachedTheDisk(f"{node} reached the disk ({event}: {target}): {MARK}")
 
 
@@ -124,9 +127,10 @@ def pure(item: pytest.Item) -> Iterator[None]:
     asked = _asked(item)
     if asked:
         pytest.fail(f"{item.nodeid} asks for {', '.join(sorted(asked))}: {MARK}", pytrace=False)
-    _running.append(item.nodeid)
+    guarded = (item.nodeid, threading.get_ident())
+    _running.append(guarded)
     try:
         yield
     finally:
-        if _running and _running[-1] == item.nodeid:
+        if _running and _running[-1] == guarded:
             _running.pop()
