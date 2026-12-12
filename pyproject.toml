@@ -118,6 +118,13 @@ pytest_add_cli_args_test_selection = [
     "tests/unit/scoreline/test_values.py",  # pure: each role's values and the fixture term (mvp-scoreline)
     "tests/acceptance/scoreline/test_fit.py",  # pure: the fit and its checks, by hand
     "tests/property/scoreline/test_fit.py",
+    "tests/acceptance/scoreline/test_vote.py",  # pure: each role's vote, by hand (mvp-gate R2.3)
+    "tests/acceptance/scoreline/test_values.py",
+    "tests/unit/scoreline/test_simulation.py",
+    "tests/property/scoreline/test_vote.py",
+    "tests/property/scoreline/test_simulation.py",
+    "tests/property/next_round/test_cadence.py",  # pure: the round page daily (mvp-gate R2.3)
+    "tests/acceptance/next_round/test_at6_the_rest_unchanged.py",
     "tests/unit/store/test_months.py",  # the pure ones: the rest write files
     "tests/unit/store/test_in_step.py",
     "tests/property/store/test_months.py",
