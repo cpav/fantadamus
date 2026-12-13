@@ -1,6 +1,6 @@
 # Spec report: `mvp-split-ci`
 
-2026-12-13 · Phase 3, second spec · **For the owner's sign-off** (task 4.4)
+2026-12-13 · Phase 3, second spec · **Signed off by the owner on 2026-12-13** (task 4.4)
 
 CI now runs `make check` in parts, as parallel jobs. The quick checks and the audit run in one job, the two halves of
 the tests in two more at the same time, and a last job, `check`, adds up the coverage and passes only if every other
@@ -143,7 +143,7 @@ the extra set-up and collection, and the two coverage files are kept for a day. 
 
 ## Decisions for the owner
 
-1. **Sign the spec off?** Every acceptance test passes, the median is 185 s against the 4-minute target and the
+1. **Sign the spec off?** Signed off on 2026-12-13 ("Sign off, go on"). Every acceptance test passes, the median is 185 s against the 4-minute target and the
    5-minute budget (kept, as you decided), and nothing under `src/` changed. Your checkout in `~/Documents/fantadamus`
    is on `main` as of 4 December; a `git pull` there brings both gate specs, and changes no answer.
 
