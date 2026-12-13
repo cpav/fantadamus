@@ -12,9 +12,9 @@ from typing import Any
 import pytest
 from mcp import Client
 
+from fantadamus.advice.lineup import LineupResult
 from fantadamus.engine import constants
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.tools.lineup import LineupResult
 from tests.roles_data import ROLE_PLAYERS
 from tests.unit.test_repo_hygiene import _agent_prompt
 from tests.xy_harness import NOW, ask, collect, send, set_classic, tools

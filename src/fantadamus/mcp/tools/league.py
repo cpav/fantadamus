@@ -4,11 +4,11 @@ C9; R12.2), with what a lineup needs (mvp-lineup R2); it reads back what's price
 
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 
+from fantadamus.advice.app import App, UserOf
 from fantadamus.contracts.xy.league import LeagueRules
-from fantadamus.core.clock import Clock
-from fantadamus.league.rules import RulesStore, StoredRules, left_out, priced, with_stored_lineup
+from fantadamus.league.rules import StoredRules, left_out, priced, with_stored_lineup
 
 
 class SavedRules(StoredRules):
@@ -20,8 +20,9 @@ class SavedRules(StoredRules):
     """Rules the league uses that the numbers leave out, each with what it needs."""
 
 
-def register(server: MCPServer, store: RulesStore, *, user: str, clock: Clock) -> None:
-    """Add `set_league_rules` to `server`, storing the rules of `user`."""
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
+    """Add `set_league_rules` to `server`, storing the rules of the user who asks."""
+    store, clock = app.stores.rules, app.clock
 
     @server.tool(
         description="Set this user's league rules: one row in `events` for each thing the league scores, "
@@ -32,7 +33,8 @@ def register(server: MCPServer, store: RulesStore, *, user: str, clock: Clock) -
         "with the reason, and nothing is stored. Lineup settings left out keep their stored values. It "
         "returns `priced` and `left_out`: read both back to the user."
     )
-    def set_league_rules(rules: LeagueRules) -> SavedRules:
+    def set_league_rules(ctx: Context, rules: LeagueRules) -> SavedRules:
+        user = user_of(ctx)
         stored = store.get(user)
         saved = store.set(user, with_stored_lineup(rules, stored.rules if stored else None), at=clock())
         return SavedRules(**saved.model_dump(), priced=priced(saved.rules), left_out=left_out(saved.rules))

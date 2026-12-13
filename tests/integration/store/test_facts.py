@@ -8,13 +8,13 @@ import datetime as dt
 import json
 from pathlib import Path
 
+from fantadamus.advice.advisor import Facts
 from fantadamus.contracts.xy.lineups import ProbableLineupPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.availability.silver import LINEUP_VIEWS
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.advisor import Facts
 from tests.property.collect.test_forecast import READ, _filled
 from tests.store_lake import newest_submissions
 from tests.xy_harness import CLUBS, NOW, URL, alfa_team, lineup

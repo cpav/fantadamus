@@ -8,8 +8,8 @@ from typing import Annotated
 from mcp.server.mcpserver import MCPServer
 from pydantic import Field
 
-from fantadamus.lake.collect_log import CollectLog
-from fantadamus.web.collector import PAGE_NAMES, CollectFact, Collector, CollectReport
+from fantadamus.advice.app import App
+from fantadamus.web.collector import PAGE_NAMES, CollectFact, CollectReport
 
 DESCRIPTION = (
     "Read pages now and store their facts. The pages: "
@@ -22,8 +22,11 @@ DESCRIPTION = (
 )
 
 
-def register(server: MCPServer, collector: Collector, log: CollectLog) -> None:
-    """Add `collect` to `server`."""
+def register(server: MCPServer, app: App) -> None:
+    """Add `collect` to `server`, when the application reads the web."""
+    collector, log = app.collector, app.collect_log
+    if collector is None or log is None:
+        raise ValueError("the collect tool needs an application that reads the web and logs it")
 
     @server.tool(description=DESCRIPTION)
     def collect(

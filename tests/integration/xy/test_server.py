@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from mcp.server.mcpserver import MCPServer
 
+from fantadamus.advice.advisor import load_reading_list
 from fantadamus.core.clock import fixed_clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
-from fantadamus.mcp.advisor import load_reading_list
 from fantadamus.mcp.server import build_advisor, load_instructions
 from fantadamus.web.collector import load_collector
 from tests.xy_harness import NOW, ROOT

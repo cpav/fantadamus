@@ -3,7 +3,7 @@ suspended pages calls for a check (design C4; requirements decision 1, R4.1)."""
 
 from __future__ import annotations
 
-from fantadamus.mcp.alerts import ALERT_TABLES, stored_news
+from fantadamus.advice.alerts import ALERT_TABLES, stored_news
 from fantadamus.web.collector import CollectReport, PageReport
 from tests.alerts_data import AT
 

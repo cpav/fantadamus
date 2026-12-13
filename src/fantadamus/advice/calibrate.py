@@ -10,6 +10,7 @@ import datetime as dt
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
+from fantadamus.advice.advisor import Facts, PlayerFacts, model_inputs, model_value
 from fantadamus.contracts.types import Role
 from fantadamus.core.clock import Clock
 from fantadamus.domains.availability.consensus import Availability
@@ -69,7 +70,6 @@ from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import CLASSIC, scoring_for
 from fantadamus.league.squads import MINE
-from fantadamus.mcp.advisor import Facts, PlayerFacts, model_inputs, model_value
 from fantadamus.web.cadence import may_read, may_read_page
 from fantadamus.web.collector import Collector, CollectReport
 

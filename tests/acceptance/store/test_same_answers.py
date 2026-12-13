@@ -15,6 +15,9 @@ from typing import Any
 import anyio
 import pytest
 
+from fantadamus.advice.advisor import Advisor, Facts
+from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.availability.silver import OUTLET_VIEWS
 from fantadamus.domains.facts import read_silver
@@ -25,19 +28,13 @@ from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.league.rules import RulesStore
-from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Advisor, Facts, load_reading_list
-from fantadamus.mcp.alerts import check_alerts
-from fantadamus.mcp.calibrate import Calibrator
-from fantadamus.mcp.server import make_advisor
 from fantadamus.web.collector import CollectReport, PageReport
 from tests.acceptance.sources.test_raters import _stored as stored_ratings
 from tests.alerts_harness import IN_WINDOW, Shown
 from tests.collect_pages import FcoMatch
 from tests.lineup_harness import AFTER_THE_ROUND, MATCHES, Round, a_round, finished, player_id
 from tests.store_lake import newest_submissions
-from tests.xy_harness import CLUBS, NOW, ROOT, lineup, odds_for, send, tools
+from tests.xy_harness import NOW, harness_app, harness_stores, lineup, odds_for, send, tools
 
 pytestmark = pytest.mark.anyio
 
@@ -261,18 +258,13 @@ async def test_at7_a_review_and_a_check_are_the_same(
         assert report is not None
         assert kept is not None
         found += [report.model_dump(), kept.model_dump()]
-        advisor = make_advisor(
-            store,
-            rules=RulesStore(store.root / "league"),
-            log=DecisionLog(store.root / "decisions"),
-            squads=SquadStore(store.root / "league"),
-            scores=CalibrationStore(store.root.parent / "calibration"),
-            clubs=CLUBS,
-            reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
-            user="user-1",
-            clock=fixed_clock(IN_WINDOW),
-            collect_log=CollectLog(folder / "collect"),
+        stores = dataclasses.replace(
+            harness_stores(store), calibration=CalibrationStore(store.root.parent / "calibration")
         )
+        app = harness_app(
+            stores, fixed_clock(IN_WINDOW), collect_log=CollectLog(folder / "collect"), calibrating=False
+        )
+        advisor = app.advisor("user-1")
         alerts = AlertLog(store.root / "alerts")
         checked = check_alerts(advisor, alerts, REPORT, Shown(), enabled=True)
         return [*found, dataclasses.asdict(checked), [line.model_dump() for line in alerts.read()]]

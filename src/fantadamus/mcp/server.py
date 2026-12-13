@@ -2,46 +2,27 @@
 
 from __future__ import annotations
 
-import datetime as dt
 import re
 import tomllib
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import Tool
 
+from fantadamus.advice.advisor import ReadingItem
+from fantadamus.advice.app import Config, build_app
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
-from fantadamus.lake.calibration_store import CalibrationStore
-from fantadamus.lake.collect_log import CollectLog
-from fantadamus.lake.decision_log import DecisionLog
-from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.lake.home import Stores
-from fantadamus.league.rules import RulesStore
-from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Advisor, ReadingItem
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.tools import (
-    cards,
-    collect,
-    compare,
-    league,
-    lineup,
-    outlook,
-    pages,
-    review,
-    squad,
-    submit,
+    register_tools,
 )
-from fantadamus.web.collector import Collector, CollectorConfig
-from fantadamus.web.fetch import Fetcher
+from fantadamus.web.collector import CollectorConfig
 
 DEFAULT_SOURCES = Path("config/sources.toml")
 DEFAULT_PROMPT = Path("docs/agent-prompt.md")
-COLLECT_BUDGET = 60.0  # seconds a collection may take when a question needs it (mvp-collect R1.3)
-READ_PAGE_BLOCK = 3600.0  # seconds read_page leaves a host alone after it blocks (R2.3)
 _HOST = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")
 
 
@@ -88,39 +69,6 @@ def load_instructions(path: Path = DEFAULT_PROMPT) -> str:
     return path.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip() + "\n"
 
 
-def make_advisor(
-    lake: LakeStore,
-    *,
-    rules: RulesStore,
-    log: DecisionLog,
-    squads: SquadStore,
-    scores: CalibrationStore,
-    clubs: Clubs,
-    reading: dict[str, ReadingItem],
-    user: str,
-    clock: Clock,
-    collector: Collector | None = None,
-    collect_log: CollectLog | None = None,
-    before_answering: Callable[[dt.datetime], object] | None = None,
-) -> Advisor:
-    """The advisor `serve` answers with and the alerts' check replays with (mvp-alerts C7), every store given
-    (mvp-app C2)."""
-    return Advisor(
-        lake=lake,
-        rules=rules,
-        log=log,
-        clubs=clubs,
-        reading=reading,
-        user=user,
-        clock=clock,
-        collector=collector,
-        collect_log=collect_log,
-        squads=squads,
-        scores=scores,
-        before_answering=before_answering,
-    )
-
-
 def build_advisor(
     stores: Stores,
     *,
@@ -132,51 +80,9 @@ def build_advisor(
     instructions: str,
     collector: CollectorConfig,
 ) -> MCPServer:
-    """The server Claude Desktop runs: `compare_players`, `player_outlook`, `set_league_rules`, the submit
-    tools (R13.1), and `collect` and `read_page` (mvp-collect C10, C3.2), on one home's stores (mvp-app C2).
-    """
+    """The server Claude Desktop runs for `user`: the application on one home's stores, built once, and every
+    tool registered on it (mvp-app design C4)."""
+    app = build_app(stores, Config(tuple(allowed_hosts), clubs, reading, collector), clock)
     server = AdvisorServer(name="fantadamus", instructions=instructions)
-    hosts, lake = tuple(allowed_hosts), stores.lake
-
-    def run_fetcher() -> Fetcher:  # a new one per run: a host that blocks is stopped for that run only
-        return Fetcher(allowed_hosts=hosts, clock=clock, robots_cache=stores.robots, budget=COLLECT_BUDGET)
-
-    reader = Collector(
-        fetcher=run_fetcher, lake=lake, clubs=clubs, config=collector, allowed_hosts=hosts, clock=clock
-    )
-    page_fetcher = Fetcher(
-        allowed_hosts=hosts, clock=clock, robots_cache=stores.robots, block_for=READ_PAGE_BLOCK
-    )
-    submit.register(server, lake, allowed_hosts=hosts, clock=clock, submitted_by=user, clubs=clubs)
-    league.register(server, stores.rules, user=user, clock=clock)
-    collect.register(server, reader, stores.collect_log)
-    pages.register(server, pages.PageReader(reading, page_fetcher))
-    calibrator = Calibrator(
-        lake=lake,
-        log=stores.decisions,
-        store=stores.calibration,
-        clock=clock,
-        collector=reader,
-        collect_log=stores.collect_log,
-    )
-    advisor = make_advisor(
-        lake,
-        rules=stores.rules,
-        log=stores.decisions,
-        squads=stores.squads,
-        scores=stores.calibration,
-        clubs=clubs,
-        reading=reading,
-        user=user,
-        clock=clock,
-        collector=reader,
-        collect_log=stores.collect_log,
-        before_answering=calibrator.if_due,
-    )
-    compare.register(server, advisor)
-    outlook.register(server, advisor)
-    squad.register(server, advisor, stores.squads)
-    lineup.register(server, advisor, stores.squads)
-    cards.register(server, advisor, stores.squads)
-    review.register(server, advisor, stores.squads, stores.fielded, calibrator, stores.reviews)
+    register_tools(server, app, lambda _context: user)
     return server

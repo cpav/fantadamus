@@ -126,6 +126,9 @@ A package `advice/`, moved from `mcp/` with its code unchanged but for imports a
 | `advice/calibrate.py` | `mcp/calibrate.py` | `Calibrator` |
 | `advice/pages.py` | `mcp/tools/pages.py` | `PageReader` |
 
+*As built in task 2, 2026-12-13:* `mcp/advisor.py` moved whole, as `advice/advisor.py`, rather than split into
+`facts.py` and `answers.py`; splitting it moves no seam the endpoint needs, and the move stays a rename.
+
 `mcp/` keeps `server.py` (`AdvisorServer`, `inline_refs`, `serve`) and `tools/`, one module per group as today, each
 tool now its description, its input, and a call to `app` for the request's user. The command line imports `advice/`,
 never `mcp/tools`.
@@ -161,6 +164,12 @@ def register_tools(server: MCPServer, app: App, user_of: Callable[[Context], str
   through the harness.
 - **Two users** (AT-4): one `App`, two users' rules, squads and fielded lineups, each tool answering each from their
   own.
+- *As built in task 2, 2026-12-13:* `UserOf` sits beside `App` in `advice/app.py`; `build_app` takes `Stores` (so
+  that a harness keeps its own folders), the transport, and in place of what `serve` builds, a harness's own
+  collector, collection log or page reader; `calibrating=False` gives the alerts' check an advisor that doesn't
+  score a round first, as before. `register_tools` adds `collect` when there are a collector and a log.
+  `build_advisor` stays, as `serve`'s three lines over `build_app` and `register_tools`. The answers' script
+  records every tool's input schema too.
 
 ### C5. One way to gather (R6.1)
 

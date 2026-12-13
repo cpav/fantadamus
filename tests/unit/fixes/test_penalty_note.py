@@ -3,7 +3,7 @@ start, it keeps the share (design C7; R4.1, R4.2)."""
 
 from __future__ import annotations
 
-from fantadamus.mcp.advisor import share_note
+from fantadamus.advice.advisor import share_note
 
 
 def test_everyone_ahead_out() -> None:

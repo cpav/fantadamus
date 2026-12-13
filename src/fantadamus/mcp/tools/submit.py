@@ -7,13 +7,13 @@ error whose text says why, and nothing is stored.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from typing import Any
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import AwareDatetime
 
+from fantadamus.advice.app import App, UserOf
 from fantadamus.contracts.base import Contract
 from fantadamus.contracts.xy.fixtures import FixturesPayload, OtherFixturesPayload
 from fantadamus.contracts.xy.lineups import OfficialLineupPayload, OutletLineupPayload, ProbableLineupPayload
@@ -21,8 +21,6 @@ from fantadamus.contracts.xy.odds import MatchOddsPayload
 from fantadamus.contracts.xy.ratings import RatingsPayload
 from fantadamus.contracts.xy.season import PenaltyTakersPayload, PlayerSeasonPayload, TeamSeasonPayload
 from fantadamus.contracts.xy.unavailable import InjuriesPayload, SuspensionsPayload
-from fantadamus.core.clock import Clock
-from fantadamus.core.clubs import Clubs
 from fantadamus.domains import facts
 from fantadamus.domains.availability.silver import (
     INJURIES,
@@ -36,7 +34,6 @@ from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.domains.odds.silver import ODDS
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.domains.season.silver import PENALTY_TAKERS, PLAYER_SEASONS, TEAM_SEASONS
-from fantadamus.lake.duckdb_store import LakeStore
 
 PROVENANCE = (
     "`source_url` is the page you read, which must be on the reading list; `captured_at` is when you read it "
@@ -45,19 +42,12 @@ PROVENANCE = (
 )
 
 
-def register(
-    server: MCPServer,
-    store: LakeStore,
-    *,
-    allowed_hosts: Sequence[str],
-    clock: Clock,
-    submitted_by: str,
-    clubs: Clubs,
-) -> None:
-    """Add the submit tools to `server`, storing into `store` as `submitted_by`."""
-    hosts = tuple(allowed_hosts)
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
+    """Add the submit tools to `server`, storing into the application's lake as the user who submits."""
+    store, hosts, clock, clubs = app.stores.lake, app.config.allowed_hosts, app.clock, app.config.clubs
 
     def submit(
+        submitted_by: str,
         domain: Domain[Any, Any],
         payload: Contract,
         source_url: str,
@@ -87,12 +77,13 @@ def register(
         '"away": "Inter", "kickoff_at": "2026-10-31T20:45:00+01:00"}, ...]}. ' + PROVENANCE
     )
     def submit_fixtures(
+        ctx: Context,
         payload: FixturesPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(FIXTURES, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), FIXTURES, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit one competition's matches from its Wikipedia page: the Champions League's, "
@@ -102,12 +93,13 @@ def register(
         '"away": "Ajax", "kickoff_at": "2026-09-16T21:00:00+02:00"}, ...]}. ' + PROVENANCE
     )
     def submit_other_fixtures(
+        ctx: Context,
         payload: OtherFixturesPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(OTHER_FIXTURES, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), OTHER_FIXTURES, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit the whole of Fantacalcio.it's injured page at once (only the newest submission "
@@ -121,12 +113,13 @@ def register(
         '"hamstring", "back_from": "2026-11-21", "back_until": "2026-11-30"}]}, ...]}. ' + PROVENANCE
     )
     def submit_injuries(
+        ctx: Context,
         payload: InjuriesPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(INJURIES, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), INJURIES, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit the whole page at once (only the newest submission counts): each club's banned "
@@ -136,12 +129,13 @@ def register(
         '["Bianchi"]}, ...]}. ' + PROVENANCE
     )
     def submit_suspensions(
+        ctx: Context,
         payload: SuspensionsPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(SUSPENSIONS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), SUSPENSIONS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit a round's ratings from Fantacalcio-Online's round ratings page: for each match, "
@@ -152,24 +146,26 @@ def register(
         '"ratings": [{"desk": "Fantacalcio.it", "rating": 6.5}]}]}]}. ' + PROVENANCE
     )
     def submit_ratings(
+        ctx: Context,
         payload: RatingsPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(MATCH_RATINGS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), MATCH_RATINGS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit a player's Serie A season so far from his Fantacalcio.it profile: appearances, "
         "rated appearances, media voto, goals, assists, yellow cards, penalties and roles. " + PROVENANCE
     )
     def submit_player_season(
+        ctx: Context,
         payload: PlayerSeasonPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(PLAYER_SEASONS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), PLAYER_SEASONS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit the Serie A table from Fantacalcio.it's classifica (or Wikipedia's season page): "
@@ -178,12 +174,13 @@ def register(
         '"goals_against": 10, "wins": 8, "draws": 1, "losses": 0}, ...]}. ' + PROVENANCE
     )
     def submit_team_season(
+        ctx: Context,
         payload: TeamSeasonPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(TEAM_SEASONS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), TEAM_SEASONS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit each club's penalty takers, first choice first, from Fantacalcio.it's "
@@ -191,12 +188,13 @@ def register(
         "...]}, ...]}. " + PROVENANCE
     )
     def submit_penalty_takers(
+        ctx: Context,
         payload: PenaltyTakersPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(PENALTY_TAKERS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), PENALTY_TAKERS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit one outlet's probable lineups for one match, from Fantacalcio.it's probabili "
@@ -210,12 +208,13 @@ def register(
         + PROVENANCE
     )
     def submit_probable_lineups(
+        ctx: Context,
         payload: ProbableLineupPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(LINEUP_VIEWS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), LINEUP_VIEWS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit the official lineups of one match, from Fantacalcio.it's or SOS Fanta's "
@@ -224,24 +223,26 @@ def register(
         '[the 11 names], "bench": [names]}, "away_team": {the same}}. ' + PROVENANCE
     )
     def submit_official_lineup(
+        ctx: Context,
         payload: OfficialLineupPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(OFFICIAL_LINEUPS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), OFFICIAL_LINEUPS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit one bookmaker's decimal odds for one match from a betting preview "
         "(livetipsportal, Jamma): 1X2 and, if shown, over/under 2.5 and goal/no goal. " + PROVENANCE
     )
     def submit_match_odds(
+        ctx: Context,
         payload: MatchOddsPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(ODDS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), ODDS, payload, source_url, captured_at, published_at)
 
     @server.tool(
         description="Submit one outlet's chance of starting for each player of one match, as a page shows "
@@ -251,9 +252,10 @@ def register(
         '90}, ...], "unavailable": [names]}, "away_team": {the same}}. ' + PROVENANCE
     )
     def submit_outlet_lineup(
+        ctx: Context,
         payload: OutletLineupPayload,
         source_url: str,
         captured_at: AwareDatetime,
         published_at: AwareDatetime | None = None,
     ) -> Receipt:
-        return submit(OUTLET_VIEWS, payload, source_url, captured_at, published_at)
+        return submit(user_of(ctx), OUTLET_VIEWS, payload, source_url, captured_at, published_at)

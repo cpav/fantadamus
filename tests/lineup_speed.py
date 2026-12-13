@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
 import datetime as dt
 import json
 import shutil
@@ -33,6 +34,7 @@ from typing import Any
 
 import duckdb
 
+from fantadamus.advice.advisor import Facts
 from fantadamus.contracts.xy.lineups import OutletLineupPayload
 from fantadamus.contracts.xy.ratings import RatingsPayload
 from fantadamus.core.clock import fixed_clock
@@ -47,16 +49,12 @@ from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore, connect
-from fantadamus.league.rules import RulesStore
-from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Facts, load_reading_list
-from fantadamus.mcp.server import make_advisor
 from fantadamus.web.cadence import what_is_due
 from tests.lineup_data import BUDGET_RULES
 from tests.lineup_harness import Round, a_round, finished
 from tests.season import grow
 from tests.sources_pages import season_ratings
-from tests.xy_harness import CLUBS, NOW, ROOT, classic_with, outlet_lineup
+from tests.xy_harness import CLUBS, NOW, classic_with, harness_app, harness_stores, outlet_lineup
 
 TIMES = 3
 SEASON_AT = NOW + dt.timedelta(minutes=30)
@@ -260,18 +258,11 @@ def _size(folder: Path) -> Timings:
 
 def _reading(here: Round) -> Timings:
     """Reading the lake for an answer, and gathering a squad's facts: 25 players."""
-    advisor = make_advisor(
-        here.store,
-        rules=RulesStore(here.store.root / "league"),
-        log=DecisionLog(here.store.root / "decisions"),
-        squads=SquadStore(here.store.root / "league"),
-        scores=CalibrationStore(here.store.root.parent / "calibration"),
-        clubs=CLUBS,
-        reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
-        user="user-1",
-        clock=fixed_clock(SEASON_AT),
-        collect_log=here.collect_log,
+    stores = dataclasses.replace(
+        harness_stores(here.store), calibration=CalibrationStore(here.store.root.parent / "calibration")
     )
+    app = harness_app(stores, fixed_clock(SEASON_AT), collect_log=here.collect_log, calibrating=False)
+    advisor = app.advisor("user-1")
     reading = _fastest_now(lambda: Facts.read(here.store, SEASON_AT))
     facts = Facts.read(here.store, SEASON_AT)
     known = known_players(facts.players, SEASON_AT)

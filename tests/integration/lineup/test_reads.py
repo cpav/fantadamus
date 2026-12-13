@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from fantadamus.advice.advisor import Advisor, Facts, load_reading_list
 from fantadamus.contracts.types import Role
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.availability import gold
@@ -20,7 +21,6 @@ from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import RulesStore
-from fantadamus.mcp.advisor import Advisor, Facts, load_reading_list
 from tests.collect_harness import HTML, ROUND_ROUTE, STATS_ROUTE, local_site, round_collector, ticking
 from tests.collect_pages import FcoMatch, fco_round_page, squad, stats_page
 from tests.roles_data import season

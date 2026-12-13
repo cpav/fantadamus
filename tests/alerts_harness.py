@@ -4,23 +4,20 @@ invented."""
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from fantadamus.advice.alerts import Checked, check_alerts
 from fantadamus.lake.alert_log import AlertLog
 from fantadamus.lake.calibration_store import CalibrationStore
-from fantadamus.league.rules import RulesStore
-from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import load_reading_list
-from fantadamus.mcp.alerts import Checked, check_alerts
-from fantadamus.mcp.server import make_advisor
 from fantadamus.web.collector import CollectReport
 from tests.collect_pages import FcoMatch, squad
 from tests.lineup_harness import MATCHES, Round
-from tests.xy_harness import CLUBS, ROOT
+from tests.xy_harness import harness_app, harness_stores
 
 DEADLINE = dt.datetime(2026, 10, 31, 14, 0, tzinfo=dt.UTC)  # Alfa v Beta, 15:00 in Rome
 IN_WINDOW = DEADLINE - dt.timedelta(hours=1)
@@ -84,18 +81,13 @@ def check(
     enabled: bool = True,
     rounds: int = 500,
 ) -> Checked:
-    advisor = make_advisor(
-        here.store,
-        rules=RulesStore(here.store.root / "league"),
-        log=here.log,
-        squads=SquadStore(here.store.root / "league"),
-        scores=CalibrationStore(here.store.root.parent / "calibration"),
-        clubs=CLUBS,
-        reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
-        user=user,
-        clock=here.clock,
-        collect_log=here.collect_log,
+    stores = dataclasses.replace(
+        harness_stores(here.store),
+        decisions=here.log,
+        calibration=CalibrationStore(here.store.root.parent / "calibration"),
     )
+    app = harness_app(stores, here.clock, collect_log=here.collect_log, calibrating=False)
+    advisor = app.advisor(user)
     return check_alerts(advisor, alerts(here), report, shown, enabled=enabled, rounds=rounds)
 
 

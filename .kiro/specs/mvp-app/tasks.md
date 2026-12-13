@@ -43,25 +43,27 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     - _Test: **AT-9** the counts, in the pull request_
     - 2026-12-13: 130 of 130 answers identical, before (`main`) and after, on fresh copies of the owner's home.
 
-- [ ] 2. The application, wired once
+- [x] 2. The application, wired once
   - Branch: `refactor/ap-2-app` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 The tests, seen failing: `mcp/` holds the server and the tools only, and nothing outside it imports it
+  - [x] 2.1 The tests, seen failing: `mcp/` holds the server and the tools only, and nothing outside it imports it
     but `serve`; one application serves two users apart; no harness registers a tool; the tools and their inputs
     match the README's and the agent prompt's list; a tool wired to the wrong use case fails.
     - _Requirements: R3.1, R3.2, R3.3, R4.1, R4.2_
     - _Test: **AT-3** `tests/acceptance/app/test_at3_adapters.py`; **P2**, **AT-4**
       `tests/integration/app/test_two_users.py`; **AT-5** `tests/acceptance/app/test_at5_wired_once.py`_
-  - [ ] 2.2 `advice/` with `app.py`, `facts.py`, `answers.py`, `lineup.py`, `squad.py`, `cards.py`, `review.py`,
+  - [x] 2.2 `advice/` with `app.py`, `facts.py`, `answers.py`, `lineup.py`, `squad.py`, `cards.py`, `review.py`,
     `alerts.py`, `calibrate.py` and `pages.py`; `Config`, `App`, `build_app`, `register_tools` and the user per call;
     `mcp/tools/` as descriptions and calls; the command line on `advice/`.
     - _Requirements: R3.1, R3.2, R3.3, R4.1_
     - _Test: as 2.1, and the whole suite_
-  - [ ] 2.3 The harnesses on `build_app` and `register_tools`, without their own wiring.
+  - [x] 2.3 The harnesses on `build_app` and `register_tools`, without their own wiring.
     - _Requirements: R4.1_
     - _Test: as 2.1; the harnesses' tests as they stand_
-  - [ ] 2.4 The answers compared, before and after.
+  - [x] 2.4 The answers compared, before and after.
     - _Requirements: R8.1, R8.2_
     - _Test: **AT-9** the counts, in the pull request_
+    - 2026-12-13: the move, 130 of 130 answers identical; then the wiring, 152 of 152 (the answers and the 22
+      tools' input schemas), on fresh copies of the owner's home.
 
 - [ ] 3. One way to gather and to price
   - Branch: `refactor/ap-3-gather-price` · Depends on: 2 · ADRs: none

@@ -13,23 +13,26 @@ from typing import Any
 from mcp import Client
 from mcp.types import CallToolResult
 
+from fantadamus.advice.advisor import load_reading_list
+from fantadamus.advice.app import App, Config, build_app
+from fantadamus.advice.pages import PageReader
 from fantadamus.contracts.xy.league import EVENT_MEANINGS
 from fantadamus.core.clock import Clock, fixed_clock
 from fantadamus.core.clubs import Clubs
+from fantadamus.lake.alert_log import AlertLog
 from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
+from fantadamus.lake.files import LocalFiles
+from fantadamus.lake.home import Stores
 from fantadamus.lake.review_log import ReviewLog
 from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import CLASSIC, RulesStore
 from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Advisor, load_reading_list
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.server import AdvisorServer
-from fantadamus.mcp.tools import cards, compare, league, outlook, review, squad, submit
-from fantadamus.mcp.tools import lineup as lineup_tool
-from fantadamus.web.collector import Collector
+from fantadamus.mcp.tools import register_tools
+from fantadamus.web.collector import Collector, load_collector
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = ROOT / "tests" / "fixtures" / "xy"
@@ -39,6 +42,8 @@ _ROLE_OF = {"keeper": "P", "defender": "D", "midfielder": "C", "forward": "A"}
 CLUBS = Clubs.from_toml(
     "".join(f'[clubs.{key}]\nname = "{key.title()}"\n' for key in ("alfa", "beta", "gamma", "delta"))
 )
+READING = load_reading_list(ROOT / "config" / "reading_list.toml")
+COLLECTING = load_collector(ROOT / "config" / "reading_list.toml")
 
 
 def page(name: str) -> dict[str, Any]:
@@ -57,6 +62,57 @@ class SetClock:
         return self.now
 
 
+def harness_stores(store: LakeStore) -> Stores:
+    """Every store of a test's lake, each in its folder under the lake's root, as the tests keep them."""
+    root = store.root
+    return Stores(
+        home=root,
+        lake=store,
+        rules=RulesStore(root / "league"),
+        squads=SquadStore(root / "league"),
+        fielded=FieldedStore(root / "league"),
+        decisions=DecisionLog(root / "decisions"),
+        collect_log=CollectLog(root / "collect"),
+        robots=LocalFiles(root / "collect" / "robots"),
+        reviews=ReviewLog(root / "reviews"),
+        alerts=AlertLog(root / "alerts"),
+        calibration=CalibrationStore(root / "calibration"),
+    )
+
+
+def harness_app(
+    stores: Stores,
+    clock: Clock,
+    hosts: Sequence[str] = ("example.org",),
+    *,
+    collector: Collector | None = None,
+    collect_log: CollectLog | None = None,
+    pages: PageReader | None = None,
+    lineup_rounds: int = 500,
+    calibrating: bool = True,
+) -> App:
+    """The application, built as `serve` builds it, offline but for the collector and page reader a test gives
+    (mvp-app R4.1)."""
+    config = Config(tuple(hosts), CLUBS, READING, COLLECTING, rounds=lineup_rounds)
+    return build_app(
+        stores,
+        config,
+        clock,
+        transport=None,
+        collector=collector,
+        collect_log=collect_log,
+        pages=pages,
+        calibrating=calibrating,
+    )
+
+
+def harness_server(app: App, user: str = "user-1") -> AdvisorServer:
+    """Every tool on `app`, registered as `serve` registers them, for `user`."""
+    server = AdvisorServer(name="fantadamus-test")
+    register_tools(server, app, lambda _context: user)
+    return server
+
+
 @contextlib.asynccontextmanager
 async def tools(
     store: LakeStore,
@@ -70,46 +126,15 @@ async def tools(
 ) -> AsyncIterator[Client]:
     """The tools over `store`, accepting pages from `hosts`, as user `user-1`; league rules and the decision
     log are kept under the lake's root. With a `collector`, `compare_players` collects first."""
-    server = AdvisorServer(name="fantadamus-test")
-    clock = clock or fixed_clock(now)
-    submit.register(server, store, allowed_hosts=hosts, clock=clock, submitted_by="user-1", clubs=CLUBS)
-    rules = RulesStore(store.root / "league")
-    league.register(server, rules, user="user-1", clock=clock)
-    squads = SquadStore(store.root / "league")
-    scores = CalibrationStore(store.root / "calibration")
-    decisions = DecisionLog(store.root / "decisions")
-    calibrator = Calibrator(
-        lake=store,
-        log=decisions,
-        store=scores,
-        clock=clock,
+    app = harness_app(
+        harness_stores(store),
+        clock or fixed_clock(now),
+        hosts,
         collector=collector,
         collect_log=collect_log,
+        lineup_rounds=lineup_rounds,
     )
-    advisor = Advisor(
-        lake=store,
-        rules=rules,
-        log=decisions,
-        clubs=CLUBS,
-        reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
-        user="user-1",
-        clock=clock,
-        collector=collector,
-        collect_log=collect_log,
-        squads=squads,
-        scores=scores,
-        before_answering=calibrator.if_due,
-    )
-    compare.register(server, advisor)
-    outlook.register(server, advisor)
-    squad.register(server, advisor, squads)
-    lineup_tool.register(server, advisor, squads, rounds=lineup_rounds)
-    cards.register(server, advisor, squads)
-    fielded = FieldedStore(store.root / "league")
-    review.register(
-        server, advisor, squads, fielded, calibrator, ReviewLog(store.root / "reviews"), rounds=lineup_rounds
-    )
-    async with Client(server) as client:
+    async with Client(harness_server(app)) as client:
         yield client
 
 

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from fantadamus.advice.lineup import formation_call
 from fantadamus.engine.lineup import Arrangement, Candidate
 from fantadamus.engine.simulate import Simulated
-from fantadamus.mcp.tools.lineup import formation_call
 from tests.lineup_data import candidate
 
 

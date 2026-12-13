@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 from pydantic import BaseModel
 
+from fantadamus.advice.advisor import Facts
+from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.calibration import RoundFrame
 from fantadamus.lake import jsonl
@@ -17,8 +19,6 @@ from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.advisor import Facts
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.web.cadence import may_read, what_is_due
 from fantadamus.web.collector import CollectReport, PageReport
 from tests.property.collect.test_forecast import READ, _filled
