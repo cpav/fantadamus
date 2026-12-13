@@ -8,7 +8,7 @@ UV := uv run --frozen
 # it, every run recompiles the tests and their libraries, about 3 seconds of each pytest start.
 unexport PYTHONDONTWRITEBYTECODE
 
-.PHONY: help setup check check-audit check-thorough test-fast task-check mutate shard-times
+.PHONY: help setup check check-quick check-shard check-coverage check-audit check-thorough test-fast task-check mutate shard-times
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -20,6 +20,15 @@ setup: ## Install the locked environment, the pinned tools and the git hooks (R1
 
 check: ## Run every gate, as CI does, then print one line per check (R1.1 to R1.3, R1.6)
 	@$(UV) python -m scripts.checks.run_all all
+
+check-quick: ## The static checks and the audit: CI's `static` job (mvp-split-ci C3)
+	@$(UV) python -m scripts.checks.run_all quick
+
+check-shard: ## One part of the tests with its coverage, SHARD=<i>: CI's `tests` jobs (mvp-split-ci C3)
+	@$(UV) python -m scripts.checks.run_all shard-$(SHARD)
+
+check-coverage: ## The parts' coverage added up and gated: CI's `check` job (mvp-split-ci C4)
+	@$(UV) python -m scripts.checks.run_all coverage
 
 check-audit: ## Dependency vulnerability audit against the allowlist
 	@$(UV) python -m scripts.checks.run_all audit

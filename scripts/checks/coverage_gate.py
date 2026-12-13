@@ -1,13 +1,21 @@
 """Fail when line or branch coverage of src/ and scripts/ is below its threshold (R8.1 to R8.3).
 
-Reads coverage.json (written by `pytest --cov --cov-report=json`) and config/thresholds.toml.
-"""
+The tests write their coverage in parts, `.coverage.<part>`: `all` on the owner's Mac, one per part of the
+tests in CI (mvp-split-ci design C4). This check adds up the parts it is told, names one that is missing,
+writes `.coverage` and coverage.json, prints the terminal report, and compares the totals with
+config/thresholds.toml.
+
+Usage: python -m scripts.checks.coverage_gate --parts <part> [<part> ...]"""
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+
+from coverage import Coverage
+from coverage.exceptions import CoverageException
 
 from scripts.checks import thresholds
 from scripts.checks._common import CheckResult, report
@@ -54,5 +62,32 @@ def check(path: Path = REPORT) -> CheckResult:
     return evaluate(read_totals(path), _minimum("coverage_line"), _minimum("coverage_branch"))
 
 
+def run(parts: Sequence[str], root: Path = ROOT) -> CheckResult:
+    """Add up the parts' data, write the reports, and gate on the totals."""
+    missing = [part for part in parts if not (root / f".coverage.{part}").exists()]
+    if missing:
+        return CheckResult(
+            "coverage", ok=False, message=f"no coverage from {', '.join(missing)}: did its tests run?"
+        )
+    (root / ".coverage").unlink(missing_ok=True)
+    coverage = Coverage(data_file=str(root / ".coverage"), config_file=str(root / "pyproject.toml"))
+    try:
+        coverage.combine([str(root / f".coverage.{part}") for part in parts], keep=True)
+        coverage.save()
+        coverage.json_report(outfile=str(root / "coverage.json"))
+        coverage.report()
+    except CoverageException as error:
+        return CheckResult("coverage", ok=False, message=f"coverage couldn't add up its parts: {error}")
+    return check(root / "coverage.json")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if len(args) < 2 or args[0] != "--parts":
+        print("usage: python -m scripts.checks.coverage_gate --parts <part> [<part> ...]", file=sys.stderr)
+        return 2
+    return report(run(args[1:]))
+
+
 if __name__ == "__main__":
-    raise SystemExit(report(check()))
+    raise SystemExit(main())
