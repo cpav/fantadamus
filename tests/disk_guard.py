@@ -55,6 +55,8 @@ def reaches(event: str, args: tuple[object, ...]) -> str | None:
     """What an audited operation writes, changes or starts, or None when it only reads."""
     if event == "open":
         path, mode, flags = args
+        if isinstance(path, int):
+            return None  # `os.fdopen` creates nothing: the file was judged by its path when it was made
         writes = (
             any(c in mode for c in "wax+")
             if isinstance(mode, str)

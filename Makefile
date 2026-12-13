@@ -8,7 +8,7 @@ UV := uv run --frozen
 # it, every run recompiles the tests and their libraries, about 3 seconds of each pytest start.
 unexport PYTHONDONTWRITEBYTECODE
 
-.PHONY: help setup check check-audit check-thorough test-fast task-check mutate
+.PHONY: help setup check check-audit check-thorough test-fast task-check mutate shard-times
 
 help: ## List the targets
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ else
 	$(MUTATE_RUN) $(MUTATE_engine)
 	$(MUTATE_RUN) $(MUTATE_rest)
 endif
+
+shard-times: ## Time each test file as make check does and write tests/shard_times.json, which CI's halves share out (mvp-split-ci C2)
+	@$(UV) python -m scripts.checks.shards measure
 
 task-check: ## Before a task: dependencies done, requirements and tests named, ADRs Accepted (TASK=<id> [SPEC=<spec>], R17.4)
 	@$(UV) python -m scripts.checks.task_check $(if $(SPEC),--spec $(SPEC)) $(TASK)
