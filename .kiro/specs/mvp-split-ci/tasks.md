@@ -98,7 +98,7 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
       (2)` failed; `check` failed with "no coverage from shard-2: did its tests run?" and "the gate's tests job ended
       in failure". A first try had also failed `static`, since mypy rejects `assert 1 == 2`. Closed unmerged.
 
-- [ ] 4. The measurements, the docs, the report and the sign-off
+- [x] 4. The measurements, the docs, the report and the sign-off
   - Branch: `docs/sc-4-measure` · Depends on: 3 · ADRs: none
   - [x] 4.1 Ten CI runs of the last pull request's head, one after another: each run's time, each job's time and
     runner, the median; three halves if two miss 4 minutes (R3.3).
@@ -113,6 +113,6 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
     faults by hand, and what comes next.
     - _Requirements: R3.4_
     - _Test: the report_
-  - [ ] 4.4 **Owner:** sign the spec off.
+  - [x] 4.4 **Owner:** sign the spec off. Signed off on 2026-12-13 ("Sign off, go on").
     - _Requirements: all_
     - _Test: the report_
