@@ -111,7 +111,8 @@ def measure(run: Runner | None = None, path: Path = TIMES) -> int:
             f"--deselect={BALANCE_TEST}",  # it checks the list this run writes
             f"--record-shard-times={recorded}",
         )
-        completed = (run or run_all._run)(command, run_all.check_env(os.environ))
+        env = {**run_all.check_env(os.environ), **dict(run_all.TESTS[0].env)}
+        completed = (run or run_all._run)(command, env)
         if completed.returncode != 0 or not recorded.exists():
             print("make shard-times: the tests failed, so the list is unchanged", file=sys.stderr)
             return 1
