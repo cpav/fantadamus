@@ -1,6 +1,6 @@
 # Spec report: `mvp-gate`
 
-2026-12-12 · Phase 3, first spec · **For the owner's sign-off** (task 6.4)
+2026-12-12 · Phase 3, first spec · **Signed off by the owner on 2026-12-13** (task 6.4)
 
 Phase 3 starts with the gate, as the owner decided on 2026-11-24. `make mutate` runs again on the Intel Mac, in two
 parts that each finish inside 10 minutes, and its score is back above Phase 2's. Property tests that reach the disk run
@@ -131,11 +131,13 @@ pytest went back one minor version. The weekly thorough job took 1 min 27 s on i
 
 ## Decisions for the owner
 
-1. **Sign the spec off?** Every acceptance test passes but AT-9, which R6.4 answers above, and nothing under `src/`
+1. **Sign the spec off?** Signed off on 2026-12-13 ("Sign off, split CI"). Every acceptance test passes but AT-9, which R6.4 answers above, and nothing under `src/`
    changed.
 2. **Reinstall the git hooks** in `~/Documents/fantadamus`, so that they point at an environment that lasts:
    `uv run pre-commit install --hook-type pre-commit --hook-type commit-msg --hook-type pre-push`. Only you can.
-3. **CI's next step, since the median isn't under 4 minutes (R6.4).**
+   Done by the owner on 2026-12-13.
+3. **CI's next step, since the median isn't under 4 minutes (R6.4).** The owner chose the recommendation on
+   2026-12-13: the next spec, `mvp-split-ci`, splits the tests across two jobs.
    - **Recommendation:** split the tests across two jobs in CI, as a small spec of its own, before Phase 3 adds tests.
      Each half runs on its own runner at the same time, with coverage combined at the end, so the gate takes about half
      whatever runner each half gets; every check still runs, and minutes are free on a public repository. `make check`
@@ -146,5 +148,5 @@ pytest went back one minor version. The weekly thorough job took 1 min 27 s on i
 
 ## Next
 
-Phase 3 continues with the review's R3 to R7, one application with thin adapters, before the remote endpoint and its
+Phase 3 continues with `mvp-split-ci`, the tests in two CI jobs (decision 3), then the review's R3 to R7, one application with thin adapters, before the remote endpoint and its
 ADRs (ADR-0002, ADR-0003), the bootstrap with the budget alarm, and the deploy gate.
