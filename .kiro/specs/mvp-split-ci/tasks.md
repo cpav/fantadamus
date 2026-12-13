@@ -51,21 +51,27 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
     - 2026-12-13: 1,932 tests collected whole, 799 in the first half and 1,133 in the second, none in both; all eight
       budget files in the first. The list's 367 files sum 1,427 s; the halves 713.5 s each.
 
-- [ ] 2. The coverage parts, the groups and the runner's line
+- [x] 2. The coverage parts, the groups and the runner's line
   - Branch: `feat/sc-2-parts` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 The tests, seen failing: the coverage check with a missing part, with two parts added up, and below each
+  - [x] 2.1 The tests, seen failing: the coverage check with a missing part, with two parts added up, and below each
     floor; the groups that together are `make check`; the runner's line read from `/proc/cpuinfo`.
     - _Requirements: R2.2, R2.3, R3.2_
     - _Test: **AT-3** `tests/unit/split/test_coverage_parts.py::test_at3_a_missing_part_is_named`,
       `::test_at3_two_parts_add_up`, `::test_at3_below_a_floor_fails`; **AT-4**
       `tests/unit/split/test_groups.py::test_at4_the_parts_are_exactly_make_check`; `tests/unit/split/test_runner.py`_
-  - [ ] 2.2 `run_all.py`'s groups `quick`, `shard-<i>` and `coverage`, `Check`'s environment, the coverage check's
+  - [x] 2.2 `run_all.py`'s groups `quick`, `shard-<i>` and `coverage`, `Check`'s environment, the coverage check's
     `--parts`, `relative_files`, and `make check-quick`, `make check-shard SHARD=<i>` and `make check-coverage`.
     - _Requirements: R2.1, R2.2, R2.3, R3.2_
-    - _Test: as 2.1, and `tests/unit/checks/test_run_all.py` as it stands_
-  - [ ] 2.3 `make check` on the owner's Mac, before and after: every check in one command, one line each, within 10%.
+    - _Test: as 2.1, and `tests/unit/checks/test_run_all.py` as it stands;
+      `tests/unit/split/test_groups.py::test_a_checks_own_environment_reaches_its_command`_
+    - The coverage check with no arguments still gates on `coverage.json` as the tests left it, as Phase 0's
+      `tests/unit/checks/test_entry_points.py` runs every check module.
+  - [x] 2.3 `make check` on the owner's Mac, before and after: every check in one command, one line each, within 10%.
     - _Requirements: R2.4_
     - _Test: **AT-5** the two times, in the pull request and the report_
+    - 2026-12-13, on the owner's Mac: `make check` 365 s on task 1's branch, 337 s on this one; 18 lines, one per
+      check. CI's path tried on the Mac too: the first half 1,169 tests in 190 s, the second 777 in 178 s, the
+      coverage added up in 3 s to the same totals as `make check`'s.
 
 - [ ] 3. The workflow
   - Branch: `chore/sc-3-workflow` · Depends on: 2 · ADRs: none
