@@ -100,15 +100,16 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
 
 - [ ] 4. The measurements, the docs, the report and the sign-off
   - Branch: `docs/sc-4-measure` · Depends on: 3 · ADRs: none
-  - [ ] 4.1 Ten CI runs of the last pull request's head, one after another: each run's time, each job's time and
+  - [x] 4.1 Ten CI runs of the last pull request's head, one after another: each run's time, each job's time and
     runner, the median; three halves if two miss 4 minutes (R3.3).
     - _Requirements: R3.1, R3.3, R3.4_
     - _Test: **AT-6** the ten times and the median, in the report_
-  - [ ] 4.2 Nothing under `src/` changed; no check left the gate and no threshold moved; `quality.md`, the README and
+    - 2026-12-13: ten runs of #211's head, 149 to 208 s, median 185 s, all passed: two halves are enough.
+  - [x] 4.2 Nothing under `src/` changed; no check left the gate and no threshold moved; `quality.md`, the README and
     `product.md`.
     - _Requirements: R2.6, R4.2, R4.3_
     - _Test: **AT-7** `tests/acceptance/split/test_at7_docs.py`_
-  - [ ] 4.3 The report, `docs/reports/spec-mvp-split-ci.md`: the numbers before and after, the halves, the runners, the
+  - [x] 4.3 The report, `docs/reports/spec-mvp-split-ci.md`: the numbers before and after, the halves, the runners, the
     faults by hand, and what comes next.
     - _Requirements: R3.4_
     - _Test: the report_
