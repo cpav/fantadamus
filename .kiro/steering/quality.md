@@ -45,8 +45,8 @@ Slices are **vertical**: one source or data product end to end, never all of bro
    - docs, contracts and data-product catalog entries it touches are updated;
    - it is committed on its own branch with a Conventional Commits message;
    - the task report (below) has been posted, and the agent has stopped.
-4. **Merge gate.** One pull request per task. CI runs the same `make check` plus the integration and
-   infrastructure jobs. Branch protection on `main` requires every check: no direct pushes, squash merges
+4. **Merge gate.** One pull request per task. CI runs the same `make check`, in parts as parallel jobs, plus the
+   integration and infrastructure jobs. Branch protection on `main` requires every check: no direct pushes, squash merges
    only.
 5. **Deploy gate.** Nothing reaches AWS without the owner's approval. The owner sees the `terraform plan` (or
    `cdk diff`) first. The budget alarm is in the bootstrap module, the first one applied. A smoke test runs after every deploy.
@@ -68,6 +68,13 @@ direction: coverage and Hypothesis examples up, the CI time budget down. One exc
 Both are thresholds that only rise, and every other property test runs 500 in the gate.
 
 ## `make check`: one command, the same locally and in CI
+
+On the owner's Mac, `make check` runs every check in one command. CI runs the same checks in parts, as parallel jobs
+whose make targets together are exactly `make check` (`engineering-foundation` R1.2, `mvp-split-ci`): `make
+check-quick` (the static checks and the audit), `make check-shard SHARD=<i>` for each half of the tests, and `make
+check-coverage`, which adds up the halves' coverage and gates on it. Its job, `check`, passes only if every other job
+passed. The halves are shared out by each test file's time in `tests/shard_times.json`, refreshed with `make
+shard-times` at each spec's end.
 
 Tools are **proposed** until ADR-0001 (tool choices) and ADR-0002 (IaC) are approved; this table is then
 updated with the final list.

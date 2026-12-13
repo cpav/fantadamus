@@ -75,17 +75,21 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
 
 - [ ] 3. The workflow
   - Branch: `chore/sc-3-workflow` · Depends on: 2 · ADRs: none
-  - [ ] 3.1 The tests, seen failing: the four jobs and their needs, the matrix against `SHARDS`, the limits, the pins,
+  - [x] 3.1 The tests, seen failing: the four jobs and their needs, the matrix against `SHARDS`, the limits, the pins,
     no `${{ }}` inside a `run`, the coverage parts uploaded and downloaded, and `check`'s results step on every result.
     - _Requirements: R1.1, R2.1, R2.3, R2.5, R4.1_
     - _Test: **P3** `tests/unit/split/test_workflow.py::test_p3_the_results_step_passes_only_when_all_succeed`;
       **AT-4** `::test_at4_the_jobs_and_their_needs`, `::test_at4_the_matrix_is_the_halves`,
       `::test_at4_each_job_runs_a_make_target`, `::test_at4_the_coverage_parts_travel`;
       `tests/unit/test_ci_workflow.py`; `tests/unit/gate/test_weekly.py`_
-  - [ ] 3.2 `.github/workflows/ci.yml` with `static`, `tests` (1 and 2), `check` and `pr`; the runbook's line about
+    - Against the old workflow, 23 of them failed. The two earlier tests that change:
+      `test_check_job_runs_make_check`, now `test_the_jobs_run_make_checks_parts`, asserted one job running `make
+      check`; `test_weekly`'s comparison now uses `static`'s set-up, as `check` adds up the coverage instead.
+  - [x] 3.2 `.github/workflows/ci.yml` with `static`, `tests` (1 and 2), `check` and `pr`; the runbook's line about
     `check`.
     - _Requirements: R1.1, R2.1, R2.5, R4.2_
     - _Test: as 3.1, and the pull request's own run: four jobs, `check` and `pr` green_
+    - `quality.md` says how CI runs `make check`'s parts here, with the workflow, rather than in task 4.
   - [ ] 3.3 A draft pull request with one test made to fail in the second half: `check` fails on GitHub, naming the
     half; then it is closed unmerged.
     - _Requirements: R2.5_

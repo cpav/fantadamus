@@ -32,16 +32,26 @@ def _runs(job: dict[str, Any]) -> list[str]:
     return [step["run"] for step in job["steps"] if "run" in step]
 
 
-def test_check_job_runs_make_check() -> None:
+def test_the_jobs_run_make_checks_parts() -> None:
+    """`make check` in parts, as parallel jobs whose make targets together are exactly `make check` (R1.2; the
+    union is `tests/unit/split/test_groups.py`). Changed by mvp-split-ci task 3: it asserted one job running
+    `make check`."""
     ci = _load(WORKFLOWS / "ci.yml")
     assert set(_triggers(ci)) == {"pull_request", "push"}
     assert _triggers(ci)["push"] == {"branches": ["main"]}
-    job = ci["jobs"]["check"]
-    assert job["runs-on"] == "ubuntu-latest"
-    runs = _runs(job)
-    assert "make setup" in runs
-    assert runs[-1] == "make check"  # one job running all of `make check`, so the union holds (R1.2)
-    assert job["env"]["FANTADAMUS_CREATOR_IDENTITIES"] == "${{ secrets.FANTADAMUS_CREATOR_IDENTITIES }}"
+    targets = {
+        "static": "make check-quick",
+        "tests": 'make check-shard SHARD="$SHARD"',
+        "check": "make check-coverage",
+    }
+    for name, target in targets.items():
+        job = ci["jobs"][name]
+        assert job["runs-on"] == "ubuntu-latest"
+        assert target in _runs(job)
+    for name in ("static", "tests"):
+        job = ci["jobs"][name]
+        assert "make setup" in _runs(job)
+        assert job["env"]["FANTADAMUS_CREATOR_IDENTITIES"] == "${{ secrets.FANTADAMUS_CREATOR_IDENTITIES }}"
 
 
 def test_actions_pinned_to_sha() -> None:

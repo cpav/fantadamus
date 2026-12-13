@@ -22,7 +22,9 @@ Settings → Rules → Rulesets → New branch ruleset:
 - [ ] **Require a pull request before merging**, with 0 required approvals (a single owner) and
       **Allowed merge methods: Squash** (R2.2, R2.4).
 - [ ] **Require status checks to pass**, adding the checks `check` and `pr` from the `ci` workflow, with
-      **Require branches to be up to date before merging** (R2.5, R2.6).
+      **Require branches to be up to date before merging** (R2.5, R2.6). `check` is the gate's last job: it waits for
+      `static` and the halves of `tests`, and fails if any of them didn't pass, so it is the only one to require
+      (`mvp-split-ci` design C5).
 
 ## 3. Security
 
