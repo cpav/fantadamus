@@ -1,6 +1,6 @@
 # Requirements Document: `mvp-split-ci` (Phase 3, second spec)
 
-Status: **Draft, for the owner's approval** · Workflow: requirements-first · Depends on: `mvp-gate` (signed off
+Status: **Approved by the owner, 2026-12-13**, with the recommendation · Workflow: requirements-first · Depends on: `mvp-gate` (signed off
 2026-12-13) · Abbreviation: `sc` · Research: GitHub's job records of the ten runs of #203's head and of `main`'s latest
 run, and the suite's time per test file from one run on the owner's Mac, all on 2026-12-12 and 2026-12-13 (counts and
 times only)
@@ -154,6 +154,8 @@ Small ones, made by the agent and logged as `structure.md` asks:
   set-up a run on another runner, and a little more to read in each run.
 
 ## Decisions for the owner
+
+Decided by the owner on 2026-12-13, as recommended ("Approve, keep 5 min").
 
 1. **Keep the 5-minute budget, rather than lower it to 4 once the median is under 4?**
    - **Recommendation:** keep 5 for now and look again at Phase 3's gate. Phase 3 will add the infrastructure's checks,
