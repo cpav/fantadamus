@@ -1,6 +1,6 @@
 # Design Document: `mvp-app` (Phase 3, third spec)
 
-Status: **Draft, for the owner's approval** · From the approved [requirements](requirements.md) (2026-12-13, all of the
+Status: **Approved by the owner, 2026-12-13**, with the open point as recommended · From the approved [requirements](requirements.md) (2026-12-13, all of the
 review's R3 to R7) · Research: the code on `main` (c2917d7) read module by module for its structure, the names of the
 owner's lake folders, and each domain's bronze folder and silver table, on 2026-12-13
 
@@ -333,6 +333,8 @@ Nothing. No service, account or package is added; nothing reaches AWS.
    `tech.md`, the README and `product.md` (R9.3).
 
 ## Open points for the owner
+
+Decided by the owner on 2026-12-13, as recommended ("approve draft tasks and execute all tasks").
 
 1. **The one-time move of your lake's folders** (C9) happens the first time the new code runs on your Mac: when the
    schedule next runs after you pull, or when Claude Desktop starts the server. It keeps a copy of the lake beside it,
