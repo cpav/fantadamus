@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
+from fantadamus.contracts.league import EventRow, LeagueRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import EventRow, LeagueRules
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.points import event_points, rare_points
 from fantadamus.engine.rank import Scoring

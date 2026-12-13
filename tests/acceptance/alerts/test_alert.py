@@ -72,7 +72,7 @@ async def test_at1_no_alert_when_the_facts_dont_give_a_lineup(tmp_path: Path) ->
         report = collect_round(here, IN_WINDOW, unpublished, "fixtures")
         news = report.model_copy(
             update={
-                "pages": [page.model_copy(update={"stored": {"outlet_views": 1}}) for page in report.pages]
+                "pages": [page.model_copy(update={"stored": {"outlet_lineups": 1}}) for page in report.pages]
             }
         )
         shown = Shown()

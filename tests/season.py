@@ -208,7 +208,7 @@ def _runs(log: CollectLog) -> int:
                     page="round",
                     outcome="unchanged",
                     fetched_at=at,
-                    confirmed=["outlet_views", "odds"],
+                    confirmed=["outlet_lineups", "match_odds"],
                 ),
                 PageReport(
                     url=f"{BASE}{STATS_ROUTE}",

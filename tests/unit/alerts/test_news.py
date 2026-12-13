@@ -14,16 +14,16 @@ def _run(*stored: dict[str, int]) -> CollectReport:
 
 
 def test_the_tables_that_call_for_a_check() -> None:
-    assert {"official_lineups", "outlet_views", "injuries", "suspensions"} == ALERT_TABLES
+    assert {"official_lineups", "outlet_lineups", "injuries", "suspensions"} == ALERT_TABLES
 
 
 def test_lineups_injuries_and_bans_are_news() -> None:
     for table in ALERT_TABLES:
-        assert stored_news(_run({"odds": 4}, {table: 2}))
+        assert stored_news(_run({"match_odds": 4}, {table: 2}))
 
 
 def test_odds_fixtures_and_figures_alone_arent() -> None:
-    assert not stored_news(_run({"odds": 4, "fixtures": 10, "season_stats": 500}))
-    assert not stored_news(_run({"outlet_views": 0}))
+    assert not stored_news(_run({"match_odds": 4, "fixtures": 10, "season_stats": 500}))
+    assert not stored_news(_run({"outlet_lineups": 0}))
     assert not stored_news(_run())
     assert not stored_news(None)

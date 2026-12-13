@@ -29,8 +29,8 @@ from fantadamus.advice.advisor import (
     model_inputs,
     model_value,
 )
+from fantadamus.contracts.league import FormulaRule, LineupRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import FormulaRule, LineupRules
 from fantadamus.core.names import name_key
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.availability.news import page_disagreement

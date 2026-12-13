@@ -29,8 +29,8 @@ docs/
   source-registry.md   terms of use and access route per source, and the MVP reading list
 src/fantadamus/
   core/                shared, I/O-free helpers (hashing, clock, time zones, ids)
-  contracts/<domain>/  versioned pydantic models (bronze payloads, silver tables, gold products); today all
-                       under contracts/xy/, the first slice's name
+  contracts/<domain>/  versioned pydantic models (bronze payloads, silver tables, gold products), one folder per
+                       domain (`mvp-app`), with its CHANGELOG.md
   domains/<domain>/    bronze.py, silver.py, gold.py: one module set per data domain
   quality/             (later) data-quality rule definitions (defined once, rendered for DuckDB and Glue DQ)
   engine/              the method's arithmetic: odds fit, player models, starting constants (pure)

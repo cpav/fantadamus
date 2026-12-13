@@ -7,8 +7,12 @@ from __future__ import annotations
 import datetime as dt
 from typing import Literal
 
-from fantadamus.contracts.xy.lineups import OfficialLineupPayload, OutletLineupPayload, ProbableLineupPayload
-from fantadamus.contracts.xy.unavailable import InjuriesPayload, SuspensionsPayload
+from fantadamus.contracts.availability.lineups import (
+    OfficialLineupPayload,
+    OutletLineupPayload,
+    ProbableLineupPayload,
+)
+from fantadamus.contracts.availability.unavailable import InjuriesPayload, SuspensionsPayload
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.availability.consensus import Listed
 from fantadamus.domains.facts import Domain, RefusedError, SilverRow, Source

@@ -9,9 +9,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.fixtures import OtherFixturesPayload
-from fantadamus.contracts.xy.ratings import RatingsPayload
-from fantadamus.contracts.xy.unavailable import InjuriesPayload, SuspensionsPayload
+from fantadamus.contracts.availability.unavailable import InjuriesPayload, SuspensionsPayload
+from fantadamus.contracts.fixtures import OtherFixturesPayload
+from fantadamus.contracts.ratings import RatingsPayload
 
 MATCH = {"home": "Alfa", "away": "Ostrava Rovers", "kickoff_at": "2026-09-08T21:00:00+02:00"}
 

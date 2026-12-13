@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from fantadamus.cli import __main__ as cli
-from fantadamus.contracts.xy.fixtures import OtherFixturesPayload
+from fantadamus.contracts.fixtures import OtherFixturesPayload
 from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.domains.tables import DOMAINS
 from fantadamus.lake.duckdb_store import LakeStore
@@ -72,7 +72,7 @@ def test_at4_every_table_or_one(lake: LakeStore, capsys: pytest.CaptureFixture[s
     assert len(lines) == len(DOMAINS) == 13
     assert "fixtures: 3 bronze records, 6 rows, 2 months" in lines
     assert "other_fixtures: 1 bronze record, 1 row, 1 month" in lines
-    assert "odds: 0 bronze records, 0 rows, 0 months" in lines
+    assert "match_odds: 0 bronze records, 0 rows, 0 months" in lines  # named so since mvp-app
     for domain in (FIXTURES, OTHER_FIXTURES):
         assert table(lake, domain) == right[domain.source]
     assert bronze_bytes(lake) == kept

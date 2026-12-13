@@ -1,5 +1,5 @@
 {
-  "contract": "xy.odds.MatchOddsPayload",
+  "contract": "odds.MatchOddsPayload",
   "schema": {
     "additionalProperties": false,
     "description": "One bookmaker's prices for one match, as a page shows them.",

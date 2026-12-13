@@ -1,5 +1,5 @@
 {
-  "contract": "xy.lineups.ProbableLineupPayload",
+  "contract": "availability.lineups.ProbableLineupPayload",
   "schema": {
     "$defs": {
       "Ballottaggio": {

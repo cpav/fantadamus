@@ -11,14 +11,14 @@ from __future__ import annotations
 
 import datetime as dt
 
-from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy import once_each
-from fantadamus.contracts.xy.season import (
+from fantadamus.contracts.base import once_each
+from fantadamus.contracts.season import (
     PenaltyTakersPayload,
     PlayerSeasonPayload,
     SeasonStatsPayload,
     TeamSeasonPayload,
 )
+from fantadamus.contracts.types import Role
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.facts import Domain, SilverRow, Source, read_silver
 from fantadamus.lake.duckdb_store import LakeStore, Table

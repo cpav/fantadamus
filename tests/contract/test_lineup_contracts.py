@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.league import LeagueRules, LineupRules, formation_lines
+from fantadamus.contracts.league import LeagueRules, LineupRules, formation_lines
 from fantadamus.league.rules import CLASSIC, StoredRules
 
 GOOD: dict[str, Any] = {

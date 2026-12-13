@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 from fantadamus.domains.facts import PROVENANCE_COLUMNS, Domain
 from fantadamus.domains.fixtures.silver import FIXTURES, FixtureRow
 from fantadamus.lake.duckdb_store import BRONZE, Table

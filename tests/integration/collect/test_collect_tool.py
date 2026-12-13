@@ -56,7 +56,7 @@ async def test_tool_and_command_report(tmp_path: Path, capsys: pytest.CaptureFix
         command = ["collect", "--home", str(tmp_path / "cli"), "--sources", str(sources)]
         assert cli.main([*command, "--reading-list", str(reading)]) == 0
     out = capsys.readouterr().out
-    assert f"{site.base_url}{ROUND_ROUTE}: stored fixtures 1, odds 1, outlet_views 112" in out
+    assert f"{site.base_url}{ROUND_ROUTE}: stored fixtures 1, match_odds 1, outlet_lineups 112" in out
     assert CollectLog(tmp_path / "cli" / "collect").last() is not None  # the command logs next to its lake
 
 

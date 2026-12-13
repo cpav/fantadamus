@@ -10,7 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from fantadamus.contracts.base import Contract
-from fantadamus.contracts.xy.season import PlayerSeasonPayload, SeasonStatsPayload
+from fantadamus.contracts.season import PlayerSeasonPayload, SeasonStatsPayload
 from tests.roles_data import stats_read, stats_row
 from tests.xy_harness import page
 

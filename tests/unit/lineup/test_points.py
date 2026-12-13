@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
+from fantadamus.contracts.season import MantraRole
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.season import MantraRole
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.constants import (
     CAMEO_GOAL_VOTE,

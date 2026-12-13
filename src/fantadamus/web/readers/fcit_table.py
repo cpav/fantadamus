@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.season import TeamRow, TeamSeasonPayload
+from fantadamus.contracts.season import TeamRow, TeamSeasonPayload
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.season.silver import TEAM_SEASONS
 from fantadamus.web.html import Element, parse

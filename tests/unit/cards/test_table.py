@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.season import TeamRow, TeamSeasonPayload
+from fantadamus.contracts.season import TeamRow, TeamSeasonPayload
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.facts import Source
 from fantadamus.domains.season.silver import TEAM_SEASONS

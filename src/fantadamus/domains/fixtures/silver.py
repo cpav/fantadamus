@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import datetime as dt
 
-from fantadamus.contracts.xy import once_each
-from fantadamus.contracts.xy.fixtures import FixturesPayload, OtherFixturesPayload
+from fantadamus.contracts.base import once_each
+from fantadamus.contracts.fixtures import FixturesPayload, OtherFixturesPayload
 from fantadamus.core.clubs import Clubs, UnknownClubError
 from fantadamus.domains.facts import Domain, SilverRow, Source
 from fantadamus.lake.duckdb_store import Table

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.ratings import RatingsPayload
+from fantadamus.contracts.ratings import RatingsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.facts import read_silver, submit_many
 from fantadamus.domains.ratings.silver import MATCH_RATINGS

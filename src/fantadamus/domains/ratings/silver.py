@@ -4,7 +4,7 @@ canonical key; names as the page writes them, resolved on read."""
 
 from __future__ import annotations
 
-from fantadamus.contracts.xy.ratings import RatingsPayload
+from fantadamus.contracts.ratings import RatingsPayload
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.facts import Domain, SilverRow, Source
 from fantadamus.lake.duckdb_store import Table

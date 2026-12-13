@@ -7,7 +7,7 @@ import datetime as dt
 import itertools
 from pathlib import Path
 
-from fantadamus.contracts.xy.ratings import RatingsPayload
+from fantadamus.contracts.ratings import RatingsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.facts import Submission, read_silver, submit_many
 from fantadamus.domains.ratings.silver import MATCH_RATINGS

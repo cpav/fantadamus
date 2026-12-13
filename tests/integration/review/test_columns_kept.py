@@ -7,7 +7,7 @@ import datetime as dt
 from pathlib import Path
 from typing import Any
 
-from fantadamus.contracts.xy.season import SeasonStatsPayload
+from fantadamus.contracts.season import SeasonStatsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.season.silver import SEASON_STATS

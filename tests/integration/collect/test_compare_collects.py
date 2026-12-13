@@ -69,7 +69,7 @@ async def test_unchanged_read_counts_as_fresh(tmp_path: Path) -> None:
     assert (first["status"], second["status"]) == ("answer", "answer")
     runs = CollectLog(tmp_path / "collect").runs()
     assert [run.pages[0].outcome for run in runs] == ["stored", "unchanged"]
-    assert {"outlet_views", "odds", "fixtures"} <= set(runs[1].pages[0].confirmed)
+    assert {"outlet_lineups", "match_odds", "fixtures"} <= set(runs[1].pages[0].confirmed)
     # A minute before that unchanged read, the lineups were stale: the read is what kept them fresh.
     assert replay["status"] == "refresh"
     assert {item["fact"] for item in replay["refresh"]} == {"probable_lineups"}

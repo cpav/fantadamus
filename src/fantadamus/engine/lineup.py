@@ -10,8 +10,8 @@ from collections.abc import Collection, Iterable, Sequence
 
 from pydantic import BaseModel, ConfigDict
 
+from fantadamus.contracts.league import LineupRules, formation_lines
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import LineupRules, formation_lines
 
 ROLES: tuple[Role, ...] = ("P", "D", "C", "A")
 ROLE_WORDS = {"P": "keeper", "D": "defender", "C": "midfielder", "A": "forward"}

@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from fantadamus.contracts.xy.league import FormulaRule
+from fantadamus.contracts.league import FormulaRule
 from fantadamus.engine import constants
 from fantadamus.engine.formula import Mark, choose_captain, formula_points
 from tests.lineup_data import CAPTAIN_RULE, THREE_RULES

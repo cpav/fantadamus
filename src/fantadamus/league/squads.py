@@ -13,8 +13,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from fantadamus.contracts.league import formation_lines
 from fantadamus.contracts.types import Role, UtcDatetime
-from fantadamus.contracts.xy.league import formation_lines
 from fantadamus.core.clubs import Clubs, UnknownClubError
 from fantadamus.core.names import name_key
 from fantadamus.domains.players.resolve import KnownPlayer, resolve

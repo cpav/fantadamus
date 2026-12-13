@@ -18,8 +18,8 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
+from fantadamus.contracts.season import MantraRole, PlayerSeason, SeasonStatsPayload
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.season import MantraRole, PlayerSeason, SeasonStatsPayload
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.season.silver import SEASON_STATS
 from fantadamus.web.html import Element, parse

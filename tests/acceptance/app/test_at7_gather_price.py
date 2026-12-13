@@ -10,8 +10,8 @@ from typing import get_args
 
 import pytest
 
+from fantadamus.contracts.league import EventName
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import EventName
 from fantadamus.domains.review import Events, Round, real_counts
 from fantadamus.engine.points import event_points, real_points
 from fantadamus.league.rules import CLASSIC, scoring_for

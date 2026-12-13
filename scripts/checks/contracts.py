@@ -226,6 +226,27 @@ def _git_loader(ref: str, schema_dir: Path) -> BaseLoader:
     return load
 
 
+MOVED = {
+    "fixtures.": "xy.fixtures.",
+    "availability.lineups.": "xy.lineups.",
+    "availability.unavailable.": "xy.unavailable.",
+    "odds.": "xy.odds.",
+    "season.": "xy.season.",
+    "ratings.": "xy.ratings.",
+    "league.": "xy.league.",
+}
+"""The contracts `mvp-app` moved from `contracts/xy/` to their domains (R5.4): a base branch from before it
+has their schemas under the old names, which are compared as if unmoved."""
+
+
+def moved_from(filename: str) -> str:
+    """The schema's file name before `mvp-app`, or the same name."""
+    for new, old in MOVED.items():
+        if filename.startswith(new):
+            return old + filename.removeprefix(new)
+    return filename
+
+
 def _changelog(contract: type) -> str:
     path = Path(inspect.getfile(contract)).parent / "CHANGELOG.md"
     return path.read_text(encoding="utf-8") if path.is_file() else ""
@@ -254,7 +275,7 @@ def check(
         issues.append("run `uv run python -m scripts.checks.contracts --write`, then review the diff")
     loader = load_base or _git_loader(base_ref(), schema_dir)
     for filename, contract in contracts.items():
-        base_text = loader(filename)
+        base_text = loader(filename) or loader(moved_from(filename))
         base = json.loads(base_text) if base_text else None
         issues.extend(version_rules(base, contract.schema_document(), _changelog(contract)))
     if issues:

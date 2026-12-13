@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from fantadamus.advice.advisor import Facts
-from fantadamus.contracts.xy.lineups import ProbableLineupPayload
+from fantadamus.contracts.availability.lineups import ProbableLineupPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.availability.silver import LINEUP_VIEWS

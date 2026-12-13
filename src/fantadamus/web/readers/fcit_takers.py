@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.season import ClubTakers, PenaltyTakersPayload
+from fantadamus.contracts.season import ClubTakers, PenaltyTakersPayload
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.season.silver import PENALTY_TAKERS
 from fantadamus.web.html import Element, parse

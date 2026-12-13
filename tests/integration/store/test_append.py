@@ -12,7 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from fantadamus.contracts.xy.fixtures import FixturesPayload, OtherFixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload, OtherFixturesPayload
 from fantadamus.domains import facts
 from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.lake.duckdb_store import STORING, Incoming, LakeStore

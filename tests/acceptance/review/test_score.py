@@ -7,7 +7,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from fantadamus.contracts.xy.league import Band, EventRow, FormulaRule, LeagueRules, Unit
+from fantadamus.contracts.league import Band, EventRow, FormulaRule, LeagueRules, Unit
 from fantadamus.domains.review import Events, RealScore, Round, Unknown, real_score
 from fantadamus.engine.lineup import arrange
 from fantadamus.engine.simulate import plan

@@ -21,9 +21,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
-from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.fixtures import Fixture, FixturesPayload
-from fantadamus.contracts.xy.lineups import (
+from fantadamus.contracts.availability.lineups import (
     STARTERS,
     OfficialLineupPayload,
     OfficialTeam,
@@ -31,7 +29,9 @@ from fantadamus.contracts.xy.lineups import (
     OutletPlayer,
     OutletTeam,
 )
-from fantadamus.contracts.xy.odds import MatchOddsPayload
+from fantadamus.contracts.fixtures import Fixture, FixturesPayload
+from fantadamus.contracts.odds import MatchOddsPayload
+from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
 from fantadamus.domains.availability.silver import OFFICIAL_LINEUPS, OUTLET_VIEWS
 from fantadamus.domains.facts import Submission

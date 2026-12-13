@@ -8,7 +8,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from fantadamus.contracts.xy.league import formation_lines
+from fantadamus.contracts.league import formation_lines
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.constants import GOAL_VOTE_LIFT
 from fantadamus.engine.lineup import arrange

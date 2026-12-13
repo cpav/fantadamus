@@ -266,7 +266,7 @@ def test_league_rules_guide_covers_the_vocabulary() -> None:
     one case that needs code."""
     from typing import get_args
 
-    from fantadamus.contracts.xy.league import EventName, FormulaRule, Unit
+    from fantadamus.contracts.league import EventName, FormulaRule, Unit
 
     guide = " ".join((ROOT / "docs" / "league-rules.md").read_text(encoding="utf-8").split())
     for event in get_args(EventName):
@@ -280,7 +280,7 @@ def test_league_rules_guide_covers_the_vocabulary() -> None:
         "## What's left out",
         "## Adding an event with a new estimate",
         "`other_rules`",
-        "src/fantadamus/contracts/xy/league.py",
+        "src/fantadamus/contracts/league/__init__.py",
         "src/fantadamus/league/rules.py",
     ):
         assert part in guide, part

@@ -14,8 +14,8 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
+from fantadamus.contracts.league import LeagueRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import LeagueRules
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.availability.news import News, OutDetail, page_disagreement
 from fantadamus.domains.fixtures.silver import FixtureRow

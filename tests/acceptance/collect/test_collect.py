@@ -71,7 +71,7 @@ def test_at1_one_collection_stores_everything(tmp_path: Path) -> None:
         [second] = collector.collect().pages
     assert (first.outcome, first.stored) == (
         "stored",
-        {"fixtures": 2, "odds": 2, "outlet_views": 224, "official_lineups": 26},
+        {"fixtures": 2, "match_odds": 2, "outlet_lineups": 224, "official_lineups": 26},
     )
     domains: tuple[Domain[Any, Any], ...] = (FIXTURES, ODDS, OUTLET_VIEWS, OFFICIAL_LINEUPS)
     for domain in domains:

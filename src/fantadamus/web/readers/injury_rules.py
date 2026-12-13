@@ -20,7 +20,7 @@ import datetime as dt
 import re
 from dataclasses import dataclass
 
-from fantadamus.contracts.xy.unavailable import BodyPart, InjuryKind
+from fantadamus.contracts.availability.unavailable import BodyPart, InjuryKind
 
 MONTHS = {
     name: number

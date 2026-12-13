@@ -10,12 +10,12 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from fantadamus.contracts.availability.lineups import OfficialLineupPayload, ProbableLineupPayload
 from fantadamus.contracts.base import Contract
-from fantadamus.contracts.xy.fixtures import FixturesPayload
-from fantadamus.contracts.xy.league import LeagueRules
-from fantadamus.contracts.xy.lineups import OfficialLineupPayload, ProbableLineupPayload
-from fantadamus.contracts.xy.odds import MatchOddsPayload
-from fantadamus.contracts.xy.season import PenaltyTakersPayload, PlayerSeasonPayload, TeamSeasonPayload
+from fantadamus.contracts.fixtures import FixturesPayload
+from fantadamus.contracts.league import LeagueRules
+from fantadamus.contracts.odds import MatchOddsPayload
+from fantadamus.contracts.season import PenaltyTakersPayload, PlayerSeasonPayload, TeamSeasonPayload
 
 PAGES = Path(__file__).resolve().parents[1] / "fixtures" / "xy"
 

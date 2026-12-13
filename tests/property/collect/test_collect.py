@@ -37,7 +37,7 @@ VARIANT = (
         )
     )
 ).submissions()
-CHANGED = ["fixtures", "match_odds", "outlet_lineup"]  # what the variant changes, by construction
+CHANGED = ["fixtures", "match_odds", "outlet_lineups"]  # what the variant changes, by construction
 LAST = {domain.source: {payload_hash(item.payload) for item in items} for domain, items in PAGE.items()}
 
 

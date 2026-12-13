@@ -34,7 +34,11 @@ def test_collect_round_from_local_pages(tmp_path: Path) -> None:
         [second] = collector.collect().pages
     assert first.url == site.base_url + ROUND_ROUTE
     assert (first.outcome, first.reason, first.problems) == ("stored", None, [])
-    assert first.stored == {"fixtures": 2, "odds": 2, "outlet_views": 224}  # 28 rows per outlet per match
+    assert first.stored == {
+        "fixtures": 2,
+        "match_odds": 2,
+        "outlet_lineups": 224,
+    }  # 28 rows per outlet per match
     envelopes = [record.envelope for record in store.read_bronze(OUTLET_VIEWS.source)]
     assert {(envelope.submitted_by, envelope.source_url) for envelope in envelopes} == {
         ("collector", first.url)
@@ -50,7 +54,7 @@ def test_collect_round_from_local_pages(tmp_path: Path) -> None:
         2026, 10, 30, 17, 13, tzinfo=dt.UTC
     )  # the page's update time
     assert [row.p_over for row in read_silver(store, ODDS)] == [pytest.approx(0.53)] * 2
-    assert (second.outcome, second.stored) == ("stored", {"outlet_views": 224})  # only what changed
+    assert (second.outcome, second.stored) == ("stored", {"outlet_lineups": 224})  # only what changed
 
 
 def test_switched_off_source(tmp_path: Path) -> None:

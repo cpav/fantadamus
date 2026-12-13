@@ -1,5 +1,5 @@
 {
-  "contract": "xy.unavailable.SuspensionsPayload",
+  "contract": "availability.unavailable.SuspensionsPayload",
   "schema": {
     "$defs": {
       "Banned": {

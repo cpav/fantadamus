@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fantadamus.contracts.xy.odds import MatchOddsPayload
+from fantadamus.contracts.odds import MatchOddsPayload
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.facts import Domain, RefusedError, SilverRow, Source
 from fantadamus.engine.odds import de_margin

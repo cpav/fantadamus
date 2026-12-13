@@ -12,9 +12,9 @@ from scripts.checks import contracts
 from scripts.checks._common import CheckResult
 
 from fantadamus.contracts.base import SCHEMA_DIR
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 
-FIXTURES = "xy.fixtures.FixturesPayload.json"
+FIXTURES = "fixtures.FixturesPayload.json"
 
 
 @pytest.fixture
@@ -195,3 +195,12 @@ def test_main_writes_and_reports(monkeypatch: pytest.MonkeyPatch, schema_dir: Pa
     monkeypatch.setattr(contracts, "check", fake_check)
     assert contracts.main(["--write"]) == 0
     assert seen == {"write": True}
+
+
+def test_a_moved_contract_is_compared_under_its_old_name() -> None:
+    """mvp-app R5.4: a base branch from before the move has the schema under `xy.`."""
+    assert contracts.moved_from("fixtures.FixturesPayload.json") == "xy.fixtures.FixturesPayload.json"
+    assert contracts.moved_from("availability.lineups.OutletLineupPayload.json") == (
+        "xy.lineups.OutletLineupPayload.json"
+    )
+    assert contracts.moved_from("envelope.BronzeEnvelope.json") == "envelope.BronzeEnvelope.json"

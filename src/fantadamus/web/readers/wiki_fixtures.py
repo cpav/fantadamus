@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.fixtures import Competition, Fixture, OtherFixturesPayload
+from fantadamus.contracts.fixtures import Competition, Fixture, OtherFixturesPayload
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.fixtures.silver import OTHER_FIXTURES
 from fantadamus.web.readers import Submissions, UnreadablePageError

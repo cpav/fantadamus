@@ -15,8 +15,8 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 
+from fantadamus.contracts.league import FormulaRule, LineupRules, formation_lines
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import FormulaRule, LineupRules, formation_lines
 from fantadamus.engine.constants import (
     CAMEO_FLAT,
     CAMEO_GOAL_VOTE,

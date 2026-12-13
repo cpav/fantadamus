@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.league import Band, FormulaRule, LeagueRules, Unit
+from fantadamus.contracts.league import Band, FormulaRule, LeagueRules, Unit
 from fantadamus.engine.formula import Mark, formula_points
 from fantadamus.league.rules import CLASSIC
 

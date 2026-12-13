@@ -7,9 +7,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
-from fantadamus.contracts.base import Contract, Part
+from fantadamus.contracts.base import Contract, Part, once_each
 from fantadamus.contracts.types import IsoDate, Name
-from fantadamus.contracts.xy import once_each
 from fantadamus.core.names import name_key
 
 InjuryKind = Literal[

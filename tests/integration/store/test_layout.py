@@ -13,7 +13,7 @@ import duckdb
 import pytest
 
 from fantadamus.contracts.envelope import BronzeEnvelope
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.core.hashing import content_sha256
 from fantadamus.domains import facts

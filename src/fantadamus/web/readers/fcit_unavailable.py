@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.unavailable import (
+from fantadamus.contracts.availability.unavailable import (
     Banned,
     ClubBans,
     ClubInjuries,

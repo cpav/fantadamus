@@ -1,5 +1,5 @@
 {
-  "contract": "xy.season.PenaltyTakersPayload",
+  "contract": "season.PenaltyTakersPayload",
   "schema": {
     "$defs": {
       "ClubTakers": {

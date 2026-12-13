@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
+from fantadamus.contracts.league import EventRow, LeagueRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import EventRow, LeagueRules
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.outfield import OutfieldInputs
 from fantadamus.engine.rank import Scoring

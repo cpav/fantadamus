@@ -1,5 +1,5 @@
 {
-  "contract": "xy.fixtures.OtherFixturesPayload",
+  "contract": "fixtures.OtherFixturesPayload",
   "schema": {
     "$defs": {
       "Fixture": {

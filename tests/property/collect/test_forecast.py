@@ -13,11 +13,11 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.advice.advisor import Advisor, Facts, load_reading_list, movement
+from fantadamus.contracts.availability.lineups import ProbableLineupPayload
 from fantadamus.contracts.base import Contract
-from fantadamus.contracts.xy.fixtures import FixturesPayload
-from fantadamus.contracts.xy.lineups import ProbableLineupPayload
-from fantadamus.contracts.xy.odds import MatchOddsPayload
-from fantadamus.contracts.xy.season import PenaltyTakersPayload, PlayerSeasonPayload, TeamSeasonPayload
+from fantadamus.contracts.fixtures import FixturesPayload
+from fantadamus.contracts.odds import MatchOddsPayload
+from fantadamus.contracts.season import PenaltyTakersPayload, PlayerSeasonPayload, TeamSeasonPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.availability.silver import LINEUP_VIEWS

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fantadamus.contracts.xy.season import PlayerSeasonPayload, SeasonStatsPayload
+from fantadamus.contracts.season import PlayerSeasonPayload, SeasonStatsPayload
 from tests.roles_data import stats_row
 
 _NEW = ("fantasy_average", "penalties_saved", "red_cards")

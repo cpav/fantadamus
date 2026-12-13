@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from fantadamus.contracts.league import LineupRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import LineupRules
 from fantadamus.engine.lineup import Candidate
 
 FORMATIONS = ["3-4-3", "3-5-2", "4-3-3", "4-4-2", "4-5-1", "5-3-2", "5-4-1"]

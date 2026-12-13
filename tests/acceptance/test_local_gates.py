@@ -30,7 +30,7 @@ from scripts.checks._common import run_command
 from scripts.checks.run_all import STATIC
 
 from fantadamus.contracts.base import SCHEMA_DIR
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 from tests.conftest import Git
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -146,7 +146,7 @@ def test_at13_conventional_commits(tmp_path: Path, message: str, accepted: bool)
 def test_at14_contract_versioning(tmp_path: Path) -> None:
     schemas = tmp_path / "schemas"
     shutil.copytree(SCHEMA_DIR, schemas)
-    fixtures = "xy.fixtures.FixturesPayload.json"
+    fixtures = "fixtures.FixturesPayload.json"
 
     def main_had_a_shirt_field(filename: str) -> str:
         doc = json.loads((SCHEMA_DIR / filename).read_text(encoding="utf-8"))
@@ -161,7 +161,7 @@ def test_at14_contract_versioning(tmp_path: Path) -> None:
     minor = FixturesPayload.schema_document() | {"version": "1.1.0"}
     issues = contracts.version_rules(base, minor, "## FixturesPayload 1.1.0\n")
     assert issues == [
-        "xy.fixtures.FixturesPayload: breaking change needs a major bump (1.0.0 → 1.1.0): $.shirt: removed"
+        "fixtures.FixturesPayload: breaking change needs a major bump (1.0.0 → 1.1.0): $.shirt: removed"
     ]
 
 

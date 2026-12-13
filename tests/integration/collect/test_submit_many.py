@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from fantadamus.contracts.xy.lineups import OutletLineupPayload
+from fantadamus.contracts.availability.lineups import OutletLineupPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.availability.silver import OUTLET_VIEWS

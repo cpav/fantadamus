@@ -24,7 +24,7 @@ from fantadamus.advice.lineup import (
     sources_of,
     squad_at,
 )
-from fantadamus.contracts.xy.league import LineupRules
+from fantadamus.contracts.league import LineupRules
 from fantadamus.domains.calibration import round_frame
 from fantadamus.domains.facts import read_silver
 from fantadamus.domains.fixtures.silver import FIXTURES

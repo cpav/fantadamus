@@ -13,7 +13,7 @@ from scripts.checks.contracts import render
 
 from fantadamus.contracts.base import SCHEMA_DIR, SEMVER_PATTERN, all_contracts
 from fantadamus.contracts.envelope import BronzeEnvelope
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 from fantadamus.core.hashing import content_sha256
 
 PAYLOAD = {
@@ -35,7 +35,7 @@ def test_schema_matches_committed() -> None:
 def test_every_contract_has_a_semantic_version() -> None:
     for contract in all_contracts():
         assert re.fullmatch(SEMVER_PATTERN, contract.__version__), contract.contract_name()
-    assert FixturesPayload.contract_name() == "xy.fixtures.FixturesPayload"
+    assert FixturesPayload.contract_name() == "fixtures.FixturesPayload"
 
 
 def _envelope(**overrides: Any) -> dict[str, Any]:

@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from fantadamus.contracts.availability.lineups import OutletLineupPayload
 from fantadamus.contracts.base import Contract
-from fantadamus.contracts.xy.lineups import OutletLineupPayload
-from fantadamus.contracts.xy.odds import MatchOddsPayload
+from fantadamus.contracts.odds import MatchOddsPayload
 from tests.xy_harness import outlet_lineup, page
 
 

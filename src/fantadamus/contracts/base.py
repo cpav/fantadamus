@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import importlib
 import pkgutil
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict
+
+from fantadamus.core.names import name_key
 
 PACKAGE = __name__.rpartition(".")[0]
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
@@ -60,3 +63,13 @@ def all_contracts() -> list[type[Contract]]:
         if contract.__module__.startswith(PACKAGE + "."):
             found.add(contract)
     return sorted(found, key=lambda contract: contract.contract_name())
+
+
+def once_each(names: Iterable[str], twice: str) -> None:
+    """Raise `twice` (formatted with the first spelling) when two names match ignoring case and accents."""
+    seen: dict[str, str] = {}
+    for name in names:
+        key = name_key(name)
+        if key in seen:
+            raise ValueError(twice.format(name=seen[key]))
+        seen[key] = name
