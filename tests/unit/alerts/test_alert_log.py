@@ -51,4 +51,4 @@ def test_it_lives_under_the_git_ignored_folder() -> None:
 
 def test_fails_on_purpose() -> None:
     """mvp-split-ci AT-4: made to fail in the second half, to see `check` fail on GitHub. Never merged."""
-    assert 1 == 2
+    assert sorted([2, 1]) == [2, 1]
