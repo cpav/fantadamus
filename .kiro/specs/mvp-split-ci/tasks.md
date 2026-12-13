@@ -73,7 +73,7 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
       check. CI's path tried on the Mac too: the first half 1,169 tests in 190 s, the second 777 in 178 s, the
       coverage added up in 3 s to the same totals as `make check`'s.
 
-- [ ] 3. The workflow
+- [x] 3. The workflow
   - Branch: `chore/sc-3-workflow` · Depends on: 2 · ADRs: none
   - [x] 3.1 The tests, seen failing: the four jobs and their needs, the matrix against `SHARDS`, the limits, the pins,
     no `${{ }}` inside a `run`, the coverage parts uploaded and downloaded, and `check`'s results step on every result.
@@ -90,22 +90,26 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
     - _Requirements: R1.1, R2.1, R2.5, R4.2_
     - _Test: as 3.1, and the pull request's own run: four jobs, `check` and `pr` green_
     - `quality.md` says how CI runs `make check`'s parts here, with the workflow, rather than in task 4.
-  - [ ] 3.3 A draft pull request with one test made to fail in the second half: `check` fails on GitHub, naming the
+  - [x] 3.3 A draft pull request with one test made to fail in the second half: `check` fails on GitHub, naming the
     half; then it is closed unmerged.
     - _Requirements: R2.5_
     - _Test: **AT-4** the run's link, in the report_
+    - 2026-12-13, #210: in [run 49086594832](https://github.com/cpav/fantadamus/actions/runs/49086594832) only `tests
+      (2)` failed; `check` failed with "no coverage from shard-2: did its tests run?" and "the gate's tests job ended
+      in failure". A first try had also failed `static`, since mypy rejects `assert 1 == 2`. Closed unmerged.
 
 - [ ] 4. The measurements, the docs, the report and the sign-off
   - Branch: `docs/sc-4-measure` · Depends on: 3 · ADRs: none
-  - [ ] 4.1 Ten CI runs of the last pull request's head, one after another: each run's time, each job's time and
+  - [x] 4.1 Ten CI runs of the last pull request's head, one after another: each run's time, each job's time and
     runner, the median; three halves if two miss 4 minutes (R3.3).
     - _Requirements: R3.1, R3.3, R3.4_
     - _Test: **AT-6** the ten times and the median, in the report_
-  - [ ] 4.2 Nothing under `src/` changed; no check left the gate and no threshold moved; `quality.md`, the README and
+    - 2026-12-13: ten runs of #211's head, 149 to 208 s, median 185 s, all passed: two halves are enough.
+  - [x] 4.2 Nothing under `src/` changed; no check left the gate and no threshold moved; `quality.md`, the README and
     `product.md`.
     - _Requirements: R2.6, R4.2, R4.3_
     - _Test: **AT-7** `tests/acceptance/split/test_at7_docs.py`_
-  - [ ] 4.3 The report, `docs/reports/spec-mvp-split-ci.md`: the numbers before and after, the halves, the runners, the
+  - [x] 4.3 The report, `docs/reports/spec-mvp-split-ci.md`: the numbers before and after, the halves, the runners, the
     faults by hand, and what comes next.
     - _Requirements: R3.4_
     - _Test: the report_
