@@ -48,6 +48,8 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
     disjoint and together the whole's, and every budget test is in one half.
     - _Requirements: R1.2, R1.4_
     - _Test: **AT-1** the counts, in the pull request and the report_
+    - 2026-12-13: 1,932 tests collected whole, 799 in the first half and 1,133 in the second, none in both; all eight
+      budget files in the first. The list's 367 files sum 1,427 s; the halves 713.5 s each.
 
 - [ ] 2. The coverage parts, the groups and the runner's line
   - Branch: `feat/sc-2-parts` · Depends on: 1 · ADRs: none
