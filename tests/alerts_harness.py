@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Any
 
 from fantadamus.lake.alert_log import AlertLog
+from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.league.rules import RulesStore
+from fantadamus.league.squads import SquadStore
 from fantadamus.mcp.advisor import load_reading_list
 from fantadamus.mcp.alerts import Checked, check_alerts
 from fantadamus.mcp.server import make_advisor
@@ -86,6 +88,8 @@ def check(
         here.store,
         rules=RulesStore(here.store.root / "league"),
         log=here.log,
+        squads=SquadStore(here.store.root / "league"),
+        scores=CalibrationStore(here.store.root.parent / "calibration"),
         clubs=CLUBS,
         reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
         user=user,

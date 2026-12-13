@@ -13,6 +13,7 @@ from scripts.checks._common import run_command
 ROOT = Path(__file__).resolve().parents[3]
 MARKED = {
     "tests/property/alerts/test_check.py::test_p1_nothing_outside_the_window",
+    "tests/property/app/test_files.py::test_p1_each_read_gives_what_was_written",  # mvp-app
     "tests/property/collect/test_fetch.py::test_p1_one_request_per_second",
     "tests/property/collect/test_fetch.py::test_p2_robots_never_broken",
     "tests/property/collect/test_forecast.py::test_p6_no_new_facts_no_movement",

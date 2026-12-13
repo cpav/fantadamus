@@ -25,14 +25,13 @@ from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
 from fantadamus.core.clock import Clock
-from fantadamus.core.files import temporary_beside
 from fantadamus.core.urls import host_allowed, url_host
+from fantadamus.lake.files import Files, files_at
 
 ROBOTS_AGENT = "Fantadamus"
 USER_AGENT = (
     f"{ROBOTS_AGENT}/{importlib.metadata.version('fantadamus')} (+https://github.com/cpav/fantadamus)"
 )
-DEFAULT_ROBOTS_CACHE = Path("data/local/collect/robots")
 _BLOCK_STATUSES = {401, 403, 407, 429, 451, 503}
 _REDIRECT_STATUSES = {301, 302, 303, 307, 308}
 _BOT_CHECK_MARKERS = ("captcha", "just a moment", "access denied", "cf-chl")
@@ -119,7 +118,7 @@ class Fetcher:
         monotonic: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         transport: Transport = http_transport,
-        robots_cache: Path = DEFAULT_ROBOTS_CACHE,
+        robots_cache: Path | Files,
         timeout: float = 15.0,
         interval: float = 1.0,
         budget: float | None = None,
@@ -132,7 +131,7 @@ class Fetcher:
         self._clock, self._monotonic, self._sleep = clock, monotonic, sleep
         self._transport, self._cache, self._timeout, self._interval = (
             transport,
-            robots_cache,
+            files_at(robots_cache),
             timeout,
             interval,
         )
@@ -219,8 +218,8 @@ class Fetcher:
         if host in self._robots:
             return self._robots[host]
         today = self._clock().date().isoformat()
-        cached = self._cache / f"{host}.json"
-        status, text = _cached_robots(cached, today)
+        cached = f"{host}.json"
+        status, text = _cached_robots(self._cache.read(cached), today)
         if status is None:
             robots_url = f"{urlsplit(url).scheme}://{urlsplit(url).netloc}/robots.txt"
             try:
@@ -234,12 +233,7 @@ class Fetcher:
             if status >= 500 and status not in _BLOCK_STATUSES:
                 self._unreadable[host] = f"it answered {status}"
             if status and status < 500 and status != 429:  # the site's own answer, not a passing failure
-                self._cache.mkdir(parents=True, exist_ok=True)
-                temporary = temporary_beside(cached)
-                temporary.write_text(
-                    json.dumps({"date": today, "status": status, "text": text}), encoding="utf-8"
-                )
-                temporary.replace(cached)
+                self._cache.write(cached, json.dumps({"date": today, "status": status, "text": text}))
         rules = RobotFileParser()
         if status == 200:
             rules.parse(text.splitlines())
@@ -251,10 +245,12 @@ class Fetcher:
         return rules
 
 
-def _cached_robots(path: Path, today: str) -> tuple[int | None, str]:
+def _cached_robots(cached: str | None, today: str) -> tuple[int | None, str]:
     """Today's stored answer, or none: a damaged file is the same as no file."""
+    if cached is None:
+        return None, ""
     try:
-        entry = json.loads(path.read_text(encoding="utf-8"))
+        entry = json.loads(cached)
         return (entry["status"], entry["text"]) if entry["date"] == today else (None, "")
     except (OSError, ValueError, KeyError, TypeError):
         return None, ""

@@ -121,19 +121,15 @@ def _offline() -> None:
 
 def _server(home: Path, user: str, clock: _Clock) -> Any:
     from fantadamus.cli.__main__ import _clubs
-    from fantadamus.lake.decision_log import DecisionLog
-    from fantadamus.lake.duckdb_store import LakeStore
-    from fantadamus.league.rules import RulesStore
+    from fantadamus.lake.home import Stores
     from fantadamus.mcp.advisor import load_reading_list
     from fantadamus.mcp.server import build_advisor, load_allowed_hosts, load_instructions
     from fantadamus.web.collector import load_collector
 
     return build_advisor(
-        LakeStore(home / "lake"),
+        Stores.at(home),
         allowed_hosts=load_allowed_hosts(ROOT / "config" / "sources.toml"),
         clubs=_clubs(),
-        rules=RulesStore(home / "league"),
-        log=DecisionLog(home / "decisions"),
         reading=load_reading_list(),
         user=user,
         clock=clock,

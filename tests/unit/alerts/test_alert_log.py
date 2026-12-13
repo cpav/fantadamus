@@ -6,7 +6,8 @@ import datetime as dt
 from pathlib import Path
 
 from fantadamus.domains.alerts import Change
-from fantadamus.lake.alert_log import DEFAULT_ROOT, AlertLine, AlertLog
+from fantadamus.lake.alert_log import AlertLine, AlertLog
+from fantadamus.lake.home import DEFAULT_HOME, Stores
 from tests.alerts_data import AT, a_call
 
 
@@ -46,4 +47,4 @@ def test_a_month_per_file(tmp_path: Path) -> None:
 
 
 def test_it_lives_under_the_git_ignored_folder() -> None:
-    assert Path("data/local/alerts") == DEFAULT_ROOT
+    assert Path("data/local/alerts") == Stores.at(DEFAULT_HOME).alerts.root  # by the home (mvp-app task 1)

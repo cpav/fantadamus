@@ -1,8 +1,8 @@
 """The alert log: one JSON line per call compared, appended and never changed (mvp-alerts C5; R3.2, R4.2).
 
-Files are `<root>/<YYYY-MM>.jsonl` by the line's time, under the git-ignored `data/local/`. A `baseline` line
-is a call kept to compare with, nothing sent; an `alert` line is a changed call and what was sent about it.
-"""
+Files are `<root>/<YYYY-MM>.jsonl` by the line's time, under the home's `alerts/` (`lake/home.py`). A
+`baseline` line is a call kept to compare with, nothing sent; an `alert` line is a changed call and what was
+sent about it."""
 
 from __future__ import annotations
 
@@ -13,9 +13,7 @@ from pydantic import BaseModel
 
 from fantadamus.contracts.types import UtcDatetime
 from fantadamus.domains.alerts import Call, Change
-from fantadamus.lake.jsonl import read_lines
-
-DEFAULT_ROOT = Path("data/local/alerts")
+from fantadamus.lake.files import Files, JsonlLog, LocalFiles
 
 
 class AlertLine(BaseModel):
@@ -36,15 +34,12 @@ class AlertLine(BaseModel):
 
 
 class AlertLog:
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path, files: Files | None = None) -> None:
         self.root = root
+        self._log = JsonlLog(files or LocalFiles(root), AlertLine, lambda line: line.logged_at)
 
     def append(self, line: AlertLine) -> Path:
-        path = self.root / f"{line.logged_at:%Y-%m}.jsonl"
-        self.root.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as log:
-            log.write(line.model_dump_json() + "\n")
-        return path
+        return self.root / self._log.append(line)
 
     def read(self) -> list[AlertLine]:
-        return read_lines(self.root, AlertLine)
+        return self._log.read()

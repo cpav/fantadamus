@@ -1,8 +1,7 @@
 """The decision log: one JSON line per answer, appended and never changed (design C12; R14, method §A8).
 
-Files are `<root>/<YYYY-MM>.jsonl` by the answer's as-of month, under the git-ignored `data/local/`. Nothing
-here opens a file except to append to it or read it.
-"""
+Files are `<root>/<YYYY-MM>.jsonl` by the answer's as-of month, under the home's `decisions/`
+(`lake/home.py`), through `JsonlLog`."""
 
 from __future__ import annotations
 
@@ -12,10 +11,8 @@ from typing import Literal
 from pydantic import BaseModel
 
 from fantadamus.contracts.types import UtcDatetime
-from fantadamus.lake.jsonl import read_lines
+from fantadamus.lake.files import Files, JsonlLog, LocalFiles
 from fantadamus.league.rules import StoredRules
-
-DEFAULT_ROOT = Path("data/local/decisions")
 
 
 class LoggedPlayer(BaseModel):
@@ -76,15 +73,12 @@ class Decision(BaseModel):
 
 
 class DecisionLog:
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path, files: Files | None = None) -> None:
         self.root = root
+        self._log = JsonlLog(files or LocalFiles(root), Decision, lambda decision: decision.as_of)
 
     def append(self, decision: Decision) -> Path:
-        path = self.root / f"{decision.as_of:%Y-%m}.jsonl"
-        self.root.mkdir(parents=True, exist_ok=True)
-        with path.open("a", encoding="utf-8") as log:
-            log.write(decision.model_dump_json() + "\n")
-        return path
+        return self.root / self._log.append(decision)
 
     def read(self) -> list[Decision]:
-        return read_lines(self.root, Decision)
+        return self._log.read()

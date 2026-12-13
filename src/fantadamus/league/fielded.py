@@ -1,8 +1,7 @@
 """What each user really fielded in a round, kept privately beside their squads (mvp-review design C4; R1).
 
-One JSON file per pseudonymous user under the git-ignored `data/local/league/`. A fielded lineup says what a
-named team did, so it never reaches the repository, fixtures or committed logs.
-"""
+One JSON file per pseudonymous user under the home's `league/` (`lake/home.py`). A fielded lineup says what a
+named team did, so it never reaches the repository, fixtures or committed logs."""
 
 from __future__ import annotations
 
@@ -15,11 +14,11 @@ from pydantic import BaseModel
 
 from fantadamus.contracts.types import UtcDatetime
 from fantadamus.contracts.xy.league import LineupRules
-from fantadamus.core.files import temporary_beside
 from fantadamus.core.names import name_key
 from fantadamus.domains.players.resolve import KnownPlayer, resolve
 from fantadamus.domains.review import Advice, Picked, formation_of
-from fantadamus.league.rules import DEFAULT_ROOT, user_file
+from fantadamus.lake.files import Files, LocalFiles
+from fantadamus.league.rules import user_file
 from fantadamus.league.squads import StoredSquad
 
 ELEVEN = 11
@@ -59,17 +58,13 @@ def _key(team: str, round: int) -> str:
 
 
 class FieldedStore:
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path, files: Files | None = None) -> None:
         self.root = root
-
-    def _path(self, user: str) -> Path:
-        return user_file(self.root, user, "-fielded.json")
+        self.files = files or LocalFiles(root)
 
     def _read(self, user: str) -> _Fielded:
-        path = self._path(user)
-        return (
-            _Fielded.model_validate_json(path.read_text(encoding="utf-8")) if path.is_file() else _Fielded()
-        )
+        text = self.files.read(user_file(user, "-fielded.json"))
+        return _Fielded() if text is None else _Fielded.model_validate_json(text)
 
     def get(self, user: str, team: str, round: int) -> FieldedLineup | None:
         return self._read(user).lineups.get(_key(team, round))
@@ -78,11 +73,7 @@ class FieldedStore:
         """Store it, replacing what the user said before for the same team and round."""
         fielded = self._read(user)
         fielded.lineups[_key(lineup.team, lineup.round)] = lineup
-        path = self._path(user)
-        self.root.mkdir(parents=True, exist_ok=True)
-        temporary = temporary_beside(path)
-        temporary.write_text(fielded.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        self.files.write(user_file(user, "-fielded.json"), fielded.model_dump_json(indent=2) + "\n")
         return lineup
 
 

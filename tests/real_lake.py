@@ -106,6 +106,8 @@ def ask(question: Question, home: Path, user: str) -> Any:
         lake,
         rules=rules,
         log=log,
+        squads=SquadStore(rules.root),
+        scores=CalibrationStore(lake.root.parent / "calibration"),
         clubs=_clubs(),
         reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
         user=user,

@@ -274,13 +274,13 @@ def register(
     server: MCPServer,
     advisor: Advisor,
     squads: SquadStore,
+    fielded: FieldedStore,
     calibrator: Calibrator,
     reviews: ReviewLog,
     *,
     rounds: int = SIMULATIONS,
 ) -> None:
     """Add `review_round` to `server`."""
-    fielded = FieldedStore(squads.root)
 
     @server.tool(
         description="After a round, review the user's lineup: what they fielded against the advice, each "

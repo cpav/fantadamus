@@ -44,7 +44,7 @@ def scheduled(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any]
 
 
 def _collect(tmp_path: Path) -> int:
-    return cli.main(["collect", "--due", "--lake", str(tmp_path / "local" / "lake"), "--user", "user-1"])
+    return cli.main(["collect", "--due", "--home", str(tmp_path / "local"), "--user", "user-1"])
 
 
 def test_the_check_runs_after_a_run_that_stored(
@@ -110,13 +110,13 @@ def test_the_log_printed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> 
         "reason": "osascript took more than 5 seconds",
     }
     log.append(AlertLine.model_validate(kept | sent))
-    assert cli.main(["alerts", "--lake", str(tmp_path / "local" / "lake")]) == 0
+    assert cli.main(["alerts", "--home", str(tmp_path / "local")]) == 0
     assert capsys.readouterr().out.splitlines() == [
         "2026-11-21 08:00 UTC, round 12: call kept to compare with (no lineup was told this round)",
         "2026-11-21 11:00 UTC, round 12: Official lineup out. Start Costa instead of Bianchi. "
         "(not shown: osascript took more than 5 seconds)",
     ]
-    assert cli.main(["alerts", "--lake", str(tmp_path / "elsewhere" / "lake")]) == 0
+    assert cli.main(["alerts", "--home", str(tmp_path / "elsewhere")]) == 0
     assert "No alert yet" in capsys.readouterr().out
 
 

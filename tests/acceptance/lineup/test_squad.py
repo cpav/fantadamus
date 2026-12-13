@@ -11,7 +11,8 @@ import pytest
 
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.league.rules import CLASSIC, DEFAULT_ROOT
+from fantadamus.lake.home import DEFAULT_HOME, Stores
+from fantadamus.league.rules import CLASSIC
 from fantadamus.league.squads import SquadStore
 from tests.collect_harness import HTML, STATS_ROUTE, local_site, round_collector
 from tests.collect_pages import stats_page
@@ -143,4 +144,4 @@ async def test_at7_without_any_player_it_says_what_to_read(tmp_path: Path) -> No
 
 
 def test_at7_squads_sit_in_the_private_folder() -> None:
-    assert Path("data/local/league") == DEFAULT_ROOT
+    assert Path("data/local/league") == Stores.at(DEFAULT_HOME).squads.root  # by the home (mvp-app task 1)

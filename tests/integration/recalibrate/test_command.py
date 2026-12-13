@@ -34,7 +34,7 @@ async def test_recalibrate_on_invented_rounds(
         assert here.scores.calibration_set(10) is not None
         monkeypatch.setattr(cli, "_scores", lambda _: here.scores)
         capsys.readouterr()
-        assert cli.main(["recalibrate", "--lake", str(here.store.root)]) == 0
+        assert cli.main(["recalibrate", "--home", str(here.store.root.parent)]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].endswith("on round 10")
     assert "START_MAP: not proposed: below its minimum sample: 56 of 300" in lines

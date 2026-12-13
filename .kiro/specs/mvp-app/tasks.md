@@ -21,24 +21,27 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
 
 ## Tasks
 
-- [ ] 1. Files, the home and the answers' script
+- [x] 1. Files, the home and the answers' script
   - Branch: `refactor/ap-1-files-home` · Depends on: none · ADRs: none
-  - [ ] 1.1 This spec becomes the current one. The answers' script, `scripts/tools/answers.py` (`record`, `compare`),
+  - [x] 1.1 This spec becomes the current one. The answers' script, `scripts/tools/answers.py` (`record`, `compare`),
     with its tests on synthetic answers: counts, the first differing field's path, the one allowed field; then the
     "before" recorded on a copy of the owner's home.
     - _Requirements: R8.1, R9.1_
     - _Test: `tests/unit/app/test_answers.py`; `tests/unit/checks/test_task_check.py` (the current spec)_
-  - [ ] 1.2 `Files`, `LocalFiles`, `JsonFile`, `JsonlLog`; the rules, squads, fielded lineups, calibration store, the
+    - 2026-12-13: 130 answers on a copy of the owner's home (75 outlooks, 30 cards, 12 comparisons, 3 lineups, 3
+      overviews, 2 reviews, 5 calibration reports), in under two minutes; two recordings of the same code identical.
+  - [x] 1.2 `Files`, `LocalFiles`, `JsonFile`, `JsonlLog`; the rules, squads, fielded lineups, calibration store, the
     four logs and the robots cache on them, each keeping its methods, names, places and formats.
     - _Requirements: R1.1, R1.2, R1.3_
     - _Test: **P1** `tests/property/app/test_files.py`; **AT-1** `tests/unit/app/test_files.py`,
       `tests/acceptance/app/test_at1_files.py::test_at1_no_module_but_files_opens_a_private_file`_
-  - [ ] 1.3 `Stores.at(home)`, `DEFAULT_HOME`, and `--home` in place of `--lake` for every command.
+  - [x] 1.3 `Stores.at(home)`, `DEFAULT_HOME`, and `--home` in place of `--lake` for every command.
     - _Requirements: R2.1, R2.2, R2.3_
     - _Test: **AT-2** `tests/acceptance/app/test_at2_home.py`_
-  - [ ] 1.4 The answers compared, before and after.
+  - [x] 1.4 The answers compared, before and after.
     - _Requirements: R8.1, R8.2_
     - _Test: **AT-9** the counts, in the pull request_
+    - 2026-12-13: 130 of 130 answers identical, before (`main`) and after, on fresh copies of the owner's home.
 
 - [ ] 2. The application, wired once
   - Branch: `refactor/ap-2-app` · Depends on: 1 · ADRs: none

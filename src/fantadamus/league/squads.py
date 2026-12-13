@@ -1,8 +1,7 @@
 """Each user's squads, kept privately, by team name (mvp-lineup design C3; R1).
 
-One JSON file per pseudonymous user under the git-ignored `data/local/league/`. Team names and rosters are
-personal data about league members, so they never reach the repository, fixtures or committed logs.
-"""
+One JSON file per pseudonymous user under the home's `league/` (`lake/home.py`). Team names and rosters are
+personal data about league members, so they never reach the repository, fixtures or committed logs."""
 
 from __future__ import annotations
 
@@ -17,10 +16,10 @@ from pydantic import BaseModel
 from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.contracts.xy.league import formation_lines
 from fantadamus.core.clubs import Clubs, UnknownClubError
-from fantadamus.core.files import temporary_beside
 from fantadamus.core.names import name_key
 from fantadamus.domains.players.resolve import KnownPlayer, resolve
-from fantadamus.league.rules import DEFAULT_ROOT, user_file
+from fantadamus.lake.files import Files, LocalFiles
+from fantadamus.league.rules import user_file
 
 MINE = "mine"
 """The user's own squad; any other name is a league-mate's (R1.5)."""
@@ -53,15 +52,13 @@ def _team_key(team: str) -> str:
 
 
 class SquadStore:
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path, files: Files | None = None) -> None:
         self.root = root
-
-    def _path(self, user: str) -> Path:
-        return user_file(self.root, user, "-squads.json")
+        self.files = files or LocalFiles(root)
 
     def _read(self, user: str) -> _Squads:
-        path = self._path(user)
-        return _Squads.model_validate_json(path.read_text(encoding="utf-8")) if path.is_file() else _Squads()
+        text = self.files.read(user_file(user, "-squads.json"))
+        return _Squads() if text is None else _Squads.model_validate_json(text)
 
     def get(self, user: str, team: str = MINE) -> StoredSquad | None:
         return self._read(user).teams.get(_team_key(team))
@@ -71,11 +68,7 @@ class SquadStore:
         squads = self._read(user)
         stored = StoredSquad(team=team, saved_at=at, players=list(players))
         squads.teams[_team_key(team)] = stored
-        path = self._path(user)
-        self.root.mkdir(parents=True, exist_ok=True)
-        temporary = temporary_beside(path)
-        temporary.write_text(squads.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        self.files.write(user_file(user, "-squads.json"), squads.model_dump_json(indent=2) + "\n")
         return stored
 
 
@@ -83,8 +76,8 @@ class SquadMatch(BaseModel):
     players: list[KnownPlayer]
     """Everyone, by ID; or nobody, if any name failed (R1.2)."""
     unresolved: dict[str, list[KnownPlayer]]
-    """Each name that failed, with the players it could be: none if nobody matched, one if he's listed
-    twice."""
+    """Each name that failed, with the players it could be: none if nobody matched, one if he's listed twice.
+    """
 
 
 def match_squad(names: Iterable[str], known: Sequence[KnownPlayer], clubs: Clubs) -> SquadMatch:

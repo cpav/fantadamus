@@ -20,7 +20,7 @@ def test_serve_runs_the_server_on_stdio(monkeypatch: pytest.MonkeyPatch, tmp_pat
         seen["tools"] = sorted(tool.name for tool in asyncio.run(self.list_tools()))
 
     monkeypatch.setattr(MCPServer, "run", fake_run)
-    assert cli.main(["serve", "--lake", str(tmp_path / "lake"), "--user", "user-1"]) == 0
+    assert cli.main(["serve", "--home", str(tmp_path), "--user", "user-1"]) == 0
     assert seen == {
         "transport": "stdio",
         "tools": [

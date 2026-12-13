@@ -68,6 +68,12 @@ class JsonlLog[M: BaseModel]:   # append(model) -> str, into "<folder>/<YYYY-MM>
   keep no file code: each is a `JsonlLog` of its model, with its queries on top. The `lake/jsonl.py` reader goes into
   `JsonlLog`.
 - The fetcher's robots cache goes through `Files` as well.
+- *As built in task 1, 2026-12-13:* each store takes its folder, as its tests build it, or `Files` for the S3
+  version (`files_at`); the logs keep returning their file's path, which three tests read. `lake/jsonl.py` stays as
+  the one reader behind `JsonlLog`, reading through `Files` and parsing a file again only when its text changes, so
+  that its tests keep their claims; `temporary_beside` stays in `core/files.py`, which the lake's Parquet writes use
+  too. `make_advisor` takes every store it needs instead of working one out from another's folder, and the review
+  tool is given the fielded store.
 - **The rule, checked by a test** (AT-1): outside `lake/files.py`, no module under `src/` calls `open(`,
   `.write_text(`, `.read_text(`, `.rename(`, `.replace(` or `temporary_beside` on a private file. The lake's Parquet,
   the reading list and the configuration are read where they are today; the test names them as the exceptions.
@@ -77,16 +83,24 @@ class JsonlLog[M: BaseModel]:   # append(model) -> str, into "<folder>/<YYYY-MM>
 `lake/home.py`:
 
 ```python
-DEFAULT_HOME = ROOT / "data" / "local"      # the only place outside lake/files.py that names it
+DEFAULT_HOME = ROOT / "data" / "local"  # the only place outside lake/files.py that names it
+
 
 @dataclass(frozen=True)
 class Stores:
-    lake: LakeStore; rules: RulesStore; squads: SquadStore; fielded: FieldedStore
-    decisions: DecisionLog; collect_log: CollectLog; reviews: ReviewLog; alerts: AlertLog
-    calibration: CalibrationStore; files: Files          # the robots cache is files' "collect/robots/"
+    lake: LakeStore
+    rules: RulesStore
+    squads: SquadStore
+    fielded: FieldedStore
+    decisions: DecisionLog
+    collect_log: CollectLog
+    reviews: ReviewLog
+    alerts: AlertLog
+    calibration: CalibrationStore
+    files: Files  # the robots cache is files' "collect/robots/"
 
     @classmethod
-    def at(cls, home: Path) -> Stores: ...               # every folder as today: lake/, league/, collect/, …
+    def at(cls, home: Path) -> Stores: ...  # every folder as today: lake/, league/, collect/, …
 ```
 
 - `fantadamus serve`, `collect`, `alerts`, `calibrate`, `recalibrate` and `rebuild` take `--home` (default
@@ -175,15 +189,25 @@ def register_tools(server: MCPServer, app: App, user_of: Callable[[Context], str
 ```python
 @dataclass(frozen=True)
 class FactSpec:
-    name: Fact; domains: tuple[Domain, ...]; fresh_hours: float; fresh_near_match_hours: float | None
-    cadence: Cadence; submit: SubmitSpec | None          # the submit tool's name and description
+    name: Fact
+    domains: tuple[Domain, ...]
+    fresh_hours: float
+    fresh_near_match_hours: float | None
+    cadence: Cadence
+    submit: SubmitSpec | None  # the submit tool's name and description
+
 
 @dataclass(frozen=True)
 class PageSpec:
-    kind: PageKind; config_key: str; name: str; facts: tuple[Fact, ...]
-    read: Callable[[str, Clubs], Read[Any]]              # every reader returns Read[P]: payloads and problems
+    kind: PageKind
+    config_key: str
+    name: str
+    facts: tuple[Fact, ...]
+    read: Callable[[str, Clubs], Read[Any]]  # every reader returns Read[P]: payloads and problems
 
-FACTS: tuple[FactSpec, ...]; PAGES: tuple[PageSpec, ...]
+
+FACTS: tuple[FactSpec, ...]
+PAGES: tuple[PageSpec, ...]
 ```
 
 - `engine/constants.py`'s two freshness tables, `web/cadence.py`'s cadence tables, `domains/freshness.py`'s `Fact`,

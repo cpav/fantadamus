@@ -21,6 +21,7 @@ from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.lake.review_log import ReviewLog
+from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import CLASSIC, RulesStore
 from fantadamus.league.squads import SquadStore
 from fantadamus.mcp.advisor import Advisor, load_reading_list
@@ -104,8 +105,9 @@ async def tools(
     squad.register(server, advisor, squads)
     lineup_tool.register(server, advisor, squads, rounds=lineup_rounds)
     cards.register(server, advisor, squads)
+    fielded = FieldedStore(store.root / "league")
     review.register(
-        server, advisor, squads, calibrator, ReviewLog(store.root / "reviews"), rounds=lineup_rounds
+        server, advisor, squads, fielded, calibrator, ReviewLog(store.root / "reviews"), rounds=lineup_rounds
     )
     async with Client(server) as client:
         yield client
