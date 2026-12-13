@@ -1,6 +1,6 @@
 # Design Document: `mvp-split-ci` (Phase 3, second spec)
 
-Status: **Draft, for the owner's approval** · From the approved [requirements](requirements.md) (2026-12-13, the
+Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start them all") · From the approved [requirements](requirements.md) (2026-12-13, the
 5-minute budget kept) · Research: the code on `main`, the suite's time per file from one run on the owner's Mac, the
 suite collected and timed, and the coverage of two partial runs written apart and added up, all on 2026-12-13
 
