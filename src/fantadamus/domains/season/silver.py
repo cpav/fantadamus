@@ -116,7 +116,7 @@ PLAYER_SEASONS = Domain(
     PlayerSeasonPayload,
     PlayerSeasonRow,
     _player_rows,
-    Table.of("player_seasons", PlayerSeasonRow),
+    Table.of("player_season", PlayerSeasonRow),
     newest_by=("player_id",),
 )
 SEASON_STATS = Domain(
@@ -132,7 +132,7 @@ TEAM_SEASONS = Domain(
     TeamSeasonPayload,
     TeamSeasonRow,
     _team_rows,
-    Table.of("team_seasons", TeamSeasonRow),
+    Table.of("team_season", TeamSeasonRow),
 )
 PENALTY_TAKERS = Domain(
     "penalty_takers",

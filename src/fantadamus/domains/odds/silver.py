@@ -54,6 +54,6 @@ ODDS = Domain(
     MatchOddsPayload,
     OddsRow,
     _rows,
-    Table.of("odds", OddsRow),
+    Table.of("match_odds", OddsRow),
     newest_by=("home", "away", "bookmaker"),
 )

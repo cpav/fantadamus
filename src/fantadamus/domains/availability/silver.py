@@ -99,11 +99,11 @@ LINEUP_VIEWS = Domain(
     ProbableLineupPayload,
     LineupViewRow,
     _probable_rows,
-    Table.of("lineup_views", LineupViewRow),
+    Table.of("probable_lineups", LineupViewRow),
     newest_by=("home", "away", "outlet"),
 )
 OFFICIAL_LINEUPS = Domain(
-    "official_lineup",
+    "official_lineups",
     OfficialLineupPayload,
     OfficialLineupRow,
     _official_rows,
@@ -156,11 +156,11 @@ def _outlet_rows(payload: OutletLineupPayload, clubs: Clubs, source: Source) -> 
 
 
 OUTLET_VIEWS = Domain(
-    "outlet_lineup",
+    "outlet_lineups",
     OutletLineupPayload,
     OutletViewRow,
     _outlet_rows,
-    Table.of("outlet_views", OutletViewRow),
+    Table.of("outlet_lineups", OutletViewRow),
     newest_by=("home", "away", "outlet"),
 )
 

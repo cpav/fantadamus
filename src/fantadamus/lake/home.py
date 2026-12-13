@@ -16,6 +16,7 @@ from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.lake.files import Files, LocalFiles
+from fantadamus.lake.migrate import migrate
 from fantadamus.lake.review_log import ReviewLog
 from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import RulesStore
@@ -43,6 +44,8 @@ class Stores:
 
     @classmethod
     def at(cls, home: Path) -> Stores:
+        """Every store of `home`, its lake moved to one name per fact first if it's in the old layout."""
+        migrate(home / "lake")
         league = home / "league"
         return cls(
             home=home,

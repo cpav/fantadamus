@@ -16,6 +16,7 @@ ALLOWED: dict[str, set[str] | None] = {
     "lake/files.py": None,  # the private files themselves
     "core/files.py": None,  # `temporary_beside`, for the files and the lake
     "lake/duckdb_store.py": None,  # the lake's Parquet, which keeps its own store (design C1)
+    "lake/migrate.py": None,  # the lake's folders, moved once to one name per fact (design C9)
     "cli/__main__.py": READS_CONFIG,  # config/clubs.toml
     "cli/notify.py": READS_CONFIG,  # the notification settings
     "mcp/server.py": READS_CONFIG,  # config/sources.toml and the agent prompt
