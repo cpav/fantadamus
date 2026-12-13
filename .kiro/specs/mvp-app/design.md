@@ -77,16 +77,24 @@ class JsonlLog[M: BaseModel]:   # append(model) -> str, into "<folder>/<YYYY-MM>
 `lake/home.py`:
 
 ```python
-DEFAULT_HOME = ROOT / "data" / "local"      # the only place outside lake/files.py that names it
+DEFAULT_HOME = ROOT / "data" / "local"  # the only place outside lake/files.py that names it
+
 
 @dataclass(frozen=True)
 class Stores:
-    lake: LakeStore; rules: RulesStore; squads: SquadStore; fielded: FieldedStore
-    decisions: DecisionLog; collect_log: CollectLog; reviews: ReviewLog; alerts: AlertLog
-    calibration: CalibrationStore; files: Files          # the robots cache is files' "collect/robots/"
+    lake: LakeStore
+    rules: RulesStore
+    squads: SquadStore
+    fielded: FieldedStore
+    decisions: DecisionLog
+    collect_log: CollectLog
+    reviews: ReviewLog
+    alerts: AlertLog
+    calibration: CalibrationStore
+    files: Files  # the robots cache is files' "collect/robots/"
 
     @classmethod
-    def at(cls, home: Path) -> Stores: ...               # every folder as today: lake/, league/, collect/, …
+    def at(cls, home: Path) -> Stores: ...  # every folder as today: lake/, league/, collect/, …
 ```
 
 - `fantadamus serve`, `collect`, `alerts`, `calibrate`, `recalibrate` and `rebuild` take `--home` (default
@@ -175,15 +183,25 @@ def register_tools(server: MCPServer, app: App, user_of: Callable[[Context], str
 ```python
 @dataclass(frozen=True)
 class FactSpec:
-    name: Fact; domains: tuple[Domain, ...]; fresh_hours: float; fresh_near_match_hours: float | None
-    cadence: Cadence; submit: SubmitSpec | None          # the submit tool's name and description
+    name: Fact
+    domains: tuple[Domain, ...]
+    fresh_hours: float
+    fresh_near_match_hours: float | None
+    cadence: Cadence
+    submit: SubmitSpec | None  # the submit tool's name and description
+
 
 @dataclass(frozen=True)
 class PageSpec:
-    kind: PageKind; config_key: str; name: str; facts: tuple[Fact, ...]
-    read: Callable[[str, Clubs], Read[Any]]              # every reader returns Read[P]: payloads and problems
+    kind: PageKind
+    config_key: str
+    name: str
+    facts: tuple[Fact, ...]
+    read: Callable[[str, Clubs], Read[Any]]  # every reader returns Read[P]: payloads and problems
 
-FACTS: tuple[FactSpec, ...]; PAGES: tuple[PageSpec, ...]
+
+FACTS: tuple[FactSpec, ...]
+PAGES: tuple[PageSpec, ...]
 ```
 
 - `engine/constants.py`'s two freshness tables, `web/cadence.py`'s cadence tables, `domains/freshness.py`'s `Fact`,
