@@ -16,8 +16,10 @@ from dataclasses import dataclass
 from pydantic import ValidationError
 
 from fantadamus.contracts.xy.season import TeamRow, TeamSeasonPayload
+from fantadamus.domains.facts import Submission
+from fantadamus.domains.season.silver import TEAM_SEASONS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError
 
 TITLE = "classifica"
 COLUMNS = {
@@ -36,6 +38,10 @@ FORM = ("form", "Forma")
 class TableFacts:
     payload: TeamSeasonPayload
     problems: list[str]
+
+    def submissions(self) -> Submissions:
+        """The table's one read, ready to store (mvp-cards C1)."""
+        return {TEAM_SEASONS: [Submission(self.payload)]}
 
 
 def _headed(table: Element) -> bool:

@@ -26,8 +26,10 @@ from fantadamus.contracts.xy.unavailable import (
     Injury,
     SuspensionsPayload,
 )
+from fantadamus.domains.availability.silver import INJURIES, SUSPENSIONS
+from fantadamus.domains.facts import Submission
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError
 from fantadamus.web.readers.injury_rules import back_of, banned_rounds, body_part_of, kind_of
 
 INJURED_TITLE = "infortunati"
@@ -39,11 +41,19 @@ class InjuriesFacts:
     payload: InjuriesPayload
     problems: list[str]
 
+    def submissions(self) -> Submissions:
+        """The injured page's one read, ready to store (mvp-sources C4)."""
+        return {INJURIES: [Submission(self.payload)]}
+
 
 @dataclass(frozen=True)
 class SuspensionsFacts:
     payload: SuspensionsPayload
     problems: list[str]
+
+    def submissions(self) -> Submissions:
+        """The suspended page's one read, ready to store (mvp-sources C4)."""
+        return {SUSPENSIONS: [Submission(self.payload)]}
 
 
 def _cards(html: str, title: str, page: str) -> list[tuple[str, Element]]:

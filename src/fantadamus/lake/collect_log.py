@@ -18,8 +18,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import get_args
 
+from fantadamus.domains.registry import PageKind
 from fantadamus.lake.files import Files, JsonlLog, LocalFiles
-from fantadamus.web.collector import CollectReport, Outcome, PageKind, PageReport
+from fantadamus.web.collector import CollectReport, Outcome, PageReport
 
 WORKED = {"stored", "unchanged"}
 """A read that gave facts, whether or not they were new."""

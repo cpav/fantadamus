@@ -21,7 +21,9 @@ from zoneinfo import ZoneInfo
 from pydantic import ValidationError
 
 from fantadamus.contracts.xy.fixtures import Competition, Fixture, OtherFixturesPayload
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.domains.facts import Submission
+from fantadamus.domains.fixtures.silver import OTHER_FIXTURES
+from fantadamus.web.readers import Submissions, UnreadablePageError
 
 ROME = ZoneInfo("Europe/Rome")
 TITLES: dict[str, Competition] = {
@@ -69,6 +71,10 @@ _LINK = re.compile(r"\[\[([^\[\]|]+)(?:\|([^\[\]]+))?\]\]")
 class OtherFixturesFacts:
     payload: OtherFixturesPayload
     problems: list[str]
+
+    def submissions(self) -> Submissions:
+        """A competition's page, ready to store (mvp-sources C2)."""
+        return {OTHER_FIXTURES: [Submission(self.payload)]}
 
 
 def competition_of(url: str) -> Competition:

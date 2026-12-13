@@ -33,8 +33,12 @@ from fantadamus.contracts.xy.lineups import (
 )
 from fantadamus.contracts.xy.odds import MatchOddsPayload
 from fantadamus.core.names import name_key
+from fantadamus.domains.availability.silver import OFFICIAL_LINEUPS, OUTLET_VIEWS
+from fantadamus.domains.facts import Submission
+from fantadamus.domains.fixtures.silver import FIXTURES
+from fantadamus.domains.odds.silver import ODDS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError
 
 BOOKMAKER = "Fantacalcio-Online"
 OUTLETS = ("Fantacalcio.it", "Gazzetta", "SOS Fanta", "Sky")
@@ -81,6 +85,15 @@ class RoundFacts:
     outlets: list[OutletLineupPayload]
     officials: list[OfficialLineupPayload]
     problems: list[str]  # payloads that failed their contract, left out (design, error handling)
+
+    def submissions(self) -> Submissions:
+        """Each kind of fact the round page gave, ready to store."""
+        return {
+            FIXTURES: [Submission(self.fixtures)],
+            ODDS: [Submission(odds.payload, odds.published_at) for odds in self.odds],
+            OUTLET_VIEWS: [Submission(view) for view in self.outlets],
+            OFFICIAL_LINEUPS: [Submission(official) for official in self.officials],
+        }
 
 
 @dataclass
