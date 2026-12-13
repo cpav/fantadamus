@@ -20,7 +20,7 @@ from fantadamus.contracts.xy.season import (
     TeamSeasonPayload,
 )
 from fantadamus.core.clubs import Clubs
-from fantadamus.domains.facts import PROVENANCE_COLUMNS, Domain, SilverRow, Source, read_silver
+from fantadamus.domains.facts import Domain, SilverRow, Source, read_silver
 from fantadamus.lake.duckdb_store import LakeStore, Table
 
 
@@ -111,23 +111,12 @@ def _taker_rows(payload: PenaltyTakersPayload, clubs: Clubs, source: Source) -> 
     return rows
 
 
-_SEASON_COLUMNS = (
-    "player_id BIGINT, name VARCHAR, club VARCHAR, role VARCHAR, mantra_role VARCHAR, appearances BIGINT, "
-    "rated_appearances BIGINT, average_rating DOUBLE, goals BIGINT, assists BIGINT, yellow_cards BIGINT, "
-    "penalties_scored BIGINT, penalties_taken BIGINT, goals_conceded BIGINT, fantasy_average DOUBLE, "
-    "penalties_saved BIGINT, red_cards BIGINT"
-)
-
-
 PLAYER_SEASONS = Domain(
     "player_season",
     PlayerSeasonPayload,
     PlayerSeasonRow,
     _player_rows,
-    Table(
-        "player_seasons",
-        f"CREATE TEMP TABLE player_seasons ({PROVENANCE_COLUMNS}, {_SEASON_COLUMNS})",
-    ),
+    Table.of("player_seasons", PlayerSeasonRow),
     newest_by=("player_id",),
 )
 SEASON_STATS = Domain(
@@ -135,10 +124,7 @@ SEASON_STATS = Domain(
     SeasonStatsPayload,
     PlayerSeasonRow,
     _stats_rows,
-    Table(
-        "season_stats",
-        f"CREATE TEMP TABLE season_stats ({PROVENANCE_COLUMNS}, {_SEASON_COLUMNS})",
-    ),
+    Table.of("season_stats", PlayerSeasonRow),
     newest_by=("player_id",),
 )
 TEAM_SEASONS = Domain(
@@ -146,21 +132,14 @@ TEAM_SEASONS = Domain(
     TeamSeasonPayload,
     TeamSeasonRow,
     _team_rows,
-    Table(
-        "team_seasons",
-        f"CREATE TEMP TABLE team_seasons ({PROVENANCE_COLUMNS}, club VARCHAR, played BIGINT, "
-        "goals_for BIGINT, goals_against BIGINT, wins BIGINT, draws BIGINT, losses BIGINT, form VARCHAR)",
-    ),
+    Table.of("team_seasons", TeamSeasonRow),
 )
 PENALTY_TAKERS = Domain(
     "penalty_takers",
     PenaltyTakersPayload,
     PenaltyTakerRow,
     _taker_rows,
-    Table(
-        "penalty_takers",
-        f"CREATE TEMP TABLE penalty_takers ({PROVENANCE_COLUMNS}, club VARCHAR, rank BIGINT, name VARCHAR)",
-    ),
+    Table.of("penalty_takers", PenaltyTakerRow),
 )
 
 

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from fantadamus.contracts.xy.ratings import RatingsPayload
 from fantadamus.core.clubs import Clubs
-from fantadamus.domains.facts import PROVENANCE_COLUMNS, Domain, SilverRow, Source
+from fantadamus.domains.facts import Domain, SilverRow, Source
 from fantadamus.lake.duckdb_store import Table
 
 
@@ -58,12 +58,7 @@ MATCH_RATINGS = Domain(
     RatingsPayload,
     MatchRatingRow,
     _rows,
-    Table(
-        "match_ratings",
-        f"CREATE TEMP TABLE match_ratings ({PROVENANCE_COLUMNS}, round BIGINT, home VARCHAR, away VARCHAR, "
-        "club VARCHAR, name VARCHAR, role VARCHAR, came_on BOOLEAN, minutes BIGINT, desk VARCHAR, "
-        "rating DOUBLE, goals BIGINT, home_goals BIGINT, away_goals BIGINT)",
-    ),
+    Table.of("match_ratings", MatchRatingRow),
     rows_version=2,
 )
 """`RatingsPayload`: a round's base ratings from the Fantacalcio.it, Roma and Torino desks."""
