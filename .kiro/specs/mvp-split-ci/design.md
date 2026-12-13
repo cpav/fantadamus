@@ -66,9 +66,13 @@ Measured on the owner's Mac (2026-12-13):
 
 ### C2. The times and their refresh (R1.3, R1.5)
 
-- **`make shard-times`** runs the tests as `make check` does, with `--junitxml` into a temporary file, then `python -m
-  scripts.checks.shards times <file>`, which sums each file's tests from the record and writes `tests/shard_times.json`
-  (R1.5's one command). It runs on the owner's Mac; CI's runners are faster or slower in proportion, not in order.
+- **`make shard-times`** (`python -m scripts.checks.shards measure`) runs the tests as `make check` does, with
+  `--record-shard-times` into a temporary file, and writes `tests/shard_times.json` only if they all pass (R1.5's one
+  command). The plugin sums each file's setup, call and teardown as the reports reach the controller, and names the
+  files whose tests use `timings`; the list keeps both. The run leaves out AT-2's balance test, which checks the list it
+  writes. It runs on the owner's Mac; CI's runners are faster or slower in proportion, not in order. *Changed in task
+  1, 2026-12-13: the design read a `--junitxml` record, which would have parsed XML (bandit's S314) and named no
+  budget files.*
 - **When:** in each spec's measurement task, with the other numbers, and whenever a CI run shows the halves more than a
   fifth apart. Each run shows each half's time twice: as its job's time, and as pytest's last line, `N passed, M
   deselected in S s`.

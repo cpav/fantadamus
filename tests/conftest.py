@@ -14,7 +14,8 @@ from scripts.checks._common import run_command
 from tests import hypothesis_profiles, tool_cache
 from tests import timings as timings_module
 
-pytest_plugins = ["pytester"]
+# The suite in halves for CI, and their times (mvp-split-ci design C1, C2).
+pytest_plugins = ["pytester", "tests.shard_plugin"]
 
 hypothesis_profiles.load()
 
@@ -56,7 +57,9 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 
 def _uses_timings(item: pytest.Item) -> bool:
-    return isinstance(item, pytest.Function) and "timings" in item.fixturenames
+    from tests.shard_plugin import uses_timings  # here: imported above, pytest couldn't rewrite its asserts
+
+    return uses_timings(item)
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -21,9 +21,9 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
 
 ## Tasks
 
-- [ ] 1. The split and its times
+- [x] 1. The split and its times
   - Branch: `feat/sc-1-split` · Depends on: none · ADRs: none
-  - [ ] 1.1 This spec becomes the current one. The tests, seen failing: the units with the budget files together, the
+  - [x] 1.1 This spec becomes the current one. The tests, seen failing: the units with the budget files together, the
     median for a missing file, `assign` (P1, P2), times read from a JUnit record, `--shard` and its errors, and the
     plugin on a small tree of test files.
     - _Requirements: R1.1, R1.2, R1.3, R1.4, R4.1_
@@ -32,16 +32,24 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and start th
       `tests/unit/split/test_shards.py`; **AT-1** `tests/integration/split/test_plugin.py::test_at1_the_halves_are_disjoint_and_whole`,
       `::test_at1_a_new_file_lands_in_one_half`, `::test_at1_the_budget_files_stay_together`,
       `::test_at1_a_half_without_a_budget_test_starts_no_timing_process`; `tests/unit/checks/test_task_check.py`
-      (the current spec)_
-  - [ ] 1.2 `scripts/checks/shards.py` with `SHARDS = 2`, `tests/shard_plugin.py` loaded by the root conftest, `make
+      (the current spec); `tests/unit/gate/test_guard.py::test_p2_an_open_file_descriptor_is_never_stopped`_
+    - Found here: `mvp-gate`'s guard stopped `os.fdopen` of a file it had already let through by its path, as
+      Hypothesis writes its constants cache under `.hypothesis/`. It showed only when a module was first imported
+      in the middle of a run; the guard now lets an open by descriptor through.
+  - [x] 1.2 `scripts/checks/shards.py` with `SHARDS = 2`, `tests/shard_plugin.py` loaded by the root conftest, `make
     shard-times`, and `tests/shard_times.json` from a run on the owner's Mac.
     - _Requirements: R1.3, R1.5_
     - _Test: **AT-2** `tests/acceptance/split/test_at2_balance.py::test_at2_the_committed_times_balance`,
       `::test_at2_the_number_of_halves_is_set_once`_
-  - [ ] 1.3 The real suite collected whole and in each half, on the owner's Mac: the node ids of the halves are
+    - The plugin times the files itself (`--record-shard-times`), summing each test's reports as they reach the
+      controller, instead of reading a JUnit record: the budget files come from the same collection, and no XML is
+      parsed. `make shard-times` leaves out the balance test, which checks the list it writes.
+  - [x] 1.3 The real suite collected whole and in each half, on the owner's Mac: the node ids of the halves are
     disjoint and together the whole's, and every budget test is in one half.
     - _Requirements: R1.2, R1.4_
     - _Test: **AT-1** the counts, in the pull request and the report_
+    - 2026-12-13: 1,932 tests collected whole, 799 in the first half and 1,133 in the second, none in both; all eight
+      budget files in the first. The list's 367 files sum 1,427 s; the halves 713.5 s each.
 
 - [ ] 2. The coverage parts, the groups and the runner's line
   - Branch: `feat/sc-2-parts` · Depends on: 1 · ADRs: none

@@ -45,3 +45,10 @@ def test_p2_starting_a_process_is_always_stopped(event: str) -> None:
 @given(st.sampled_from(["import", "exec", "compile", "os.listdir", "sys._getframe", "socket.connect"]))
 def test_p2_other_operations_are_left_alone(event: str) -> None:
     assert blocked(event, ("/lake/x",)) is None
+
+
+@given(st.integers(min_value=0, max_value=1_000), write_modes)
+def test_p2_an_open_file_descriptor_is_never_stopped(descriptor: int, mode: str) -> None:
+    """`os.fdopen` creates nothing: the guard judged the file by its path when `os.open` or `mkstemp` made it.
+    Hypothesis writes its constants cache that way, under `.hypothesis/` (found in mvp-split-ci task 1)."""
+    assert blocked("open", (descriptor, mode, os.O_WRONLY)) is None
