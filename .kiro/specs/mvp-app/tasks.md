@@ -65,20 +65,21 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     - 2026-12-13: the move, 130 of 130 answers identical; then the wiring, 152 of 152 (the answers and the 22
       tools' input schemas), on fresh copies of the owner's home.
 
-- [ ] 3. One way to gather and to price
+- [x] 3. One way to gather and to price
   - Branch: `refactor/ap-3-gather-price` · Depends on: 2 · ADRs: none
-  - [ ] 3.1 The tests, seen failing: calibration calls none of `availability`, `penalty_order`, `penalty_share`;
-    `real_points` (P4); `PRICED` covers every `EventName`; the model, the simulation and the review price the same
+  - [x] 3.1 The tests, seen failing: calibration calls none of `availability`, `penalty_order`, `penalty_share`;
+    `real_points` (P4); `real_counts` covers every `EventName`; the model, the simulation and the review price the same
     counts the same way.
     - _Requirements: R6.1, R6.2, R6.3_
     - _Test: **AT-7** `tests/acceptance/app/test_at7_gather_price.py`; **P4** `tests/property/app/test_real_points.py`_
-  - [ ] 3.2 `gather(officials=True)` in calibration; `real_points` and `PRICED` in `engine/points.py`; the review's
-    loop and its copy of the bonuses gone.
+  - [x] 3.2 `MatchRows` for an answer and for calibration (design C5, as changed); `real_points` in
+    `engine/points.py` and the review's `real_counts`; the review's loop and its copy of the bonuses gone.
     - _Requirements: R6.1, R6.2_
     - _Test: as 3.1_
-  - [ ] 3.3 The answers and every scored round's calibration report compared, before and after.
+  - [x] 3.3 The answers and every scored round's calibration report compared, before and after.
     - _Requirements: R8.1_
     - _Test: **AT-9** the counts, in the pull request_
+    - 2026-12-13: 152 of 152 identical, the five calibration reports among them, on fresh copies of the owner's home.
 
 - [ ] 4. One registry, one name per fact, and an old home moved
   - Branch: `refactor/ap-4-registry` · Depends on: 3 · ADRs: none

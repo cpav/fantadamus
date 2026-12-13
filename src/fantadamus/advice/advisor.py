@@ -420,6 +420,59 @@ def _unique(sources: Sequence[Source]) -> list[SourceUsed]:
 
 
 @dataclass(frozen=True)
+class MatchRows:
+    """The rows a player's chances in one match come from, and his share of his club's penalties: one way for
+    an answer and for calibration (mvp-app R6.1). An answer passes the newest lineups and the official ones;
+    calibration, scoring the forecast, leaves the official lineups out."""
+
+    match: FixtureRow
+    views: Sequence[LineupViewRow]
+    outlet_views: Sequence[OutletViewRow]
+    officials: Sequence[OfficialLineupRow]
+    known: Sequence[KnownPlayer]
+    names: dict[tuple[str, str], KnownPlayer | None] | None = None
+    """Shared by a caller asking about a whole match, so that each name is matched once."""
+
+    def chances(
+        self, player: KnownPlayer, as_of: dt.datetime, share: float | None = None
+    ) -> Availability | None:
+        return availability(
+            player,
+            home=self.match.home,
+            away=self.match.away,
+            views=self.views,
+            outlet_views=self.outlet_views,
+            officials=self.officials,
+            players=self.known,
+            as_of=as_of,
+            names=self.names,
+            share=share,
+        )
+
+    def starts(self, mate: KnownPlayer, as_of: dt.datetime) -> float:
+        """A listed taker's chance of starting; with no lineup known, nothing says he won't (R10.1)."""
+        present = self.chances(mate, as_of)
+        return present.p_start if present is not None else 1.0
+
+
+def takers(rows: Sequence[PenaltyTakerRow], club: str, as_of: dt.datetime) -> PenaltyOrder | None:
+    """The club's penalty takers, in order, as an answer and calibration both read them."""
+    return penalty_order(rows, club, as_of)
+
+
+def taker_share(
+    player: KnownPlayer,
+    order: PenaltyOrder,
+    mates: Sequence[KnownPlayer],
+    as_of: dt.datetime,
+    rows: MatchRows | None,
+) -> float:
+    """His share of his club's penalties: everyone listed ahead of him missing the start, by the match's rows;
+    with no match, nothing says they will."""
+    return penalty_share(player, order, mates, lambda mate: rows.starts(mate, as_of) if rows else 1.0)
+
+
+@dataclass(frozen=True)
 class PlayerFacts:
     """One player with every fact his answer needs; `match` None means he isn't playing this round."""
 
@@ -789,12 +842,12 @@ class Advisor:
         forms = {player.player_id: seasons.get(player.player_id) for player in players}
 
         teams = fresh(facts.teams, "team_season", as_of)
-        takers = fresh(
+        fresh_takers = fresh(
             facts.takers, "penalty_takers", as_of, confirmed=confirmed.get(PENALTY_TAKERS.table.name)
         )
         for rows, found, fact, about in (
             (facts.teams, teams, "team_season", "the Serie A table"),
-            (facts.takers, takers, "penalty_takers", "the penalty takers"),
+            (facts.takers, fresh_takers, "penalty_takers", "the penalty takers"),
         ):
             if not found:  # every answer needs them, whoever the players turn out to be
                 why: Why = "stale" if any(row.captured_at <= as_of for row in rows) else "missing"
@@ -821,9 +874,9 @@ class Advisor:
             if table is None:
                 stale = team_season(facts.teams, player.club, as_of) is not None
                 need(self.refresh_item("team_season", "stale" if stale else "missing", "the Serie A table"))
-            order = penalty_order(takers, player.club, as_of)
+            order = takers(fresh_takers, player.club, as_of)
             if order is None:
-                stale = penalty_order(facts.takers, player.club, as_of) is not None
+                stale = takers(facts.takers, player.club, as_of) is not None
                 need(
                     self.refresh_item("penalty_takers", "stale" if stale else "missing", "the penalty takers")
                 )
@@ -838,14 +891,8 @@ class Advisor:
             )
             if form is not None and table is not None and order is not None:
                 mates = [mate for mate in known if mate.club == player.club]
-                share = penalty_share(
-                    player,
-                    order,
-                    mates,
-                    functools.partial(
-                        self._starts, match=match, facts=facts, known=known, as_of=as_of, recent=recent
-                    ),
-                )
+                in_match = self._rows(match, facts, known, recent) if match is not None else None
+                share = taker_share(player, order, mates, as_of, in_match)
                 notes = self._disagreements(player, match, fixtures, teams, as_of)
                 notes += self._taker_notes(player, order, mates, share, facts.takers, seasons, as_of)
                 news = news_of(player, round, injured, banned, mates) if round is not None else None
@@ -882,31 +929,15 @@ class Advisor:
             )
         return [f"Sources disagree, the first is used: {note}." for note in found if note is not None]
 
-    def _starts(
-        self,
-        mate: KnownPlayer,
-        match: FixtureRow | None,
-        facts: Facts,
-        known: list[KnownPlayer],
-        as_of: dt.datetime,
-        recent: _Recent,
-    ) -> float:
-        """A listed taker's chance of starting; with no lineup known, nothing says he won't (R10.1)."""
-        if match is None:
-            return 1.0
-        present = availability(
-            mate,
-            home=match.home,
-            away=match.away,
-            views=recent.of(facts.views, "probable_lineups", LINEUP_VIEWS.table.name, match.kickoff_at),
-            outlet_views=recent.of(
-                facts.outlet_views, "probable_lineups", OUTLET_VIEWS.table.name, match.kickoff_at
-            ),
-            officials=facts.officials,
-            players=known,
-            as_of=as_of,
+    def _rows(self, match: FixtureRow, facts: Facts, known: list[KnownPlayer], recent: _Recent) -> MatchRows:
+        """The match's newest lineups, with the official ones."""
+        return MatchRows(
+            match,
+            recent.of(facts.views, "probable_lineups", LINEUP_VIEWS.table.name, match.kickoff_at),
+            recent.of(facts.outlet_views, "probable_lineups", OUTLET_VIEWS.table.name, match.kickoff_at),
+            facts.officials,
+            known,
         )
-        return present.p_start if present is not None else 1.0
 
     def _taker_notes(
         self,
@@ -959,27 +990,10 @@ class Advisor:
         team form gives the xG, for whoever goes ahead without them; "X or Y?" asks for the odds unless told
         there are none."""
 
-        def available(
-            views: Sequence[LineupViewRow], outlet_views: Sequence[OutletViewRow]
-        ) -> Availability | None:
-            return availability(
-                player,
-                home=match.home,
-                away=match.away,
-                views=views,
-                outlet_views=outlet_views,
-                officials=facts.officials,
-                players=known,
-                as_of=as_of,
-                share=share,
-            )
-
-        present = available(
-            recent.of(facts.views, "probable_lineups", LINEUP_VIEWS.table.name, match.kickoff_at),
-            recent.of(facts.outlet_views, "probable_lineups", OUTLET_VIEWS.table.name, match.kickoff_at),
-        )
+        present = self._rows(match, facts, known, recent).chances(player, as_of, share)
         if present is None:
-            stale = available(facts.views, facts.outlet_views) is not None
+            every = MatchRows(match, facts.views, facts.outlet_views, facts.officials, known)
+            stale = every.chances(player, as_of, share) is not None
             need(
                 self._match_item("probable_lineups", "stale" if stale else "missing", match), match.kickoff_at
             )
