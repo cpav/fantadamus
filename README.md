@@ -71,7 +71,7 @@ score, measured from his club's usual. The owner approved the defenders' values 
 slice off on 2026-12-04 ([report](docs/reports/slice-mvp-scoreline.md)).
 Phase 3 starts with `mvp-gate`: a faster gate, and `make mutate` working again. It was signed off on 2026-12-13
 ([report](docs/reports/spec-mvp-gate.md)); CI's median stayed above its budget on the slower runners, so next
-`mvp-split-ci` runs the tests in two CI jobs at once. It was built on 2026-12-13 and waits for the owner's sign-off
+`mvp-split-ci` runs the tests in two CI jobs at once, bringing CI's median to 185 s; it was signed off on 2026-12-13
 ([report](docs/reports/spec-mvp-split-ci.md)).
 
 | Phase | Builds | Status |
