@@ -121,21 +121,19 @@ def _offline() -> None:
 
 def _server(home: Path, user: str, clock: _Clock) -> Any:
     from fantadamus.advice.advisor import load_reading_list
+    from fantadamus.advice.app import Config, build_app
     from fantadamus.cli.__main__ import _clubs
     from fantadamus.lake.home import Stores
-    from fantadamus.mcp.server import build_advisor, load_allowed_hosts, load_instructions
+    from fantadamus.mcp.server import AdvisorServer, load_allowed_hosts, load_instructions
+    from fantadamus.mcp.tools import register_tools
     from fantadamus.web.collector import load_collector
 
-    return build_advisor(
-        Stores.at(home),
-        allowed_hosts=load_allowed_hosts(ROOT / "config" / "sources.toml"),
-        clubs=_clubs(),
-        reading=load_reading_list(),
-        user=user,
-        clock=clock,
-        instructions=load_instructions(),
-        collector=load_collector(),
-    )
+    hosts = load_allowed_hosts(ROOT / "config" / "sources.toml")
+    config = Config(hosts, _clubs(), load_reading_list(), load_collector())
+    server = AdvisorServer(name="fantadamus", instructions=load_instructions())
+    app = build_app(Stores.at(home), config, clock, transport=_refuse)
+    register_tools(server, app, lambda _context: user)
+    return server
 
 
 def _fixtures(home: Path, as_of: dt.datetime) -> list[Any]:
@@ -212,6 +210,8 @@ async def _record(home: Path, user: str, rounds: int, now: dt.datetime) -> list[
         asked.append({"key": f"{tool} {label}", "tool": tool, "answer": _content(result)})
 
     async with Client(_server(home, user, clock)) as client:
+        for tool in sorted((await client.list_tools()).tools, key=lambda tool: tool.name):
+            asked.append({"key": f"inputs {tool.name}", "tool": "inputs", "answer": tool.input_schema})
         for round, deadline in _deadlines(fixtures, now, rounds):
             as_of = deadline - dt.timedelta(hours=1)
             clock.now, at = as_of, {"as_of": as_of.isoformat()}

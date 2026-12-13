@@ -7,24 +7,20 @@ on the best data it has, says which numbers rest on something more basic, and li
 
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from pydantic import AwareDatetime
 
-from fantadamus.advice.advisor import (
-    Advisor,
-)
+from fantadamus.advice.app import App, UserOf
 from fantadamus.advice.lineup import (
     LineupResult,
     lineup_for,
 )
-from fantadamus.engine.constants import (
-    SIMULATIONS,
-)
-from fantadamus.league.squads import MINE, SquadStore
+from fantadamus.league.squads import MINE
 
 
-def register(server: MCPServer, advisor: Advisor, squads: SquadStore, *, rounds: int = SIMULATIONS) -> None:
-    """Add `best_lineup` to `server`. The tests simulate fewer `rounds`, to keep the checks fast."""
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
+    """Add `best_lineup` to `server`. The tests simulate fewer rounds (`Config.rounds`), to keep the checks
+    fast."""
 
     @server.tool(
         description="Pick the eleven, the bench in order and the formation for the next round, from the "
@@ -41,6 +37,7 @@ def register(server: MCPServer, advisor: Advisor, squads: SquadStore, *, rounds:
         "advice. as_of replays an earlier question."
     )
     def best_lineup(
+        ctx: Context,
         team: str = MINE,
         start: list[str] | None = None,
         leave_out: list[str] | None = None,
@@ -49,13 +46,13 @@ def register(server: MCPServer, advisor: Advisor, squads: SquadStore, *, rounds:
         as_of: AwareDatetime | None = None,
     ) -> LineupResult:
         return lineup_for(
-            advisor,
-            squads,
+            app.advisor(user_of(ctx)),
+            app.stores.squads,
             team,
             as_of,
             start=start or (),
             leave_out=leave_out or (),
             formation=formation,
             captain=captain,
-            rounds=rounds,
+            rounds=app.config.rounds,
         )

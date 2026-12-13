@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 
-from fantadamus.advice.advisor import Advisor
+from fantadamus.advice.app import App, UserOf
 from fantadamus.advice.squad import (
     SquadResult,
     store_squad,
 )
-from fantadamus.league.squads import MINE, SquadStore
+from fantadamus.league.squads import MINE
 
 
-def register(server: MCPServer, advisor: Advisor, store: SquadStore) -> None:
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
     """Add `set_squad` to `server`."""
 
     @server.tool(
@@ -22,5 +22,5 @@ def register(server: MCPServer, advisor: Advisor, store: SquadStore) -> None:
         "kept apart. It stores everyone or nobody: if a name matches several players or none, it returns "
         "each such name with the players it could be, so ask the user and call it again with every player."
     )
-    def set_squad(players: list[str], team: str = MINE) -> SquadResult:
-        return store_squad(advisor, store, players, team)
+    def set_squad(ctx: Context, players: list[str], team: str = MINE) -> SquadResult:
+        return store_squad(app.advisor(user_of(ctx)), app.stores.squads, players, team)

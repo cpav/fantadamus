@@ -8,31 +8,18 @@ and every review stay in private storage.
 
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from pydantic import AwareDatetime
 
-from fantadamus.advice.advisor import Advisor
-from fantadamus.advice.calibrate import Calibrator
+from fantadamus.advice.app import App, UserOf
 from fantadamus.advice.review import (
     ReviewResult,
     review_for,
 )
-from fantadamus.engine.constants import SIMULATIONS
-from fantadamus.lake.review_log import ReviewLog
-from fantadamus.league.fielded import FieldedStore
-from fantadamus.league.squads import MINE, SquadStore
+from fantadamus.league.squads import MINE
 
 
-def register(
-    server: MCPServer,
-    advisor: Advisor,
-    squads: SquadStore,
-    fielded: FieldedStore,
-    calibrator: Calibrator,
-    reviews: ReviewLog,
-    *,
-    rounds: int = SIMULATIONS,
-) -> None:
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
     """Add `review_round` to `server`."""
 
     @server.tool(
@@ -45,6 +32,7 @@ def register(
         "'refused' with the reason, 'not_ready' with when to ask again, or the review, its sources last."
     )
     def review_round(
+        ctx: Context,
         round: int,
         team: str = MINE,
         as_advised: bool = False,
@@ -56,11 +44,11 @@ def register(
         as_of: AwareDatetime | None = None,
     ) -> ReviewResult:
         return review_for(
-            advisor,
-            squads,
-            fielded,
-            reviews,
-            calibrator,
+            app.advisor(user_of(ctx)),
+            app.stores.squads,
+            app.stores.fielded,
+            app.stores.reviews,
+            app.calibrator,
             round=round,
             team=team,
             as_advised=as_advised,
@@ -70,5 +58,5 @@ def register(
             vice=vice,
             app_total=app_total,
             as_of=as_of,
-            rounds=rounds,
+            rounds=app.config.rounds,
         )

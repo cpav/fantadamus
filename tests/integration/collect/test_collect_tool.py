@@ -12,11 +12,10 @@ from mcp import Client
 from fantadamus.cli import __main__ as cli
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.server import AdvisorServer
-from fantadamus.mcp.tools import collect
 from fantadamus.web.collector import ROUND_FACTS, CollectReport, PageReport
 from tests.collect_harness import HTML, ROUND_ROUTE, local_site, round_collector
 from tests.collect_pages import FcoMatch, fco_round_page
+from tests.xy_harness import harness_app, harness_server, harness_stores
 
 pytestmark = pytest.mark.anyio
 
@@ -31,10 +30,11 @@ async def test_tool_and_command_report(tmp_path: Path, capsys: pytest.CaptureFix
     routes = {"/robots.txt": (404, {}, b""), ROUND_ROUTE: (200, HTML, PAGE)}
     with local_site(routes) as site:
         log = CollectLog(tmp_path / "collect")
-        server = AdvisorServer(name="fantadamus-test")
-        collect.register(
-            server, round_collector(LakeStore(tmp_path / "lake"), site.base_url, tmp_path / "robots"), log
+        collector = round_collector(LakeStore(tmp_path / "lake"), site.base_url, tmp_path / "robots")
+        app = harness_app(
+            harness_stores(collector.lake), collector.clock, collector=collector, collect_log=log
         )
+        server = harness_server(app)
         async with Client(server) as client:
             result = await client.call_tool("collect", {})
         assert not result.is_error, result

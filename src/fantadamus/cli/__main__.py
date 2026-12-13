@@ -22,6 +22,7 @@ from pathlib import Path
 
 from fantadamus.advice.advisor import DEFAULT_READING_LIST, load_reading_list
 from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.app import Config, build_app
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.cli.notify import alerts_enabled, notify
 from fantadamus.core.clock import utc_now
@@ -39,7 +40,6 @@ from fantadamus.mcp.server import (
     build_advisor,
     load_allowed_hosts,
     load_instructions,
-    make_advisor,
 )
 from fantadamus.web.cadence import collect_due
 from fantadamus.web.collector import FACTS, Collector, CollectReport, PageReport, load_collector
@@ -184,18 +184,14 @@ def _check(args: argparse.Namespace, report: CollectReport, stores: Stores) -> N
     if note is not None:
         print(note)
     try:
-        advisor = make_advisor(
-            stores.lake,
-            rules=stores.rules,
-            log=stores.decisions,
-            squads=stores.squads,
-            scores=stores.calibration,
-            clubs=_clubs(),
-            reading=load_reading_list(Path(args.reading_list)),
-            user=args.user,
-            clock=utc_now,
-            collect_log=stores.collect_log,
+        config = Config(
+            load_allowed_hosts(Path(args.sources)),
+            _clubs(),
+            load_reading_list(Path(args.reading_list)),
+            load_collector(Path(args.reading_list)),
         )
+        # Offline, and without scoring a round first: the run before it just did (mvp-alerts C7).
+        advisor = build_app(stores, config, utc_now, transport=None, calibrating=False).advisor(args.user)
         checked = check_alerts(advisor, stores.alerts, report, notify, enabled=enabled)
     except Exception as error:  # the run's facts are stored whatever happens here
         print(f"Alerts: the check failed ({type(error).__name__}: {error})")

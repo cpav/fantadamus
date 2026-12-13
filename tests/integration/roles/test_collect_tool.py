@@ -12,11 +12,10 @@ from fantadamus.cli import __main__ as cli
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.server import AdvisorServer
-from fantadamus.mcp.tools import collect
 from tests.collect_harness import HTML, ROUND_ROUTE, STATS_ROUTE, local_site, round_collector
 from tests.collect_pages import FcoMatch, fco_round_page, stats_page
 from tests.roles_data import stats_read
+from tests.xy_harness import harness_app, harness_server, harness_stores
 
 pytestmark = pytest.mark.anyio
 
@@ -31,9 +30,14 @@ async def test_tool_and_command_choose_the_fact(tmp_path: Path, capsys: pytest.C
         STATS_ROUTE: (200, HTML, stats_page(stats_read()["players"]).encode()),
     }
     with local_site(routes) as site:
-        server = AdvisorServer(name="fantadamus-test")
         collector = round_collector(LakeStore(tmp_path / "lake"), site.base_url, tmp_path, statistics=True)
-        collect.register(server, collector, CollectLog(tmp_path / "collect"))
+        app = harness_app(
+            harness_stores(collector.lake),
+            collector.clock,
+            collector=collector,
+            collect_log=CollectLog(tmp_path / "collect"),
+        )
+        server = harness_server(app)
         async with Client(server) as client:
             result = await client.call_tool("collect", {"fact": "player_season"})
         assert not result.is_error, result

@@ -32,6 +32,7 @@ from pydantic import BaseModel
 
 from fantadamus.advice.advisor import load_reading_list
 from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.app import Config, build_app
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.advice.cards import card_for, overview_for
 from fantadamus.advice.lineup import lineup_for
@@ -45,12 +46,12 @@ from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
+from fantadamus.lake.home import Stores
 from fantadamus.lake.review_log import ReviewLog
 from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import MINE, SquadStore
-from fantadamus.mcp.server import make_advisor
-from fantadamus.web.collector import CollectReport, PageReport
+from fantadamus.web.collector import CollectReport, PageReport, load_collector
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / "data" / "local"
@@ -102,18 +103,12 @@ def ask(question: Question, home: Path, user: str) -> Any:
     collect_log = CollectLog(home / "collect")
     rules = RulesStore(home / "league")
     squads = SquadStore(home / "league")
-    advisor = make_advisor(
-        lake,
-        rules=rules,
-        log=log,
-        squads=SquadStore(rules.root),
-        scores=CalibrationStore(lake.root.parent / "calibration"),
-        clubs=_clubs(),
-        reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
-        user=user,
-        clock=clock,
-        collect_log=collect_log,
+    reading_list = ROOT / "config" / "reading_list.toml"
+    config = Config((), _clubs(), load_reading_list(reading_list), load_collector(reading_list))
+    stores = dataclasses.replace(
+        Stores.at(home), lake=lake, rules=rules, decisions=log, collect_log=collect_log
     )
+    advisor = build_app(stores, config, clock, transport=None, calibrating=False).advisor(user)
     args = question.args
     match question.tool:
         case "compare_players":

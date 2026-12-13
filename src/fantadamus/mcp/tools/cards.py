@@ -9,22 +9,20 @@ whose deadline has passed is shown as it stood then, since the collector has mov
 
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from pydantic import AwareDatetime
 
-from fantadamus.advice.advisor import (
-    Advisor,
-)
+from fantadamus.advice.app import App, UserOf
 from fantadamus.advice.cards import (
     CardResult,
     OverviewResult,
     card_for,
     overview_for,
 )
-from fantadamus.league.squads import MINE, SquadStore
+from fantadamus.league.squads import MINE
 
 
-def register(server: MCPServer, advisor: Advisor, squads: SquadStore) -> None:
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
     """Add `match_card` and `round_overview` to `server`."""
 
     @server.tool(
@@ -36,8 +34,8 @@ def register(server: MCPServer, advisor: Advisor, squads: SquadStore) -> None:
         "any fixture. It returns 'overview', or 'refresh' when the round's fixtures aren't "
         "known yet; 'improve' lists what could make it better. as_of replays an earlier time."
     )
-    def round_overview(as_of: AwareDatetime | None = None) -> OverviewResult:
-        return overview_for(advisor, as_of=as_of)
+    def round_overview(ctx: Context, as_of: AwareDatetime | None = None) -> OverviewResult:
+        return overview_for(app.advisor(user_of(ctx)), as_of=as_of)
 
     @server.tool(
         description="One fixture of the next round on one screen: name one club, or both. In this order: "
@@ -65,9 +63,12 @@ def register(server: MCPServer, advisor: Advisor, squads: SquadStore) -> None:
         "time."
     )
     def match_card(
+        ctx: Context,
         club: str,
         other_club: str | None = None,
         team: str = MINE,
         as_of: AwareDatetime | None = None,
     ) -> CardResult:
-        return card_for(advisor, squads, club, other_club, team=team, as_of=as_of)
+        return card_for(
+            app.advisor(user_of(ctx)), app.stores.squads, club, other_club, team=team, as_of=as_of
+        )

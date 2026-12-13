@@ -3,13 +3,14 @@ behind it is in `mcp/advisor.py`."""
 
 from __future__ import annotations
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from pydantic import AwareDatetime
 
-from fantadamus.advice.advisor import Advisor, CompareResult
+from fantadamus.advice.advisor import CompareResult
+from fantadamus.advice.app import App, UserOf
 
 
-def register(server: MCPServer, advisor: Advisor) -> None:
+def register(server: MCPServer, app: App, user_of: UserOf) -> None:
     """Add `compare_players` to `server`."""
 
     @server.tool(
@@ -26,6 +27,12 @@ def register(server: MCPServer, advisor: Advisor) -> None:
         "say it in points as the fixture's part of his rating. as_of replays an earlier question."
     )
     def compare_players(
-        first: str, second: str, as_of: AwareDatetime | None = None, odds_unavailable: bool = False
+        ctx: Context,
+        first: str,
+        second: str,
+        as_of: AwareDatetime | None = None,
+        odds_unavailable: bool = False,
     ) -> CompareResult:
-        return advisor.compare(first, second, as_of=as_of, odds_unavailable=odds_unavailable)
+        return app.advisor(user_of(ctx)).compare(
+            first, second, as_of=as_of, odds_unavailable=odds_unavailable
+        )

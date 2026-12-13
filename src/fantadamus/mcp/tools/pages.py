@@ -11,17 +11,20 @@ from __future__ import annotations
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
+from fantadamus.advice.app import App
 from fantadamus.advice.pages import (
     NoSuchPartError,
     NotOnReadingListError,
     PageRead,
-    PageReader,
 )
 from fantadamus.web.fetch import FetchError
 
 
-def register(server: MCPServer, reader: PageReader) -> None:
-    """Add `read_page` to `server`."""
+def register(server: MCPServer, app: App) -> None:
+    """Add `read_page` to `server`, when the application reads the web."""
+    reader = app.pages
+    if reader is None:
+        raise ValueError("read_page needs an application that reads the web")
 
     @server.tool(
         description="Fetch a page on the reading list and return its text, with the facts it carries and "

@@ -19,11 +19,9 @@ from fantadamus.advice.advisor import ReadingItem
 from fantadamus.advice.pages import PageReader
 from fantadamus.core.clock import Clock, fixed_clock
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.server import AdvisorServer
-from fantadamus.mcp.tools import pages, submit
 from fantadamus.web.collector import Collector, CollectorConfig
 from fantadamus.web.fetch import Fetcher, Response, Transport, http_transport
-from tests.xy_harness import CLUBS, NOW
+from tests.xy_harness import CLUBS, NOW, harness_app, harness_server, harness_stores
 
 HTML = {"Content-Type": "text/html; charset=utf-8"}
 ROUND_ROUTE = "/probabili-formazioni/ultima-giornata"
@@ -109,13 +107,10 @@ def local_site(routes: Mapping[str, tuple[int, dict[str, str], bytes]]) -> Itera
 async def page_tools(
     store: LakeStore, reading: dict[str, ReadingItem], fetcher: Fetcher, hosts: Sequence[str]
 ) -> AsyncIterator[Client]:
-    """`read_page` over `reading` and `fetcher`, and the submit tools accepting `hosts`, as user `user-1`."""
-    server = AdvisorServer(name="fantadamus-test")
-    submit.register(
-        server, store, allowed_hosts=hosts, clock=fixed_clock(NOW), submitted_by="user-1", clubs=CLUBS
-    )
-    pages.register(server, PageReader(reading, fetcher))
-    async with Client(server) as client:
+    """`read_page` over `reading` and `fetcher`, and the submit tools accepting `hosts`, as user `user-1`,
+    with every other tool, as `serve` registers them."""
+    app = harness_app(harness_stores(store), fixed_clock(NOW), hosts, pages=PageReader(reading, fetcher))
+    async with Client(harness_server(app)) as client:
         yield client
 
 

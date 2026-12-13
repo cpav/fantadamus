@@ -11,12 +11,10 @@ from mcp import Client
 
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.server import AdvisorServer
-from fantadamus.mcp.tools import collect
 from fantadamus.web.collector import FACTS, page_of
 from fantadamus.web.fetch import Response
 from tests.collect_harness import FakeWeb, round_collector, ticking
-from tests.xy_harness import NOW, page, send, tools
+from tests.xy_harness import NOW, harness_app, harness_server, harness_stores, page, send, tools
 
 pytestmark = pytest.mark.anyio
 
@@ -45,8 +43,13 @@ async def test_at4_collect_reads_every_fact(tmp_path: Path) -> None:
         unavailable=True,
         ratings=True,
     )
-    server = AdvisorServer(name="fantadamus-test")
-    collect.register(server, collector, CollectLog(tmp_path / "collect"))
+    app = harness_app(
+        harness_stores(collector.lake),
+        collector.clock,
+        collector=collector,
+        collect_log=CollectLog(tmp_path / "collect"),
+    )
+    server = harness_server(app)
     async with Client(server) as client:
         for fact in FACTS:
             result = await client.call_tool("collect", {"fact": fact})
