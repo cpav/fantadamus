@@ -5,7 +5,7 @@ tests in CI (mvp-split-ci design C4). This check adds up the parts it is told, n
 writes `.coverage` and coverage.json, prints the terminal report, and compares the totals with
 config/thresholds.toml.
 
-Usage: python -m scripts.checks.coverage_gate --parts <part> [<part> ...]"""
+Usage: python -m scripts.checks.coverage_gate [--parts <part> [<part> ...]]"""
 
 from __future__ import annotations
 
@@ -83,8 +83,10 @@ def run(parts: Sequence[str], root: Path = ROOT) -> CheckResult:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
+    if not args:  # coverage.json as the tests last left it, as before the parts
+        return report(check())
     if len(args) < 2 or args[0] != "--parts":
-        print("usage: python -m scripts.checks.coverage_gate --parts <part> [<part> ...]", file=sys.stderr)
+        print("usage: python -m scripts.checks.coverage_gate [--parts <part> [<part> ...]]", file=sys.stderr)
         return 2
     return report(run(args[1:]))
 

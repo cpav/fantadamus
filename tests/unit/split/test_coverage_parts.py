@@ -80,5 +80,6 @@ def test_at3_below_a_floor_fails(root: Path) -> None:
 
 
 def test_the_check_is_told_its_parts(capsys: pytest.CaptureFixture[str]) -> None:
-    assert coverage_gate.main([]) == 2
-    assert "usage: python -m scripts.checks.coverage_gate --parts" in capsys.readouterr().err
+    assert coverage_gate.main(["--parts"]) == 2
+    assert coverage_gate.main(["all"]) == 2
+    assert "usage: python -m scripts.checks.coverage_gate [--parts" in capsys.readouterr().err
