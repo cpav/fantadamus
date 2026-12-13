@@ -44,9 +44,9 @@ def parsed(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     parse = jsonl._parse
     seen: list[str] = []
 
-    def counting(path: Path, model: type[BaseModel]) -> list[BaseModel]:
-        seen.append(path.name)
-        return parse(path, model)
+    def counting(name: str, text: str, model: type[BaseModel]) -> list[BaseModel]:
+        seen.append(name)
+        return parse(name, text, model)
 
     monkeypatch.setattr(jsonl, "_parse", counting)
     return seen

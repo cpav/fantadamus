@@ -176,7 +176,7 @@ async def test_at12_the_command_prints_the_report(
         here.routes[f"{here.base}{STATS_ROUTE}"] = Response(200, HTML, stats_after().encode())
         here.clock.now = AFTER
         monkeypatch.setattr(cli, "_calibrator", lambda _: here.calibrator)
-        lake = ["--lake", str(tmp_path / "lake")]
+        lake = ["--home", str(tmp_path)]
 
         assert cli.main(["calibrate", "--round", "12", *lake]) == 1
         assert "Round 12 hasn't finished" in capsys.readouterr().out
@@ -224,7 +224,7 @@ async def test_at12_the_schedule_scores_it_too(
         here.clock.now = AFTER
         monkeypatch.setattr(cli, "_calibrator", lambda _: here.calibrator)
         monkeypatch.setattr(cli, "_collector", lambda *_: here.calibrator.collector)
-        command = ["collect", "--due", "--lake", str(tmp_path / "lake")]
+        command = ["collect", "--due", "--home", str(tmp_path)]
 
         assert cli.main(command) == 0
         assert "Round 10 scored." in capsys.readouterr().out

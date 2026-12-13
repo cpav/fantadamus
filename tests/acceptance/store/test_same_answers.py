@@ -26,6 +26,7 @@ from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import RulesStore
+from fantadamus.league.squads import SquadStore
 from fantadamus.mcp.advisor import Advisor, Facts, load_reading_list
 from fantadamus.mcp.alerts import check_alerts
 from fantadamus.mcp.calibrate import Calibrator
@@ -264,6 +265,8 @@ async def test_at7_a_review_and_a_check_are_the_same(
             store,
             rules=RulesStore(store.root / "league"),
             log=DecisionLog(store.root / "decisions"),
+            squads=SquadStore(store.root / "league"),
+            scores=CalibrationStore(store.root.parent / "calibration"),
             clubs=CLUBS,
             reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
             user="user-1",

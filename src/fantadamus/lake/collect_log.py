@@ -1,15 +1,14 @@
 """The collection log: one JSON line per collector run (mvp-collect design C9; R8.2).
 
-Runs go to `<root>/<YYYY-MM>.jsonl`, by default under the git-ignored `data/local/collect/`. `last` is the
-newest run, `last_worked` the newest time each page was read, whether it stored facts or found them unchanged,
-and `confirmed` when each page last confirmed a table's facts unchanged, which keeps them fresh (R1.5).
+Runs go to `<root>/<YYYY-MM>.jsonl`, the home's `collect/` (`lake/home.py`). `last` is the newest run,
+`last_worked` the newest time each page was read, whether it stored facts or found them unchanged, and
+`confirmed` when each page last confirmed a table's facts unchanged, which keeps them fresh (R1.5).
 `last_answered` is the newest try at a page that got the site's answer, the read the cadence counts, and
 `last_failed` the newest that got none (mvp-fixes R1.2).
 
 Each takes `since`: the runs from then on are enough for an answer, whose rows are all captured in its window,
 and for the schedule, whose cadences are a week at most (mvp-store C6). A run before it may still be read, as
-the log is read a month's file at a time.
-"""
+the log is read a month's file at a time."""
 
 from __future__ import annotations
 
@@ -19,10 +18,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import get_args
 
-from fantadamus.lake.jsonl import read_lines
+from fantadamus.lake.files import Files, JsonlLog, LocalFiles
 from fantadamus.web.collector import CollectReport, Outcome, PageKind, PageReport
 
-DEFAULT_ROOT = Path("data/local/collect")
 WORKED = {"stored", "unchanged"}
 """A read that gave facts, whether or not they were new."""
 FAILED: frozenset[Outcome] = frozenset({"failed"})
@@ -48,16 +46,19 @@ def newest(
 
 @dataclass(frozen=True)
 class CollectLog:
-    root: Path = DEFAULT_ROOT
+    root: Path
+    files: Files | None = None
+
+    @property
+    def _log(self) -> JsonlLog[CollectReport]:
+        return JsonlLog(self.files or LocalFiles(self.root), CollectReport, lambda report: report.started_at)
 
     def append(self, report: CollectReport) -> None:
-        self.root.mkdir(parents=True, exist_ok=True)
-        with (self.root / f"{report.started_at:%Y-%m}.jsonl").open("a", encoding="utf-8") as log:
-            log.write(report.model_dump_json() + "\n")
+        self._log.append(report)
 
     def runs(self, since: dt.datetime | None = None) -> list[CollectReport]:
         """Every run it can read, oldest first; with `since`, from the files of then on."""
-        return read_lines(self.root, CollectReport, since)
+        return self._log.read(since)
 
     def last(self) -> CollectReport | None:
         runs = self.runs()

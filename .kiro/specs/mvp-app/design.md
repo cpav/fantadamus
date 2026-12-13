@@ -68,6 +68,12 @@ class JsonlLog[M: BaseModel]:   # append(model) -> str, into "<folder>/<YYYY-MM>
   keep no file code: each is a `JsonlLog` of its model, with its queries on top. The `lake/jsonl.py` reader goes into
   `JsonlLog`.
 - The fetcher's robots cache goes through `Files` as well.
+- *As built in task 1, 2026-12-13:* each store takes its folder, as its tests build it, or `Files` for the S3
+  version (`files_at`); the logs keep returning their file's path, which three tests read. `lake/jsonl.py` stays as
+  the one reader behind `JsonlLog`, reading through `Files` and parsing a file again only when its text changes, so
+  that its tests keep their claims; `temporary_beside` stays in `core/files.py`, which the lake's Parquet writes use
+  too. `make_advisor` takes every store it needs instead of working one out from another's folder, and the review
+  tool is given the fielded store.
 - **The rule, checked by a test** (AT-1): outside `lake/files.py`, no module under `src/` calls `open(`,
   `.write_text(`, `.read_text(`, `.rename(`, `.replace(` or `temporary_beside` on a private file. The lake's Parquet,
   the reading list and the configuration are read where they are today; the test names them as the exceptions.

@@ -49,7 +49,7 @@ def lake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> LakeStore:
 
 
 def _rebuild(store: LakeStore, *options: str) -> int:
-    return cli.main(["rebuild", "--lake", str(store.root), *options])
+    return cli.main(["rebuild", "--home", str(store.root.parent), *options])
 
 
 def test_at4_every_table_or_one(lake: LakeStore, capsys: pytest.CaptureFixture[str]) -> None:

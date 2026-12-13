@@ -1,8 +1,7 @@
 """Each user's league rules, kept privately, and the setup step that asks for them (design C9; R12).
 
-One JSON file per pseudonymous user under the git-ignored `data/local/league/`. A change keeps the previous
-file as `<user>.<when it was set>.json`, so every past answer's rules can be traced.
-"""
+One JSON file per pseudonymous user under the home's `league/` (`lake/home.py`). A change keeps the previous
+file as `<user>.<when it was set>.json`, so every past answer's rules can be traced."""
 
 from __future__ import annotations
 
@@ -23,11 +22,10 @@ from fantadamus.contracts.xy.league import (
     LineupRules,
     Unit,
 )
-from fantadamus.core.files import temporary_beside
 from fantadamus.engine.constants import DECISIVE_GOAL_SHARE, SET_PIECE_ASSIST_SHARE
 from fantadamus.engine.rank import Scoring
+from fantadamus.lake.files import Files, LocalFiles
 
-DEFAULT_ROOT = Path("data/local/league")
 _USER = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
 
 _EVERY_ROLE: list[Role] = ["P", "D", "C", "A"]
@@ -260,32 +258,29 @@ def scoring_for(rules: LeagueRules, role: Role) -> Scoring:
     )
 
 
-def user_file(root: Path, user: str, suffix: str) -> Path:
-    """A user's private file; a user ID can't reach outside `root`."""
+def user_file(user: str, suffix: str) -> str:
+    """A user's private file's name; a user ID can't reach outside its folder."""
     if not _USER.fullmatch(user):
         raise ValueError(f"user ID {user!r} must be lower-case letters, digits, '-' or '_'")
-    return root / f"{user}{suffix}"
+    return f"{user}{suffix}"
 
 
 class RulesStore:
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path, files: Files | None = None) -> None:
         self.root = root
-
-    def _path(self, user: str) -> Path:
-        return user_file(self.root, user, ".json")
+        self.files = files or LocalFiles(root)
 
     def get(self, user: str) -> StoredRules | None:
-        path = self._path(user)
-        return StoredRules.model_validate_json(path.read_text(encoding="utf-8")) if path.is_file() else None
+        text = self.files.read(user_file(user, ".json"))
+        return None if text is None else StoredRules.model_validate_json(text)
 
     def set(self, user: str, rules: LeagueRules, *, at: dt.datetime) -> StoredRules:
-        """Store the user's rules, keeping the ones they replace."""
-        path, previous = self._path(user), self.get(user)
+        """Store the user's rules, keeping the ones they replace under their time."""
+        name = user_file(user, ".json")
+        previous = self.files.read(name)
         if previous is not None:
-            path.rename(self.root / f"{user}.{previous.saved_at:%Y%m%dT%H%M%S%fZ}.json")
+            saved_at = StoredRules.model_validate_json(previous).saved_at
+            self.files.write(f"{user}.{saved_at:%Y%m%dT%H%M%S%fZ}.json", previous)
         stored = StoredRules(user=user, saved_at=at, rules=rules)
-        self.root.mkdir(parents=True, exist_ok=True)
-        temporary = temporary_beside(path)
-        temporary.write_text(stored.model_dump_json(indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        self.files.write(name, stored.model_dump_json(indent=2) + "\n")
         return stored

@@ -257,7 +257,7 @@ def test_at8_changes_nothing(
         raise AssertionError("the proposal reads no page")
 
     monkeypatch.setattr(cli, "_collector", no_page)
-    assert cli.main(["recalibrate", "--lake", str(tmp_path / "lake")]) == 0
+    assert cli.main(["recalibrate", "--home", str(tmp_path)]) == 0
     printed = capsys.readouterr().out
     assert printed.startswith("Recalibration proposal")
     assert "on rounds 10 and 11" in printed.splitlines()[0]
@@ -269,10 +269,10 @@ def test_at8_changes_nothing(
     assert kept is not None
     assert kept.rounds == [10, 11]
 
-    assert cli.main(["recalibrate", "--rounds", "10", "12", "--lake", str(tmp_path / "lake")]) == 0
+    assert cli.main(["recalibrate", "--rounds", "10", "12", "--home", str(tmp_path)]) == 0
     assert "Round 12 has no calibration set stored: fitted on the rest." in capsys.readouterr().out
     empty = tmp_path / "empty"
-    assert cli.main(["recalibrate", "--lake", str(empty / "lake")]) == 1
+    assert cli.main(["recalibrate", "--home", str(empty)]) == 1
     assert "No calibration set is stored" in capsys.readouterr().out
 
 

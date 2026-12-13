@@ -1,6 +1,7 @@
 """The local lake: DuckDB over Parquet files (R16.3; mvp-store design C1 to C3).
 
-Layout under the root (default `data/local/lake/`), which maps to `s3://fantadamus-lake-<account>/` later:
+Layout under the root, the home's `lake/` (`lake/home.py`), which maps to `s3://fantadamus-lake-<account>/`
+later:
 
     bronze/<source>/<received_at>-<sha12>.parquet   one file per submission, never rewritten (R16.3)
     silver/<table>/_table.json                      the table: its columns, rows version and files
@@ -46,7 +47,6 @@ from fantadamus.core.files import temporary_beside
 from fantadamus.core.hashing import canonical_json
 from fantadamus.lake.months import MONTH, Description, in_step, months_in
 
-DEFAULT_ROOT = Path("data/local/lake")
 TIMESTAMPTZ = "TIMESTAMP WITH TIME ZONE"
 BRONZE_BATCH = 500
 """How many bronze files are read at once: a rebuild's memory doesn't grow with the season."""
@@ -248,7 +248,7 @@ def _load(table: Table, lines: Path, target: Path, *, after: Path | None = None)
 class LakeStore:
     """Bronze and silver under one root directory."""
 
-    def __init__(self, root: Path = DEFAULT_ROOT) -> None:
+    def __init__(self, root: Path) -> None:
         self.root = root
 
     def bronze_files(self, source: str) -> list[Path]:

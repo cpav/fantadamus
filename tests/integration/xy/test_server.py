@@ -11,9 +11,7 @@ from mcp.server.mcpserver import MCPServer
 
 from fantadamus.core.clock import fixed_clock
 from fantadamus.core.clubs import Clubs
-from fantadamus.lake.decision_log import DecisionLog
-from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.league.rules import RulesStore
+from fantadamus.lake.home import Stores
 from fantadamus.mcp.advisor import load_reading_list
 from fantadamus.mcp.server import build_advisor, load_instructions
 from fantadamus.web.collector import load_collector
@@ -24,11 +22,9 @@ pytestmark = pytest.mark.anyio
 
 def _server(tmp_path: Path) -> MCPServer:
     return build_advisor(
-        LakeStore(tmp_path / "lake"),
+        Stores.at(tmp_path),
         allowed_hosts=["example.org"],
         clubs=Clubs.from_toml((ROOT / "config" / "clubs.toml").read_text(encoding="utf-8")),
-        rules=RulesStore(tmp_path / "league"),
-        log=DecisionLog(tmp_path / "decisions"),
         reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
         user="owner",
         clock=fixed_clock(NOW),

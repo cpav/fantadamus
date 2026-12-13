@@ -29,12 +29,8 @@ from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.domains.recalibration import propose, render_proposal, scoreline_rows, season_read
 from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
-from fantadamus.lake.alert_log import AlertLog
 from fantadamus.lake.calibration_store import CalibrationStore
-from fantadamus.lake.collect_log import CollectLog
-from fantadamus.lake.decision_log import DecisionLog
-from fantadamus.lake.duckdb_store import DEFAULT_ROOT, LakeStore
-from fantadamus.league.rules import RulesStore
+from fantadamus.lake.home import DEFAULT_HOME, Stores
 from fantadamus.mcp.advisor import DEFAULT_READING_LIST, load_reading_list
 from fantadamus.mcp.alerts import check_alerts
 from fantadamus.mcp.calibrate import Calibrator
@@ -50,15 +46,14 @@ from fantadamus.web.collector import FACTS, Collector, CollectReport, PageReport
 from fantadamus.web.fetch import Fetcher
 
 DEFAULT_CLUBS = Path("config/clubs.toml")
+HOME_HELP = f"the folder with the lake and every private file (default: {DEFAULT_HOME})"
 
 
 def _serve(args: argparse.Namespace) -> int:
     server = build_advisor(
-        LakeStore(Path(args.lake)),
+        _stores(args),
         allowed_hosts=load_allowed_hosts(Path(args.sources)),
         clubs=_clubs(),
-        rules=RulesStore(),
-        log=DecisionLog(),
         reading=load_reading_list(),
         user=args.user,
         clock=utc_now,
@@ -87,11 +82,16 @@ def _run_lines(report: CollectReport) -> list[str]:
     return [line for page in report.pages for line in _page_lines(page)]
 
 
-def _collector(args: argparse.Namespace, log: CollectLog) -> Collector:
+def _stores(args: argparse.Namespace) -> Stores:
+    """Every store of the home the command was given (mvp-app C2)."""
+    return Stores.at(Path(args.home))
+
+
+def _collector(args: argparse.Namespace, stores: Stores) -> Collector:
     hosts = load_allowed_hosts(Path(args.sources))
     return Collector(
-        fetcher=lambda: Fetcher(allowed_hosts=hosts, clock=utc_now, robots_cache=log.root / "robots"),
-        lake=LakeStore(Path(args.lake)),
+        fetcher=lambda: Fetcher(allowed_hosts=hosts, clock=utc_now, robots_cache=stores.robots),
+        lake=stores.lake,
         clubs=_clubs(),
         config=load_collector(Path(args.reading_list)),
         allowed_hosts=hosts,
@@ -104,20 +104,19 @@ def _clubs() -> Clubs:
 
 
 def _scores(args: argparse.Namespace) -> CalibrationStore:
-    """The calibration folder, next to the lake: data/local/calibration by default."""
-    return CalibrationStore(Path(args.lake).parent / "calibration")
+    """The home's calibration folder."""
+    return _stores(args).calibration
 
 
 def _calibrator(args: argparse.Namespace) -> Calibrator:
-    lake_root = Path(args.lake)
-    log = CollectLog(lake_root.parent / "collect")
+    stores = _stores(args)
     return Calibrator(
-        lake=LakeStore(lake_root),
-        log=DecisionLog(lake_root.parent / "decisions"),
-        store=_scores(args),
+        lake=stores.lake,
+        log=stores.decisions,
+        store=stores.calibration,
         clock=utc_now,
-        collector=_collector(args, log),
-        collect_log=log,
+        collector=_collector(args, stores),
+        collect_log=stores.collect_log,
     )
 
 
@@ -133,6 +132,7 @@ def _calibrate(args: argparse.Namespace) -> int:
 def _recalibrate(args: argparse.Namespace) -> int:
     """The proposal, from the stored sets, the latest table and the statistics read that goes with it. It
     reads no page and changes no constant: it keeps the proposal beside the sets."""
+    stores = _stores(args)
     scores = _scores(args)
     asked = args.rounds or scores.set_rounds()
     sets = {round: kept.rows for round in asked if (kept := scores.calibration_set(round)) is not None}
@@ -140,12 +140,11 @@ def _recalibrate(args: argparse.Namespace) -> int:
         print("No calibration set is stored: score a round first, with `fantadamus calibrate --round N`.")
         return 1
     now = utc_now()
-    lake = LakeStore(Path(args.lake))
+    lake = stores.lake
     players, teams = season_read(
         read_silver(lake, SEASON_STATS, None, now), read_silver(lake, TEAM_SEASONS, None, now), as_of=now
     )
-    log = DecisionLog(Path(args.lake).parent / "decisions")
-    calibrator = Calibrator(lake=lake, log=log, store=scores, clock=utc_now)  # no collector: it reads no page
+    calibrator = Calibrator(lake=lake, log=stores.decisions, store=scores, clock=utc_now)  # it reads no page
     proposal = propose(
         sets,
         players,
@@ -167,7 +166,7 @@ def _counted(count: int, thing: str) -> str:
 def _rebuild(args: argparse.Namespace) -> int:
     """Each silver table, or the one asked for, written again from its bronze records (mvp-store C4). It
     builds no fetcher, so it can't read a page."""
-    lake = LakeStore(Path(args.lake))
+    lake = _stores(args).lake
     clubs = _clubs()
     for domain in DOMAINS if args.table is None else [BY_TABLE[args.table]]:
         rows = rebuild(lake, domain, clubs)
@@ -178,30 +177,26 @@ def _rebuild(args: argparse.Namespace) -> int:
     return 0
 
 
-def _alerts(lake_root: Path) -> AlertLog:
-    """The alert log, next to the lake: data/local/alerts by default."""
-    return AlertLog(lake_root.parent / "alerts")
-
-
-def _check(args: argparse.Namespace, report: CollectReport, log: CollectLog) -> None:
+def _check(args: argparse.Namespace, report: CollectReport, stores: Stores) -> None:
     """After a scheduled run, whether what it stored changes the user's call; an error here is printed, and
     never fails the run (mvp-alerts C7)."""
     enabled, note = alerts_enabled()
     if note is not None:
         print(note)
-    lake_root = Path(args.lake)
     try:
         advisor = make_advisor(
-            LakeStore(lake_root),
-            rules=RulesStore(lake_root.parent / "league"),
-            log=DecisionLog(lake_root.parent / "decisions"),
+            stores.lake,
+            rules=stores.rules,
+            log=stores.decisions,
+            squads=stores.squads,
+            scores=stores.calibration,
             clubs=_clubs(),
             reading=load_reading_list(Path(args.reading_list)),
             user=args.user,
             clock=utc_now,
-            collect_log=log,
+            collect_log=stores.collect_log,
         )
-        checked = check_alerts(advisor, _alerts(lake_root), report, notify, enabled=enabled)
+        checked = check_alerts(advisor, stores.alerts, report, notify, enabled=enabled)
     except Exception as error:  # the run's facts are stored whatever happens here
         print(f"Alerts: the check failed ({type(error).__name__}: {error})")
         return
@@ -215,7 +210,7 @@ def _alert_log(args: argparse.Namespace) -> int:
         )
         print("Sent: look at the top right of your screen." if reason is None else f"Not shown: {reason}")
         return 0 if reason is None else 1
-    lines = _alerts(Path(args.lake)).read()[-args.last :]
+    lines = _stores(args).alerts.read()[-args.last :]
     if not lines:
         print("No alert yet, and no call kept to compare with.")
     for line in lines:
@@ -229,8 +224,8 @@ def _alert_log(args: argparse.Namespace) -> int:
 
 
 def _collect(args: argparse.Namespace) -> int:
-    lake_root = Path(args.lake)
-    log = CollectLog(lake_root.parent / "collect")  # next to the lake: data/local/collect by default
+    stores = _stores(args)
+    log = stores.collect_log
     if args.report:
         last = log.last()
         if last is None:
@@ -243,7 +238,7 @@ def _collect(args: argparse.Namespace) -> int:
         for url, when in sorted(log.last_worked().items()):
             print(f"  {url}: {when:%Y-%m-%d %H:%M} UTC")
         return 0
-    collector = _collector(args, log)
+    collector = _collector(args, stores)
     if args.scores:
         reports = collector.collect_scores()
         for report in reports:
@@ -269,7 +264,7 @@ def _collect(args: argparse.Namespace) -> int:
         log.append(report)
     print("\n".join(_run_lines(report)))
     if args.due:
-        _check(args, report, log)
+        _check(args, report, stores)
     return 0 if all(page.outcome in {"stored", "unchanged", "switched off"} for page in report.pages) else 1
 
 
@@ -279,7 +274,7 @@ def _parser() -> argparse.ArgumentParser:
 
     serve = commands.add_parser("serve", help="run the MCP server on stdio")
     serve.add_argument("--sources", default=str(DEFAULT_SOURCES), help="allowlist (TOML)")
-    serve.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
+    serve.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     serve.add_argument(
         "--user", default="owner", help="pseudonymous user ID: whose league rules, who submitted"
     )
@@ -298,7 +293,7 @@ def _parser() -> argparse.ArgumentParser:
         help="read once more each stored round's ratings page that lacks a match's score (mvp-scoreline)",
     )
     collect.add_argument("--report", action="store_true", help="show the last run instead of collecting")
-    collect.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
+    collect.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     collect.add_argument("--sources", default=str(DEFAULT_SOURCES), help="allowlist (TOML)")
     collect.add_argument("--reading-list", default=str(DEFAULT_READING_LIST), help="reading list (TOML)")
     collect.add_argument(
@@ -309,13 +304,13 @@ def _parser() -> argparse.ArgumentParser:
     alerts = commands.add_parser("alerts", help="print the alerts sent and the calls kept to compare with")
     alerts.add_argument("--test", action="store_true", help="send a sample notification")
     alerts.add_argument("--last", type=int, default=10, help="how many lines to print (default 10)")
-    alerts.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
+    alerts.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     alerts.set_defaults(handler=_alert_log)
 
     calibrate = commands.add_parser("calibrate", help="print a finished round's report on the forecasts")
     calibrate.add_argument("--round", type=int, required=True, help="the round")
     calibrate.add_argument("--again", action="store_true", help="score it again, reading the page again")
-    calibrate.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
+    calibrate.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     calibrate.add_argument("--sources", default=str(DEFAULT_SOURCES), help="allowlist (TOML)")
     calibrate.add_argument("--reading-list", default=str(DEFAULT_READING_LIST), help="reading list (TOML)")
     calibrate.set_defaults(handler=_calibrate)
@@ -324,12 +319,12 @@ def _parser() -> argparse.ArgumentParser:
         "recalibrate", help="propose new starting values from the scored rounds, changing nothing"
     )
     recalibrate.add_argument("--rounds", type=int, nargs="+", help="the rounds (default: every one stored)")
-    recalibrate.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
+    recalibrate.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     recalibrate.set_defaults(handler=_recalibrate)
 
     again = commands.add_parser("rebuild", help="write the silver tables again from bronze, reading no page")
     again.add_argument("--table", choices=sorted(BY_TABLE), help="only this table (default: every one)")
-    again.add_argument("--lake", default=str(DEFAULT_ROOT), help="lake root directory")
+    again.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     again.set_defaults(handler=_rebuild)
     return parser
 

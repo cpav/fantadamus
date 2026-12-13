@@ -113,12 +113,12 @@ async def test_at6_each_log_once_for_an_answer(tmp_path: Path, monkeypatch: pyte
         parse = jsonl._parse
         parsed: list[str] = []
 
-        def counting(path: Path, model: type[BaseModel]) -> list[BaseModel]:
-            parsed.append(str(path.relative_to(tmp_path)))
-            return parse(path, model)
+        def counting(name: str, text: str, model: type[BaseModel]) -> list[BaseModel]:
+            parsed.append(f"{model.__name__}/{name}")  # which log, and which month's file (mvp-app task 1)
+            return parse(name, text, model)
 
         monkeypatch.setattr(jsonl, "_parse", counting)
         compared = await _asked(here, "compare_players", first="Beta Nove", second="Delta Nove")
     assert compared["answer"]["players"][0]["movement"]["basis"] == "previous answer"
     assert sorted(parsed) == sorted(set(parsed))  # each file once
-    assert {Path(found).parent.name for found in parsed} >= {"collect", "decisions"}
+    assert {found.split("/")[0] for found in parsed} >= {"CollectReport", "Decision"}  # both logs

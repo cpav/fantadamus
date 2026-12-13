@@ -43,10 +43,12 @@ from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.domains.season.gold import known_players
 from fantadamus.domains.season.silver import SEASON_STATS
 from fantadamus.engine.constants import SIMULATIONS
+from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore, connect
 from fantadamus.league.rules import RulesStore
+from fantadamus.league.squads import SquadStore
 from fantadamus.mcp.advisor import Facts, load_reading_list
 from fantadamus.mcp.server import make_advisor
 from fantadamus.web.cadence import what_is_due
@@ -262,6 +264,8 @@ def _reading(here: Round) -> Timings:
         here.store,
         rules=RulesStore(here.store.root / "league"),
         log=DecisionLog(here.store.root / "decisions"),
+        squads=SquadStore(here.store.root / "league"),
+        scores=CalibrationStore(here.store.root.parent / "calibration"),
         clubs=CLUBS,
         reading=load_reading_list(ROOT / "config" / "reading_list.toml"),
         user="user-1",

@@ -53,7 +53,7 @@ async def test_tool_and_command_choose_the_fact(tmp_path: Path, capsys: pytest.C
             f'statistics = "{site.base_url}{STATS_ROUTE}"\n',
             encoding="utf-8",
         )
-        command = ["collect", "--lake", str(tmp_path / "cli" / "lake"), "--sources", str(sources)]
+        command = ["collect", "--home", str(tmp_path / "cli"), "--sources", str(sources)]
         command += ["--reading-list", str(reading)]
         assert cli.main([*command, "--fact", "player_season"]) == 0
         only = capsys.readouterr().out

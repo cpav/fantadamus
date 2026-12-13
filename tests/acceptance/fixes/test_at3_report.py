@@ -28,7 +28,7 @@ def test_at3_the_report_says_it_tries_again(tmp_path: Path, capsys: pytest.Captu
         other_competitions=[CHAMPIONS],
     )
     CollectLog(tmp_path / "collect").append(collector.collect(facts=["other_fixtures"]))
-    assert main(["collect", "--report", "--lake", str(tmp_path / "lake")]) == 0
+    assert main(["collect", "--report", "--home", str(tmp_path)]) == 0
     printed = capsys.readouterr().out
     assert (
         f"{CHAMPIONS}: failed (robots.txt couldn't be read (timed out)): tried again at the next run"

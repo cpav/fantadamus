@@ -53,7 +53,7 @@ async def test_tool_and_command_report(tmp_path: Path, capsys: pytest.CaptureFix
             f'round = "{site.base_url}/probabili-formazioni/{{round}}-giornata"\n',
             encoding="utf-8",
         )
-        command = ["collect", "--lake", str(tmp_path / "cli" / "lake"), "--sources", str(sources)]
+        command = ["collect", "--home", str(tmp_path / "cli"), "--sources", str(sources)]
         assert cli.main([*command, "--reading-list", str(reading)]) == 0
     out = capsys.readouterr().out
     assert f"{site.base_url}{ROUND_ROUTE}: stored fixtures 1, odds 1, outlet_views 112" in out
@@ -81,7 +81,7 @@ def test_report_shows_last_run(tmp_path: Path, capsys: pytest.CaptureFixture[str
             pages=[PageReport(url=URL, outcome="blocked", reason=reason, for_claude=list(ROUND_FACTS))],
         )
     )
-    assert cli.main(["collect", "--report", "--lake", str(tmp_path / "lake")]) == 0
+    assert cli.main(["collect", "--report", "--home", str(tmp_path)]) == 0
     assert capsys.readouterr().out.splitlines() == [
         "Last run: 2026-10-31 09:00 UTC, round 10",
         f"{URL}: blocked ({reason})",
@@ -89,7 +89,7 @@ def test_report_shows_last_run(tmp_path: Path, capsys: pytest.CaptureFixture[str
         "Last worked:",
         f"  {URL}: 2026-10-30 18:00 UTC",
     ]
-    assert cli.main(["collect", "--report", "--lake", str(tmp_path / "empty" / "lake")]) == 0
+    assert cli.main(["collect", "--report", "--home", str(tmp_path / "empty")]) == 0
     assert capsys.readouterr().out == "No collection has run yet.\n"
 
 
@@ -104,7 +104,7 @@ def test_command_collects_only_whats_due(tmp_path: Path, capsys: pytest.CaptureF
             f'round = "{site.base_url}/probabili-formazioni/{{round}}-giornata"\n',
             encoding="utf-8",
         )
-        command = ["collect", "--due", "--lake", str(tmp_path / "lake"), "--sources", str(sources)]
+        command = ["collect", "--due", "--home", str(tmp_path), "--sources", str(sources)]
         assert cli.main([*command, "--reading-list", str(reading)]) == 0
         first = capsys.readouterr().out
         assert cli.main([*command, "--reading-list", str(reading)]) == 0

@@ -18,7 +18,7 @@ from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.lake.review_log import ReviewLog
+from fantadamus.lake.home import Stores
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
 from fantadamus.mcp.advisor import Advisor, ReadingItem
@@ -93,6 +93,8 @@ def make_advisor(
     *,
     rules: RulesStore,
     log: DecisionLog,
+    squads: SquadStore,
+    scores: CalibrationStore,
     clubs: Clubs,
     reading: dict[str, ReadingItem],
     user: str,
@@ -101,8 +103,8 @@ def make_advisor(
     collect_log: CollectLog | None = None,
     before_answering: Callable[[dt.datetime], object] | None = None,
 ) -> Advisor:
-    """The advisor `serve` answers with and the alerts' check replays with (mvp-alerts C7): the squads beside
-    the rules, the calibration reports beside the lake."""
+    """The advisor `serve` answers with and the alerts' check replays with (mvp-alerts C7), every store given
+    (mvp-app C2)."""
     return Advisor(
         lake=lake,
         rules=rules,
@@ -113,19 +115,17 @@ def make_advisor(
         clock=clock,
         collector=collector,
         collect_log=collect_log,
-        squads=SquadStore(rules.root),
-        scores=CalibrationStore(lake.root.parent / "calibration"),
+        squads=squads,
+        scores=scores,
         before_answering=before_answering,
     )
 
 
 def build_advisor(
-    lake: LakeStore,
+    stores: Stores,
     *,
     allowed_hosts: Sequence[str],
     clubs: Clubs,
-    rules: RulesStore,
-    log: DecisionLog,
     reading: dict[str, ReadingItem],
     user: str,
     clock: Clock,
@@ -133,53 +133,50 @@ def build_advisor(
     collector: CollectorConfig,
 ) -> MCPServer:
     """The server Claude Desktop runs: `compare_players`, `player_outlook`, `set_league_rules`, the submit
-    tools (R13.1), and `collect` and `read_page` (mvp-collect C10, C3.2). The collection log and robots.txt
-    cache sit next to the lake, as for `fantadamus collect`."""
+    tools (R13.1), and `collect` and `read_page` (mvp-collect C10, C3.2), on one home's stores (mvp-app C2).
+    """
     server = AdvisorServer(name="fantadamus", instructions=instructions)
-    hosts = tuple(allowed_hosts)
-    collect_dir = lake.root.parent / "collect"
-    collect_log = CollectLog(collect_dir)
+    hosts, lake = tuple(allowed_hosts), stores.lake
 
     def run_fetcher() -> Fetcher:  # a new one per run: a host that blocks is stopped for that run only
-        return Fetcher(
-            allowed_hosts=hosts, clock=clock, robots_cache=collect_dir / "robots", budget=COLLECT_BUDGET
-        )
+        return Fetcher(allowed_hosts=hosts, clock=clock, robots_cache=stores.robots, budget=COLLECT_BUDGET)
 
     reader = Collector(
         fetcher=run_fetcher, lake=lake, clubs=clubs, config=collector, allowed_hosts=hosts, clock=clock
     )
     page_fetcher = Fetcher(
-        allowed_hosts=hosts, clock=clock, robots_cache=collect_dir / "robots", block_for=READ_PAGE_BLOCK
+        allowed_hosts=hosts, clock=clock, robots_cache=stores.robots, block_for=READ_PAGE_BLOCK
     )
     submit.register(server, lake, allowed_hosts=hosts, clock=clock, submitted_by=user, clubs=clubs)
-    league.register(server, rules, user=user, clock=clock)
-    collect.register(server, reader, collect_log)
+    league.register(server, stores.rules, user=user, clock=clock)
+    collect.register(server, reader, stores.collect_log)
     pages.register(server, pages.PageReader(reading, page_fetcher))
     calibrator = Calibrator(
         lake=lake,
-        log=log,
-        store=CalibrationStore(lake.root.parent / "calibration"),
+        log=stores.decisions,
+        store=stores.calibration,
         clock=clock,
         collector=reader,
-        collect_log=collect_log,
+        collect_log=stores.collect_log,
     )
     advisor = make_advisor(
         lake,
-        rules=rules,
-        log=log,
+        rules=stores.rules,
+        log=stores.decisions,
+        squads=stores.squads,
+        scores=stores.calibration,
         clubs=clubs,
         reading=reading,
         user=user,
         clock=clock,
         collector=reader,
-        collect_log=collect_log,
+        collect_log=stores.collect_log,
         before_answering=calibrator.if_due,
     )
-    squads = SquadStore(rules.root)  # the advisor's own, as make_advisor places it
     compare.register(server, advisor)
     outlook.register(server, advisor)
-    squad.register(server, advisor, squads)
-    lineup.register(server, advisor, squads)
-    cards.register(server, advisor, squads)
-    review.register(server, advisor, squads, calibrator, ReviewLog(lake.root.parent / "reviews"))
+    squad.register(server, advisor, stores.squads)
+    lineup.register(server, advisor, stores.squads)
+    cards.register(server, advisor, stores.squads)
+    review.register(server, advisor, stores.squads, stores.fielded, calibrator, stores.reviews)
     return server
