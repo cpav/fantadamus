@@ -238,6 +238,13 @@ PAGES: tuple[PageSpec, ...]
 - The `collect` tool's facts, the command line's `--fact` choices and the harnesses' switches come from `PAGES`.
   AT-6's test adds a page in a test registry and sees the collector read it, the freshness and cadence know it, and
   the tools offer it.
+- *As built in task 4, 2026-12-13:* `FactSpec` holds a fact's page, cadence and freshness; `PageSpec` its kind, its
+  name in the answers, how often an answer reads it and what it carries; `SubmitSpec` each submit tool, beside them.
+  The readers keep their own result classes, each with `problems` and a `submissions()` the collector's one loop
+  stores (`web/readers/__init__.py`'s `Read` protocol), rather than one generic `Read[P]`: the round page's result
+  carries five facts. AT-6 checks that each consumer's table equals the registry's, rather than adding a page in a
+  test registry: a page also needs its reader and its reading-list entry, which are code, so a test page would mean
+  patching the collector's insides, and the equalities show the same thing: nothing else lists the facts or pages.
 
 ### C8. A table's SQL from its row model (R5.3)
 
@@ -246,6 +253,10 @@ PAGES: tuple[PageSpec, ...]
 `TIMESTAMPTZ`, `date` to `DATE`, and lists to their element's type with `[]`. Optional fields take their inner
 type. **The check before the hand-written SQL goes:** a test derives every table's SQL and compares it with today's,
 string for string. Where they differ, the row model or the mapping is fixed, never the data.
+
+- *As built in task 4, 2026-12-13:* every table matched on the first comparison. Once the hand-written SQL had gone,
+  that comparison would only compare `Table.of` with itself, so P3's test keeps each table's hand-written columns,
+  under its name now, and a property over generated row models.
 
 ### C9. One name per fact, and an old home moved once (R5.4)
 
@@ -276,6 +287,13 @@ lineups, so the second takes `outlet_lineups`.
   content, new path, no version bump.
 - **The check:** a copy of the owner's home, moved, keeps every bronze file's hash and gives every answer as before
   (C12).
+- *As built in task 4, 2026-12-13:* the silver tables are renamed too, not dropped and rebuilt: a table's
+  `_table.json` doesn't name it and its files are named by month, so a rename keeps it in step with bronze. A table
+  still in the earlier one-file layout (`player_seasons.parquet`) is renamed as a file. Every rename is checked for a
+  clash before any is made, and a clash refuses the move, naming both. The collection log stays as written; its
+  reader counts a past run's old table names as the new ones. The contracts check looks up a moved contract's base
+  schema under its old name. On a copy of the owner's home: 2,038 lake files before, 2,037 after (the retired
+  skeleton's file gone), the copy beside it complete, and 152 of 152 answers identical.
 
 ### C10. The small copies and leftovers (R7.1)
 
