@@ -173,13 +173,18 @@ def register_tools(server: MCPServer, app: App, user_of: Callable[[Context], str
 
 ### C5. One way to gather (R6.1)
 
-- `Advisor.gather` gains `officials: bool`: with it, a player's chance of starting is the official lineup's, as
-  calibration needs once a match has kicked off.
-- `Calibrator._score_match` calls `gather(…, officials=True)` and `model_inputs`, in place of its own calls to
-  `availability`, `penalty_order` and `penalty_share` (`mcp/calibrate.py:400-470`).
-- **The check:** a calibration of a scored round on a copy of the owner's home gives the same report before and after
-  (C12). Where the two differ today, the report says by how much and which is right, and the owner decides before the
-  task merges.
+- `MatchRows(match, views, outlet_views, officials, known)` in `advice/advisor.py` gives a player's chances in a
+  match (`chances`) and a listed taker's chance of starting (`starts`); `takers` and `taker_share` give the club's
+  order and a player's share of its penalties by those rows. They are the one place that calls `availability`,
+  `penalty_order` and `penalty_share` for both.
+- An answer builds its rows from the match's newest lineups and the official ones; `_score_match` builds them from
+  the round page's rows and leaves the official lineups out, as it always has: it scores the forecast, not the
+  answer.
+- *Changed in task 3, 2026-12-13:* the design had calibration call the whole `gather(officials=True)`. That would
+  bring in what calibration must not have (freshness, the refresh plan, collection), and the flag was the wrong
+  way round. What both compute is shared instead, with each caller's rows as today, so no number moves.
+- **The check:** every scored round's calibration report on a copy of the owner's home is identical before and
+  after (C12).
 
 ### C6. One way to price (R6.2, R6.3)
 
@@ -190,6 +195,10 @@ def register_tools(server: MCPServer, app: App, user_of: Callable[[Context], str
   says how each event is counted. A test fails if an `EventName` isn't in `PRICED` (R6.3).
 - The review's own copy of Fantacalcio.it's bonuses (`domains/review.py:40-47`) goes; the fantasy average reads
   `CLASSIC`'s values.
+- *As built in task 3, 2026-12-13:* in place of a `PRICED` table, the review's `real_counts` gives a count, or None,
+  for every `EventName`, and a test fails if an event name has none; `real_points` prices them with the league's
+  values. The model's and the simulation's `event_points` and the review's `real_points` price the same counts
+  alike, checked by a test on Classic's values for each role.
 
 ### C7. One registry (R5.1, R5.2, R5.5)
 

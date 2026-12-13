@@ -154,8 +154,10 @@ reading list, so that reading something new doesn't mean editing a dozen files.
 **User Story:** As the owner, I want the model that calibration scores to be the model that answers, so that a
 change to one can't leave the other behind.
 
-- **R6.1** Calibration SHALL gather a player's facts through the same function as an answer, told that the match's
-  official lineups are known. It SHALL NOT call `availability`, `penalty_order` or `penalty_share` itself.
+- **R6.1** Calibration SHALL gather a player's facts through the same function as an answer, told to leave the
+  match's official lineups out, since it scores the forecast. It SHALL NOT call `availability`, `penalty_order` or
+  `penalty_share` itself. *Corrected in task 3, 2026-12-13: it said "told that the official lineups are known",
+  the opposite of what calibration does and of what it scores.*
 - **R6.2** What a player's events are worth SHALL be worked out in one place, over the league's event names, for the
   model's expected counts, the simulation's draws and the review's real counts. Classic's values SHALL exist once.
 - **R6.3** IF an event name is added and not priced in that place THEN a test SHALL fail.

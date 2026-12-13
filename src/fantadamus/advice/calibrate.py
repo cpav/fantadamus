@@ -10,11 +10,18 @@ import datetime as dt
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from fantadamus.advice.advisor import Facts, PlayerFacts, model_inputs, model_value
+from fantadamus.advice.advisor import (
+    Facts,
+    MatchRows,
+    PlayerFacts,
+    model_inputs,
+    model_value,
+    taker_share,
+    takers,
+)
 from fantadamus.contracts.types import Role
 from fantadamus.core.clock import Clock
 from fantadamus.domains.availability.consensus import Availability
-from fantadamus.domains.availability.gold import availability
 from fantadamus.domains.availability.silver import (
     OFFICIAL_LINEUPS,
     OUTLET_VIEWS,
@@ -57,8 +64,6 @@ from fantadamus.domains.review import goals_against
 from fantadamus.domains.season.gold import (
     known_players,
     league_goals_per_match,
-    penalty_order,
-    penalty_share,
     team_season,
 )
 from fantadamus.domains.season.silver import PLAYER_SEASONS, SEASON_STATS, PlayerSeasonRow
@@ -414,25 +419,8 @@ def _score_match(
     views = [row for row in facts.views if (row.home, row.away) == (match.home, match.away)]
     xg = team_xg(facts.odds, facts.teams, home=match.home, away=match.away, as_of=as_of)
     league = league_goals_per_match(facts.teams, as_of)
-    names: dict[tuple[str, str], KnownPlayer | None] = {}
-
-    def chances(player: KnownPlayer, when: dt.datetime, share: float | None = None) -> Availability | None:
-        return availability(
-            player,
-            home=match.home,
-            away=match.away,
-            views=views,
-            officials=(),
-            players=known,
-            as_of=when,
-            outlet_views=on_page,
-            names=names,
-            share=share,
-        )
-
-    def starts(mate: KnownPlayer) -> float:
-        present = chances(mate, as_of)
-        return present.p_start if present is not None else 1.0
+    rows = MatchRows(match, views, on_page, (), known, names={})  # the forecast: no official lineup
+    chances = rows.chances
 
     seen: set[int] = set()
     for club, name in sorted({(row.club, row.name) for row in on_page}):
@@ -448,7 +436,7 @@ def _score_match(
         kind = cameo_share(form.role, form.mantra_role) if form is not None else None
         present = chances(player, as_of, kind)
         outcome = outcome_of(player.player_id, sheets.get(club), before, after)
-        order = penalty_order(facts.takers, club, as_of)
+        order = takers(facts.takers, club, as_of)
         if present is None or form is None or table is None or order is None:
             page = present or chances(player, now, kind)
             if page is not None:
@@ -457,7 +445,7 @@ def _score_match(
                 tally.keep(_set_row(match, club, player.player_id, outcome, page, rated=rated))
             tally.note(THE_REST, "no facts held before his kickoff")
             continue
-        share = penalty_share(player, order, mates, starts)
+        share = taker_share(player, order, mates, as_of, rows)
         inputs = model_inputs(PlayerFacts(player, form, table, order, match, present, xg, [], share), league)
         value = model_value(inputs, scoring_for(CLASSIC, form.role))
         priced = form.role != "P" and priors(form.role, form.mantra_role).priced_cameo

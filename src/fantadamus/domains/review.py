@@ -28,23 +28,18 @@ from fantadamus.domains.season.silver import PlayerSeasonRow
 from fantadamus.engine.constants import COIN_FLIP
 from fantadamus.engine.formula import Mark, formula_points
 from fantadamus.engine.lineup import ROLES, Arrangement, Candidate
+from fantadamus.engine.points import real_points
 from fantadamus.engine.simulate import Move, Plan, Simulated, fantasy_goals, field
 from fantadamus.lake.decision_log import Decision
+from fantadamus.league.rules import CLASSIC
 
 HALF = 0.5
 ROUNDING = 0.005
 """How far a shown average can be from the true one: it's rounded to two decimals."""
 _TOLERANCE = 1e-9
 
-# Fantacalcio.it's standard bonuses, as its fantasy average applies them.
-GOAL = 3.0
-ASSIST = 1.0
-YELLOW = -0.5
-RED = -1.0
-PENALTY_MISSED = -3.0
-PENALTY_SAVED = 3.0
-CONCEDED = -1.0
-OWN_GOAL = -2.0
+STANDARD = {row.event: row.points for row in CLASSIC.events if row.event != "clean_sheet"}
+"""Fantacalcio.it's standard bonuses, as its fantasy average applies them: Classic's, but the clean sheet."""
 
 
 @dataclass(frozen=True)
@@ -194,16 +189,18 @@ def _fantasy_reading(before: Read, after: Read, events: Events) -> float | None:
     if totals[0] is None or totals[1] is None or events.reds is None or events.penalties_saved is None:
         return None
     bonus = (
-        GOAL * (events.open_goals + events.penalties_scored)
-        + ASSIST * events.assists
-        + YELLOW * events.yellows
-        + RED * events.reds
-        + PENALTY_MISSED * events.penalties_missed
+        STANDARD["goal"] * events.open_goals
+        + STANDARD["penalty_scored"] * events.penalties_scored
+        + STANDARD["assist"] * events.assists
+        + STANDARD["yellow_card"] * events.yellows
+        + STANDARD["red_card"] * events.reds
+        + STANDARD["penalty_missed"] * events.penalties_missed
     )
     if after.keeper:
         if events.conceded is None:
             return None
-        bonus += PENALTY_SAVED * events.penalties_saved + CONCEDED * events.conceded
+        bonus += STANDARD["penalty_saved"] * events.penalties_saved
+        bonus += STANDARD["goal_conceded"] * events.conceded
     return totals[1] - totals[0] - bonus
 
 
@@ -212,8 +209,8 @@ def _own_goals(fantasy: float | None, rating: float, margin: float) -> int | Non
     if fantasy is None:
         return None
     missing = rating - fantasy
-    own = round(missing / -OWN_GOAL)
-    return own if own >= 0 and abs(missing + OWN_GOAL * own) <= margin else None
+    own = round(missing / -STANDARD["own_goal"])
+    return own if own >= 0 and abs(missing + STANDARD["own_goal"] * own) <= margin else None
 
 
 @dataclass(frozen=True)
@@ -291,6 +288,29 @@ def real_score(
     )
 
 
+def real_counts(found: Round, role: Role, team_conceded: int | None) -> dict[str, float | None]:
+    """Each of the league's events as the reads count it for one player's round, None where they can't
+    (mvp-app R6.2). A decisive goal or a set-piece assist can't be told apart from the rest, so it's None
+    only if he scored or assisted at all."""
+    events = found.events
+    against = events.conceded if role == "P" else team_conceded
+    goals = events.open_goals + events.penalties_scored
+    return {
+        "goal": events.open_goals,
+        "decisive_goal": None if goals else 0.0,
+        "assist": events.assists,
+        "set_piece_assist": None if events.assists else 0.0,
+        "penalty_scored": events.penalties_scored,
+        "penalty_missed": events.penalties_missed,
+        "penalty_saved": events.penalties_saved,
+        "own_goal": events.own_goals,
+        "yellow_card": events.yellows,
+        "red_card": events.reds,
+        "goal_conceded": against,
+        "clean_sheet": None if against is None else float(against == 0),
+    }
+
+
 def _points(
     found: Round, role: Role, rules: LeagueRules, team_conceded: int | None
 ) -> tuple[float | None, set[str]]:
@@ -298,39 +318,8 @@ def _points(
     if found.rating is None:
         return None, set()
     values: dict[str, float] = {row.event: row.points for row in rules.events if role in row.roles}
-    events, missing = found.events, set()
-    points = found.rating + math.fsum(
-        values.get(event, 0.0) * count
-        for event, count in (
-            ("goal", events.open_goals),
-            ("penalty_scored", events.penalties_scored),
-            ("assist", events.assists),
-            ("yellow_card", events.yellows),
-            ("penalty_missed", events.penalties_missed),
-        )
-    )
-    for event, maybe in (
-        ("red_card", events.reds),
-        ("own_goal", events.own_goals),
-        ("penalty_saved", events.penalties_saved),
-    ):
-        if values.get(event):
-            if maybe is None:
-                missing.add(event)
-            else:
-                points += values[event] * maybe
-    against = events.conceded if role == "P" else team_conceded
-    for event in ("goal_conceded", "clean_sheet"):
-        if values.get(event):
-            if against is None:
-                missing.add(event)
-            else:
-                points += values[event] * (against if event == "goal_conceded" else float(against == 0))
-    if values.get("decisive_goal") and events.open_goals + events.penalties_scored:
-        missing.add("decisive_goal")
-    if values.get("set_piece_assist") and events.assists:
-        missing.add("set_piece_assist")
-    return points, missing
+    points, missing = real_points(values, real_counts(found, role, team_conceded))
+    return found.rating + points, missing
 
 
 def _mark(rating: float, events: Events, role: Role) -> Mark:
