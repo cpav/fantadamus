@@ -1,6 +1,7 @@
-# The pull-request gate (design C5): one job runs `make check`, exactly as on the owner's machine; a second
-# job, on pull requests only, checks the title and scans the pull request's commits. Required checks:
-# `check` and `pr` (docs/runbooks/github-setup.md).
+# The pull-request gate (mvp-split-ci design C5): `make check` in parts, as parallel jobs. `static` runs the quick
+# checks and the audit; `tests` runs the halves of the tests at once, each writing its coverage; `check` waits for
+# them, adds up the coverage and passes only if every job before it passed. `pr`, on pull requests only, checks the
+# title and scans the pull request's commits. Required checks: `check` and `pr` (docs/runbooks/github-setup.md).
 name: ci
 
 on:
@@ -16,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  static:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -37,7 +38,75 @@ jobs:
             bin
           key: tools-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'tool-versions.toml') }}
       - run: make setup
-      - run: make check
+      - run: make check-quick
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false  # both halves report, whichever fails
+      matrix:
+        shard: [1, 2]  # 1 to SHARDS, in scripts/checks/shards.py
+    env:
+      FANTADAMUS_CREATOR_IDENTITIES: ${{ secrets.FANTADAMUS_CREATOR_IDENTITIES }}
+      SHARD: ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # some tests compare with `main` and read the history
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          version: "0.11.26"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/.cache/pre-commit
+            bin
+          key: tools-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml', 'tool-versions.toml') }}
+      - run: make setup
+      - run: make check-shard SHARD="$SHARD"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-shard-${{ matrix.shard }}
+          path: .coverage.shard-${{ matrix.shard }}
+          include-hidden-files: true  # the data file's name starts with a dot
+          if-no-files-found: error
+          retention-days: 1
+
+  check:
+    needs: [static, tests]
+    if: ${{ !cancelled() }}  # runs when a job before it failed, and fails too
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        with:
+          version: "0.11.26"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        continue-on-error: true  # a half that failed uploaded nothing; the coverage check names it
+        with:
+          pattern: coverage-shard-*
+          merge-multiple: true
+      - run: make check-coverage
+      - name: Every part of the gate passed (R2.5)
+        if: ${{ !cancelled() }}
+        env:
+          STATIC: ${{ needs.static.result }}
+          TESTS: ${{ needs.tests.result }}
+        run: |
+          status=0
+          for job in "static=$STATIC" "tests=$TESTS"; do
+            if [ "${job#*=}" != success ]; then
+              echo "the gate's ${job%%=*} job ended in ${job#*=}"
+              status=1
+            fi
+          done
+          exit "$status"
 
   pr:
     if: github.event_name == 'pull_request'

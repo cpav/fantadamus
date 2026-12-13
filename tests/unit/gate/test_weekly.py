@@ -25,5 +25,6 @@ def test_the_weekly_workflow_runs_the_thorough_set() -> None:
     assert [step.get("run") for step in thorough["steps"]][-1] == "make check-thorough"
     assert thorough["timeout-minutes"] == 10  # the limit every job keeps (tests/unit/test_ci_workflow.py)
     assert weekly["permissions"] == {"contents": "read"}
-    ci_steps = [step.get("uses") for step in _workflow("ci.yml")["jobs"]["check"]["steps"] if "uses" in step]
+    # The gate's set-up, as its `static` job has it (mvp-split-ci task 3: `check` adds up the coverage now).
+    ci_steps = [step.get("uses") for step in _workflow("ci.yml")["jobs"]["static"]["steps"] if "uses" in step]
     assert [step.get("uses") for step in thorough["steps"] if "uses" in step] == ci_steps
