@@ -192,7 +192,7 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
     - 6,070 of the 6,208 mutants the fast tests reach caught; 138 survive, the 37 recorded,
       and 101 in code Phase 2's run read, unchanged since.
 
-- [ ] 6. The measurements, the report and the sign-off
+- [x] 6. The measurements, the report and the sign-off
   - Branch: `docs/gt-6-gate` · Depends on: 5 · ADRs: none
   - [x] 6.1 Ten CI runs of the last pull request's head, one after another, and their median; `make check` once and
     `make test-fast` three times on the owner's Mac; the summed time per layer from one `--junitxml` run.
@@ -211,6 +211,6 @@ Status: **Approved by the owner, 2026-12-06** ("Approve the tasks") · From the 
     the faults by hand, the mutation runs, and, if the median isn't under 4 minutes, by how much and the next step.
     - _Requirements: R2.4, R5.4, R6.3, R6.4_
     - _Test: the report_
-  - [ ] 6.4 **Owner:** sign the spec off.
+  - [x] 6.4 **Owner:** sign the spec off. Signed off on 2026-12-13 ("Sign off, split CI").
     - _Requirements: all_
     - _Test: the report_
