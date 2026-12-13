@@ -13,6 +13,7 @@ from typing import Any
 from hypothesis import given
 from hypothesis import strategies as st
 
+from fantadamus.advice.advisor import _fresh
 from fantadamus.domains.availability.gold import availability
 from fantadamus.domains.availability.silver import (
     LINEUP_VIEWS,
@@ -29,7 +30,6 @@ from fantadamus.domains.odds.silver import ODDS, OddsRow
 from fantadamus.domains.players.resolve import KnownPlayer
 from fantadamus.domains.season.gold import known_players
 from fantadamus.domains.season.silver import PLAYER_SEASONS, SEASON_STATS, PlayerSeasonRow
-from fantadamus.mcp.advisor import _fresh
 from tests.store_lake import newest_submissions
 
 START = dt.datetime(2026, 11, 1, tzinfo=dt.UTC)

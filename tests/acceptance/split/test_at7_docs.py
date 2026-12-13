@@ -13,6 +13,8 @@ from scripts.checks._common import run_command
 ROOT = Path(__file__).resolve().parents[3]
 APPROVED = "1f4945e7857db2a9c4ffabb64902dae80981ac11"
 """`main` once the design and the tasks were approved (#206), before the spec's first change."""
+SIGNED_OFF = "609e1128e4ad204b70bc76bc3aba6a128ebb894a"
+"""`main` once the spec was signed off (#212): what it changed lies between the two."""
 GATE = [
     "lockfile",
     "tool-versions",
@@ -52,12 +54,12 @@ def _git(*args: str) -> str:
 
 
 def test_at7_nothing_under_src_changed() -> None:
-    assert _git("diff", "--stat", APPROVED, "HEAD", "--", "src") == ""
+    assert _git("diff", "--stat", APPROVED, SIGNED_OFF, "--", "src") == ""
 
 
 def test_at7_no_check_left_the_gate_and_no_threshold_moved() -> None:
     assert [check.name for check in run_all.GROUPS["all"]] == GATE
-    assert _git("diff", "--stat", APPROVED, "HEAD", "--", "config/thresholds.toml") == ""
+    assert _git("diff", "--stat", APPROVED, SIGNED_OFF, "--", "config/thresholds.toml") == ""
 
 
 def _imports(module: Path) -> set[str]:
@@ -74,7 +76,9 @@ def _imports(module: Path) -> set[str]:
 def test_at7_no_package_added() -> None:
     """The lockfile is as it was, and the spec's modules import the standard library, the project, and
     packages the lockfile already held (coverage came with pytest-cov)."""
-    assert _git("diff", "--stat", APPROVED, "HEAD", "--", "uv.lock", "pyproject.toml").count("uv.lock") == 0
+    assert (
+        _git("diff", "--stat", APPROVED, SIGNED_OFF, "--", "uv.lock", "pyproject.toml").count("uv.lock") == 0
+    )
     allowed = set(sys.stdlib_module_names) | {"fantadamus", "tests", "scripts"}
     allowed |= {"pytest", "_pytest", "hypothesis", "yaml", "mcp", "coverage"}
     for module in [ROOT / name for name in SPEC] + sorted(ROOT.glob("tests/*/split/test_*.py")):

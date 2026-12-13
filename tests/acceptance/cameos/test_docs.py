@@ -17,9 +17,9 @@ SLICE = [
     "src/fantadamus/domains/recalibration.py",
     "src/fantadamus/engine/outfield.py",
     "src/fantadamus/engine/recalibrate.py",
-    "src/fantadamus/mcp/advisor.py",
-    "src/fantadamus/mcp/calibrate.py",
-    "src/fantadamus/mcp/tools/lineup.py",
+    "src/fantadamus/advice/advisor.py",
+    "src/fantadamus/advice/calibrate.py",
+    "src/fantadamus/advice/lineup.py",
     "tests/cameos_rows.py",
 ]
 """The modules this slice changed."""

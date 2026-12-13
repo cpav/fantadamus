@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from fantadamus.advice import alerts
 from fantadamus.cli import notify
 from fantadamus.engine.constants import ALERT_SECONDS
-from fantadamus.mcp import alerts
 
 
 def test_at4_a_check_in_budget(timings: dict[str, Any]) -> None:

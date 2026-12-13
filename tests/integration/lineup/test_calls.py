@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
+from fantadamus.advice.lineup import formation_call, place_calls
 from fantadamus.engine.lineup import Arrangement, Candidate, arrange
 from fantadamus.engine.rank import Option, label, verdict
 from fantadamus.engine.simulate import Simulated
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.tools.lineup import formation_call, place_calls
 from tests.lineup_data import candidate, lineup_rules
 from tests.lineup_harness import READ, a_round
 from tests.xy_harness import ask, collect, set_classic, tools

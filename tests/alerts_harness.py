@@ -10,12 +10,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from fantadamus.advice.advisor import load_reading_list
+from fantadamus.advice.alerts import Checked, check_alerts
 from fantadamus.lake.alert_log import AlertLog
 from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import load_reading_list
-from fantadamus.mcp.alerts import Checked, check_alerts
 from fantadamus.mcp.server import make_advisor
 from fantadamus.web.collector import CollectReport
 from tests.collect_pages import FcoMatch, squad

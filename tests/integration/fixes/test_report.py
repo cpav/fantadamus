@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import datetime as dt
 
+from fantadamus.advice.advisor import tried_notes
 from fantadamus.cli.__main__ import _page_lines
-from fantadamus.mcp.advisor import tried_notes
 from fantadamus.web.collector import CollectReport, PageReport
 
 AT = dt.datetime(2026, 11, 21, 5, 1, tzinfo=dt.UTC)

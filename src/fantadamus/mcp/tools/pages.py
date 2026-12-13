@@ -8,90 +8,16 @@ one path segment; anything else is refused before any request. Fetching follows 
 
 from __future__ import annotations
 
-import datetime as dt
-import functools
-import re
-from dataclasses import dataclass
-
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import BaseModel
 
-from fantadamus.mcp.advisor import ReadingItem
-from fantadamus.web import text as page
-from fantadamus.web.fetch import Fetcher, FetchError
-from fantadamus.web.html import parse
-
-_PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
-
-
-class NotOnReadingListError(Exception):
-    """The address matches no listed page or pattern, so it isn't fetched."""
-
-
-class NoSuchPartError(Exception):
-    """The page's text has fewer parts than the one asked for."""
-
-
-class PageFact(BaseModel):
-    fact: str
-    submit_tool: str
-
-
-class PageRead(BaseModel):
-    """`part` of `parts` of a page's text, and its facts: submit each with `url` and `fetched_at`."""
-
-    url: str
-    fetched_at: dt.datetime
-    facts: list[PageFact]
-    part: int
-    parts: int
-    text: str
-
-
-@functools.cache
-def _address(entry: str) -> re.Pattern[str]:
-    return re.compile("[^/?#]+".join(re.escape(part) for part in _PLACEHOLDER.split(entry)))
-
-
-@dataclass(frozen=True)
-class PageReader:
-    reading: dict[str, ReadingItem]
-    fetcher: Fetcher
-
-    def facts_at(self, url: str) -> list[PageFact]:
-        """The facts whose pages or patterns match `url`."""
-        return [
-            PageFact(fact=fact, submit_tool=item.submit_tool)
-            for fact, item in self.reading.items()
-            if any(_address(entry).fullmatch(url) for entry in item.pages + item.patterns)
-        ]
-
-    def listed(self, url: str) -> bool:
-        return bool(self.facts_at(url))
-
-    def read(self, url: str, part: int = 1) -> PageRead:
-        facts = self.facts_at(url)
-        if not facts:
-            raise NotOnReadingListError(
-                f"{url} is not on the reading list: read only the pages a refresh plan lists, or the links "
-                "a listed page shows with their address"
-            )
-        fetched = self.fetcher.fetch(url)
-        split = page.parts(page.page_text(parse(fetched.text), fetched.url, self.listed), page.PART)
-        if not 1 <= part <= len(split):
-            raise NoSuchPartError(f"{url} has {len(split)} parts; ask for part 1 to {len(split)}")
-        text = split[part - 1]
-        if part < len(split):
-            text += f"\n[Part {part} of {len(split)}: call read_page with part={part + 1} for the rest.]"
-        return PageRead(
-            url=fetched.url,
-            fetched_at=fetched.fetched_at,
-            facts=facts,
-            part=part,
-            parts=len(split),
-            text=text,
-        )
+from fantadamus.advice.pages import (
+    NoSuchPartError,
+    NotOnReadingListError,
+    PageRead,
+    PageReader,
+)
+from fantadamus.web.fetch import FetchError
 
 
 def register(server: MCPServer, reader: PageReader) -> None:

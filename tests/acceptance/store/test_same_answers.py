@@ -15,6 +15,9 @@ from typing import Any
 import anyio
 import pytest
 
+from fantadamus.advice.advisor import Advisor, Facts, load_reading_list
+from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.availability.silver import OUTLET_VIEWS
 from fantadamus.domains.facts import read_silver
@@ -27,9 +30,6 @@ from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Advisor, Facts, load_reading_list
-from fantadamus.mcp.alerts import check_alerts
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.server import make_advisor
 from fantadamus.web.collector import CollectReport, PageReport
 from tests.acceptance.sources.test_raters import _stored as stored_ratings

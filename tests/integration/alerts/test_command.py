@@ -9,11 +9,11 @@ from typing import Any
 
 import pytest
 
+from fantadamus.advice.alerts import Checked
 from fantadamus.cli import __main__ as cli
 from fantadamus.cli.notify import CONFIG_VAR
 from fantadamus.domains.alerts import Change
 from fantadamus.lake.alert_log import AlertLine, AlertLog
-from fantadamus.mcp.alerts import Checked
 from fantadamus.web.collector import CollectReport, PageReport
 from tests.alerts_data import AT, LATER, a_call
 

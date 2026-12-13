@@ -33,6 +33,7 @@ from typing import Any
 
 import duckdb
 
+from fantadamus.advice.advisor import Facts, load_reading_list
 from fantadamus.contracts.xy.lineups import OutletLineupPayload
 from fantadamus.contracts.xy.ratings import RatingsPayload
 from fantadamus.core.clock import fixed_clock
@@ -49,7 +50,6 @@ from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore, connect
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Facts, load_reading_list
 from fantadamus.mcp.server import make_advisor
 from fantadamus.web.cadence import what_is_due
 from tests.lineup_data import BUDGET_RULES

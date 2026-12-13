@@ -11,9 +11,9 @@ from pathlib import Path
 from hypothesis import given
 from hypothesis import strategies as st
 
+from fantadamus.advice.advisor import ReadingItem
+from fantadamus.advice.pages import NotOnReadingListError, PageReader
 from fantadamus.core.clock import fixed_clock
-from fantadamus.mcp.advisor import ReadingItem
-from fantadamus.mcp.tools.pages import NotOnReadingListError, PageReader
 from fantadamus.web.fetch import Fetcher, Response
 from tests.collect_harness import FakeTime
 from tests.hypothesis_profiles import disk_bound

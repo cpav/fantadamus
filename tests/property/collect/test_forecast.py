@@ -12,6 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from fantadamus.advice.advisor import Advisor, Facts, load_reading_list, movement
 from fantadamus.contracts.base import Contract
 from fantadamus.contracts.xy.fixtures import FixturesPayload
 from fantadamus.contracts.xy.lineups import ProbableLineupPayload
@@ -27,7 +28,6 @@ from fantadamus.engine.outfield import OutfieldValue
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import CLASSIC, RulesStore
-from fantadamus.mcp.advisor import Advisor, Facts, load_reading_list, movement
 from tests.hypothesis_profiles import disk_bound
 from tests.xy_harness import CLUBS, GAMMA_NOVE, NOW, ROOT, TAKERS, TEAM_TABLE, URL, lineup, odds_for, page
 

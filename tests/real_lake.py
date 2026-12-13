@@ -30,6 +30,12 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from fantadamus.advice.advisor import load_reading_list
+from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.calibrate import Calibrator
+from fantadamus.advice.cards import card_for, overview_for
+from fantadamus.advice.lineup import lineup_for
+from fantadamus.advice.review import review_for
 from fantadamus.core.clock import fixed_clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.facts import rebuild
@@ -43,13 +49,7 @@ from fantadamus.lake.review_log import ReviewLog
 from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import MINE, SquadStore
-from fantadamus.mcp.advisor import load_reading_list
-from fantadamus.mcp.alerts import check_alerts
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.server import make_advisor
-from fantadamus.mcp.tools.cards import card_for, overview_for
-from fantadamus.mcp.tools.lineup import lineup_for
-from fantadamus.mcp.tools.review import review_for
 from fantadamus.web.collector import CollectReport, PageReport
 
 ROOT = Path(__file__).resolve().parents[1]

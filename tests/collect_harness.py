@@ -15,9 +15,10 @@ from pathlib import Path
 
 from mcp import Client
 
+from fantadamus.advice.advisor import ReadingItem
+from fantadamus.advice.pages import PageReader
 from fantadamus.core.clock import Clock, fixed_clock
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.advisor import ReadingItem
 from fantadamus.mcp.server import AdvisorServer
 from fantadamus.mcp.tools import pages, submit
 from fantadamus.web.collector import Collector, CollectorConfig
@@ -113,7 +114,7 @@ async def page_tools(
     submit.register(
         server, store, allowed_hosts=hosts, clock=fixed_clock(NOW), submitted_by="user-1", clubs=CLUBS
     )
-    pages.register(server, pages.PageReader(reading, fetcher))
+    pages.register(server, PageReader(reading, fetcher))
     async with Client(server) as client:
         yield client
 

@@ -7,6 +7,7 @@ import datetime as dt
 from types import SimpleNamespace
 from typing import cast
 
+from fantadamus.advice.advisor import PlayerFacts
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.availability.news import News
 from fantadamus.domains.context import Rested
@@ -16,7 +17,6 @@ from fantadamus.domains.odds.gold import TeamXg
 from fantadamus.domains.players.resolve import KnownPlayer
 from fantadamus.domains.season.gold import PenaltyOrder
 from fantadamus.domains.season.silver import PlayerSeasonRow, TeamSeasonRow
-from fantadamus.mcp.advisor import PlayerFacts
 
 AT = dt.datetime(2026, 11, 21, 8, 0, tzinfo=dt.UTC)
 

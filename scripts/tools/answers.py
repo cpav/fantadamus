@@ -120,9 +120,9 @@ def _offline() -> None:
 
 
 def _server(home: Path, user: str, clock: _Clock) -> Any:
+    from fantadamus.advice.advisor import load_reading_list
     from fantadamus.cli.__main__ import _clubs
     from fantadamus.lake.home import Stores
-    from fantadamus.mcp.advisor import load_reading_list
     from fantadamus.mcp.server import build_advisor, load_allowed_hosts, load_instructions
     from fantadamus.web.collector import load_collector
 
@@ -139,8 +139,8 @@ def _server(home: Path, user: str, clock: _Clock) -> Any:
 
 
 def _fixtures(home: Path, as_of: dt.datetime) -> list[Any]:
+    from fantadamus.advice.advisor import Facts
     from fantadamus.lake.duckdb_store import LakeStore
-    from fantadamus.mcp.advisor import Facts
 
     return list(Facts.read(LakeStore(home / "lake"), as_of).fixtures)
 
@@ -164,10 +164,10 @@ def _scored_rounds(home: Path) -> list[int]:
 
 
 def _calibration_reports(home: Path, clock: _Clock, rounds: Sequence[int]) -> Iterator[tuple[str, Any]]:
+    from fantadamus.advice.calibrate import Calibrator
     from fantadamus.lake.calibration_store import CalibrationStore
     from fantadamus.lake.decision_log import DecisionLog
     from fantadamus.lake.duckdb_store import LakeStore
-    from fantadamus.mcp.calibrate import Calibrator
 
     calibrator = Calibrator(
         lake=LakeStore(home / "lake"),

@@ -20,6 +20,9 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
+from fantadamus.advice.advisor import DEFAULT_READING_LIST, load_reading_list
+from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.calibrate import Calibrator
 from fantadamus.cli.notify import alerts_enabled, notify
 from fantadamus.core.clock import utc_now
 from fantadamus.core.clubs import Clubs
@@ -31,9 +34,6 @@ from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
 from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.home import DEFAULT_HOME, Stores
-from fantadamus.mcp.advisor import DEFAULT_READING_LIST, load_reading_list
-from fantadamus.mcp.alerts import check_alerts
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.server import (
     DEFAULT_SOURCES,
     build_advisor,

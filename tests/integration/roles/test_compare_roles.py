@@ -12,10 +12,10 @@ from typing import Any
 import pytest
 from mcp import Client
 
+from fantadamus.advice.advisor import Facts
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.mcp.advisor import Facts
 from fantadamus.web.fetch import Response
 from tests.collect_harness import HTML, ROUND_ROUTE, STATS_ROUTE, FakeWeb, round_collector
 from tests.collect_pages import FcoMatch, fco_round_page, stats_page

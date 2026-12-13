@@ -11,6 +11,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Literal
 
+from fantadamus.advice.advisor import Advisor, PlayerFacts
+from fantadamus.advice.lineup import Lineup, replayed_lineup, squad_at
 from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
 from fantadamus.domains.alerts import Alert, Call, Latest, call_of, call_of_advice, decide, newest
@@ -23,8 +25,6 @@ from fantadamus.domains.review import last_advice
 from fantadamus.engine.constants import ALERT_WINDOW_HOURS, SIMULATIONS
 from fantadamus.lake.alert_log import AlertLine, AlertLog
 from fantadamus.league.squads import MINE
-from fantadamus.mcp.advisor import Advisor, PlayerFacts
-from fantadamus.mcp.tools.lineup import Lineup, replayed_lineup, squad_at
 from fantadamus.web.collector import CollectReport
 
 ALERT_TABLES = frozenset(

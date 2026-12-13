@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
+from fantadamus.advice.advisor import Advisor, Facts, Gathered, load_reading_list
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.season.gold import known_players
 from fantadamus.lake.decision_log import DecisionLog
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import RulesStore
-from fantadamus.mcp.advisor import Advisor, Facts, Gathered, load_reading_list
 from tests.xy_harness import CLUBS, NOW, ROOT, ask, collect, lineup, odds_for, page, send, set_classic, tools
 
 pytestmark = pytest.mark.anyio

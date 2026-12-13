@@ -13,6 +13,8 @@ from typing import Any
 from mcp import Client
 from mcp.types import CallToolResult
 
+from fantadamus.advice.advisor import Advisor, load_reading_list
+from fantadamus.advice.calibrate import Calibrator
 from fantadamus.contracts.xy.league import EVENT_MEANINGS
 from fantadamus.core.clock import Clock, fixed_clock
 from fantadamus.core.clubs import Clubs
@@ -24,8 +26,6 @@ from fantadamus.lake.review_log import ReviewLog
 from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import CLASSIC, RulesStore
 from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Advisor, load_reading_list
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.server import AdvisorServer
 from fantadamus.mcp.tools import cards, compare, league, outlook, review, squad, submit
 from fantadamus.mcp.tools import lineup as lineup_tool

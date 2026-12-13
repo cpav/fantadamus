@@ -7,6 +7,7 @@ import datetime as dt
 from types import SimpleNamespace
 from typing import cast
 
+from fantadamus.advice.advisor import PlayerFacts, model_inputs
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.fixtures.silver import FixtureRow
 from fantadamus.domains.odds.gold import TeamXg
@@ -14,7 +15,6 @@ from fantadamus.domains.players.resolve import KnownPlayer
 from fantadamus.domains.season.gold import PenaltyOrder
 from fantadamus.domains.season.silver import PlayerSeasonRow, TeamSeasonRow
 from fantadamus.engine.outfield import OutfieldInputs
-from fantadamus.mcp.advisor import PlayerFacts, model_inputs
 
 
 def facts(played: int) -> PlayerFacts:

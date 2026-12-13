@@ -12,6 +12,9 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import Tool
 
+from fantadamus.advice.advisor import Advisor, ReadingItem
+from fantadamus.advice.calibrate import Calibrator
+from fantadamus.advice.pages import PageReader
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.calibration_store import CalibrationStore
@@ -21,8 +24,6 @@ from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.lake.home import Stores
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
-from fantadamus.mcp.advisor import Advisor, ReadingItem
-from fantadamus.mcp.calibrate import Calibrator
 from fantadamus.mcp.tools import (
     cards,
     collect,
@@ -150,7 +151,7 @@ def build_advisor(
     submit.register(server, lake, allowed_hosts=hosts, clock=clock, submitted_by=user, clubs=clubs)
     league.register(server, stores.rules, user=user, clock=clock)
     collect.register(server, reader, stores.collect_log)
-    pages.register(server, pages.PageReader(reading, page_fetcher))
+    pages.register(server, PageReader(reading, page_fetcher))
     calibrator = Calibrator(
         lake=lake,
         log=stores.decisions,

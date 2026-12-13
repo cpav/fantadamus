@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from mcp import Client
 
+from fantadamus.advice.advisor import load_reading_list
 from fantadamus.cli import __main__ as cli
 from fantadamus.core.clock import fixed_clock
 from fantadamus.lake.home import DEFAULT_HOME, Stores
-from fantadamus.mcp.advisor import load_reading_list
 from fantadamus.mcp.server import build_advisor, load_instructions
 from fantadamus.web.collector import CollectReport, load_collector
 from tests.xy_harness import CLUBS, NOW, ROOT, classic_with

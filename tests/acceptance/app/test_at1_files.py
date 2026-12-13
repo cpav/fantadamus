@@ -19,7 +19,7 @@ ALLOWED: dict[str, set[str] | None] = {
     "cli/__main__.py": READS_CONFIG,  # config/clubs.toml
     "cli/notify.py": READS_CONFIG,  # the notification settings
     "mcp/server.py": READS_CONFIG,  # config/sources.toml and the agent prompt
-    "mcp/advisor.py": READS_CONFIG,  # config/reading_list.toml
+    "advice/advisor.py": READS_CONFIG,  # config/reading_list.toml
     "web/collector.py": READS_CONFIG,  # config/reading_list.toml's collector
 }
 LOGS = ["lake/alert_log.py", "lake/collect_log.py", "lake/decision_log.py", "lake/review_log.py"]
