@@ -150,7 +150,7 @@ through-the-tools tests (R8) and the mutation set's two gaps, before Phase 3 add
 under its budget; requirements, design and tasks approved 2026-12-06; built 2026-12-12, signed off 2026-12-13. CI's
 median stayed above the budget, on runners that ran the same tests in 151 s or 315 s, so the owner chose a second
 gate spec next (the report's decision 3, 2026-12-13): `mvp-split-ci`, the tests split across two CI jobs that run at
-once.
+once; requirements approved 2026-12-13, with the 5-minute budget kept.
 
 Trades, auctions and market valuation stay out of scope.
 
