@@ -15,6 +15,8 @@ MARKED = {
     "tests/property/alerts/test_check.py::test_p1_nothing_outside_the_window",
     "tests/property/app/test_files.py::test_p1_each_read_gives_what_was_written",  # mvp-app
     "tests/property/collect/test_fetch.py::test_p1_one_request_per_second",
+    "tests/property/online/test_lake_copy.py::test_p4_the_copy_is_the_lake",  # mvp-online: the lake's copy
+    "tests/property/online/test_s3_files.py::test_p1_no_change_is_lost_silently",  # mvp-online: moto spools
     "tests/property/collect/test_fetch.py::test_p2_robots_never_broken",
     "tests/property/collect/test_forecast.py::test_p6_no_new_facts_no_movement",
     "tests/property/collect/test_read_page.py::test_p8_only_listed_addresses",
