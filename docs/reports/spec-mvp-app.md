@@ -1,6 +1,6 @@
 # Spec report: `mvp-app`
 
-2026-12-14 · Phase 3, third spec · **Awaiting the owner's sign-off** (task 6.4)
+2026-12-14 · Phase 3, third spec · **Signed off by the owner on 2026-12-14** (task 6.4)
 
 The review before going online asked for five things before the endpoint (its R3 to R7), and this spec built all five.
 The answers now come from one application, `advice/`, built once and asked for each user, with the MCP tools as thin
@@ -149,8 +149,8 @@ Nothing new: no package, service or account (R9.1).
 
 ## Decisions for the owner
 
-1. **Sign the spec off?** Recommended: yes. Every acceptance test passes, and every answer is as it was, but for the
-   one renamed field.
+1. **Sign the spec off?** Signed off on 2026-12-14 ("Sign off, go on"). Every acceptance test passes, and every
+   answer is as it was, but for the one renamed field.
 2. **The guard's pre-remote rules:** remove them yourself, or keep them? Recommended: remove them. With the remote
    set, they can never apply. They're `_push_problem`'s first check and the `git remote add` and `gh repo create`
    checks in `scripts/hooks/guard.py`, with `test_pre_go_ahead_blocks_any_push`.

@@ -74,7 +74,7 @@ Phase 3 starts with `mvp-gate`: a faster gate, and `make mutate` working again. 
 `mvp-split-ci` runs the tests in two CI jobs at once, bringing CI's median to 185 s; it was signed off on 2026-12-13
 ([report](docs/reports/spec-mvp-split-ci.md)). Then `mvp-app`: one application behind thin adapters, private files behind
 one interface and every store from one home, one registry of facts and pages, and each small rule written once, with
-every answer compared before and after each step; built on 2026-12-13 and 14, awaiting sign-off
+every answer compared before and after each step; built on 2026-12-13 and 14, signed off on 2026-12-14
 ([report](docs/reports/spec-mvp-app.md)).
 
 | Phase | Builds | Status |

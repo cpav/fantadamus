@@ -9,9 +9,9 @@ from scripts.checks._common import run_command
 ROOT = Path(__file__).resolve().parents[3]
 APPROVED = "9d26dde3f771a474db5ae1eaa535df585261456e"
 """`main` once the design and the tasks were approved (#214), before the spec's first change."""
-LAST = "HEAD"
-"""The spec's last commit; the sign-off pins it, as `mvp-split-ci`'s AT-7 was pinned, so that later specs may
-add packages."""
+LAST = "760e7b3ec01c825d89d963da5201bcc92d47a1bd"
+"""`main` once the spec's last task was merged (#220), pinned at its sign-off so that later specs may add
+packages."""
 
 
 def _git(*args: str) -> str:
