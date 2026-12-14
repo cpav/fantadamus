@@ -4,12 +4,13 @@ update is kept; a write lands only when its writer saw the latest version, and o
 
 from __future__ import annotations
 
-from hypothesis import given, settings
+from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.lake.files import ConflictError, update
 from fantadamus.lake.s3_files import S3Files
 from tests.aws_harness import BUCKET, aws
+from tests.hypothesis_profiles import disk_bound
 
 UNSEEN = object()
 OPS = st.lists(
@@ -20,7 +21,7 @@ OPS = st.lists(
 )
 
 
-@settings(deadline=None)
+@disk_bound  # moto keeps object bodies in temporary files
 @given(ops=OPS)
 def test_p1_no_change_is_lost_silently(ops: list[tuple[str, int, str]]) -> None:
     with aws() as client:

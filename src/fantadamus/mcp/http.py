@@ -75,6 +75,14 @@ def http_app(server: MCPServer, keys: Keys, *, public: bool) -> ASGIApp:
     return key_check(inner, keys)
 
 
+def serve_http(app: ASGIApp, *, host: str, port: int, log_level: str) -> None:
+    """Serve `app` with `uvicorn` until stopped: `serve --http` on the Mac. The SDK's own server, the same as
+    the Lambda Web Adapter runs on AWS."""
+    import uvicorn  # here, not at the top: only `serve --http` needs it
+
+    uvicorn.run(app, host=host, port=port, log_level=log_level)
+
+
 @contextlib.asynccontextmanager
 async def running(app: ASGIApp) -> AsyncIterator[ASGIApp]:
     """`app` started and, on leaving, stopped, as a server's ASGI lifespan does: for calling it in-process, as

@@ -36,7 +36,7 @@ from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
 from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.home import DEFAULT_HOME, HomeError, Stores, open_home
-from fantadamus.mcp.http import http_app, user_of
+from fantadamus.mcp.http import http_app, serve_http, user_of
 from fantadamus.mcp.keys import Keys, file_hashes
 from fantadamus.mcp.server import (
     DEFAULT_SOURCES,
@@ -55,9 +55,7 @@ HOME_HELP = f"the folder with the lake and every private file (default: {DEFAULT
 
 def _uvicorn_run(app: Any, *, host: str, port: int, log_level: str) -> None:
     """Serve `app` until stopped (`serve --http`)."""
-    import uvicorn  # here, not at the top: only `serve --http` needs it
-
-    uvicorn.run(app, host=host, port=port, log_level=log_level)
+    serve_http(app, host=host, port=port, log_level=log_level)
 
 
 def _serve(args: argparse.Namespace) -> int:
