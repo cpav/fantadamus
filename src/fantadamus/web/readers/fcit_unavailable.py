@@ -29,7 +29,7 @@ from fantadamus.contracts.availability.unavailable import (
 from fantadamus.domains.availability.silver import INJURIES, SUSPENSIONS
 from fantadamus.domains.facts import Submission
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, first_problem, page_title, whole
 from fantadamus.web.readers.injury_rules import back_of, banned_rounds, body_part_of, kind_of
 
 INJURED_TITLE = "infortunati"
@@ -59,8 +59,7 @@ class SuspensionsFacts:
 def _cards(html: str, title: str, page: str) -> list[tuple[str, Element]]:
     """Each club's name and card, or `UnreadablePageError` when the page isn't the one the reader knows."""
     tree = parse(html)
-    heading = tree.find("title")
-    if heading is None or title not in heading.text().lower():
+    if title not in page_title(tree).lower():
         raise UnreadablePageError(f"the page's title isn't the {page} page's")
     cards = tree.find_all("div", "team-card")
     if not cards:
@@ -100,11 +99,10 @@ def read_injuries(html: str, today: dt.date) -> InjuriesFacts:
             ]
             clubs.append(ClubInjuries(club=club, players=players))
         except ValidationError as error:
-            problems.append(f"{club or 'A club'}: {error.errors()[0]['msg']}")
-    try:
-        return InjuriesFacts(InjuriesPayload(clubs=clubs), problems)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the clubs don't hold together: {error.errors()[0]['msg']}") from None
+            problems.append(f"{club or 'A club'}: {first_problem(error)}")
+    return whole(
+        lambda: InjuriesFacts(InjuriesPayload(clubs=clubs), problems), "the clubs don't hold together"
+    )
 
 
 def read_suspensions(html: str) -> SuspensionsFacts:
@@ -124,8 +122,7 @@ def read_suspensions(html: str) -> SuspensionsFacts:
             warned = [name for name, _ in listed["diffidat"]]
             clubs.append(ClubBans(club=club, banned=banned, one_booking=warned))
         except ValidationError as error:
-            problems.append(f"{club or 'A club'}: {error.errors()[0]['msg']}")
-    try:
-        return SuspensionsFacts(SuspensionsPayload(clubs=clubs), problems)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the clubs don't hold together: {error.errors()[0]['msg']}") from None
+            problems.append(f"{club or 'A club'}: {first_problem(error)}")
+    return whole(
+        lambda: SuspensionsFacts(SuspensionsPayload(clubs=clubs), problems), "the clubs don't hold together"
+    )

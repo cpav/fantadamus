@@ -16,25 +16,12 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel
 
+from fantadamus.core.time import MONTHS
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.availability.silver import InjuryRow, SuspensionRow
 from fantadamus.domains.facts import Source
-from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
+from fantadamus.domains.players.resolve import KnownPlayer, named_rows
 
-MONTHS = (
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-)
 STARTING = 0.5
 """An outlet's own chance at or above this has him starting, for a disagreement."""
 _KINDS = {
@@ -104,8 +91,7 @@ def _his[R: InjuryRow | SuspensionRow](
     player: KnownPlayer, rows: Sequence[R], mates: Sequence[KnownPlayer]
 ) -> list[R]:
     club = [row for row in rows if row.club == player.club]
-    named = [row for row in club if resolve(row.name, mates).player == player]
-    return named or [row for row in club if same_surname(row.name, mates) == player]
+    return named_rows(player, club, lambda row: row.name, mates)[0]
 
 
 def news_of(

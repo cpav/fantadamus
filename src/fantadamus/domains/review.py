@@ -24,10 +24,11 @@ from pydantic import BaseModel
 from fantadamus.contracts.league import EventName, LeagueRules, LineupRules
 from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.core.names import name_key
+from fantadamus.core.roles import ROLES
 from fantadamus.domains.season.silver import PlayerSeasonRow
 from fantadamus.engine.constants import COIN_FLIP
 from fantadamus.engine.formula import Mark, formula_points
-from fantadamus.engine.lineup import ROLES, Arrangement, Candidate
+from fantadamus.engine.lineup import Arrangement, Candidate
 from fantadamus.engine.points import real_points
 from fantadamus.engine.simulate import Move, Plan, Simulated, fantasy_goals, field
 from fantadamus.lake.decision_log import Decision

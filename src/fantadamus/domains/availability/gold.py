@@ -21,7 +21,7 @@ from fantadamus.domains.availability.consensus import (
 )
 from fantadamus.domains.availability.silver import LineupViewRow, OfficialLineupRow, OutletViewRow
 from fantadamus.domains.facts import latest_submissions
-from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
+from fantadamus.domains.players.resolve import KnownPlayer, named_rows, resolve
 from fantadamus.engine.constants import CONTESTED_PERCENT
 
 _STRONGEST: tuple[Status, ...] = ("unavailable", "ballottaggio", "starter", "bench")
@@ -115,11 +115,9 @@ def availability(
     def his[R: LineupViewRow | OfficialLineupRow | OutletViewRow](rows: Sequence[R]) -> list[R]:
         """The rows about him in one lineup."""
         club = [row for row in rows if row.club == player.club]
-        named = [row for row in club if who(row.name) == player]
-        if named:
-            return named
-        found = [row for row in club if same_surname(row.name, mates) == player]
-        by_surname.update(row.name for row in found)
+        found, surname = named_rows(player, club, lambda row: row.name, mates, who)
+        if surname:
+            by_surname.update(row.name for row in found)
         return found
 
     def in_match[R: LineupViewRow | OutletViewRow](rows: Sequence[R]) -> list[R]:

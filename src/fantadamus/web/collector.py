@@ -18,13 +18,12 @@ from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
-from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, field_validator
 
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
-from fantadamus.domains.calibration import finished_round
+from fantadamus.core.time import ROME
 from fantadamus.domains.facts import (
     RefusedError,
     last_read,
@@ -32,6 +31,7 @@ from fantadamus.domains.facts import (
     read_silver,
     submit_many,
 )
+from fantadamus.domains.fixtures.gold import finished_round
 from fantadamus.domains.fixtures.silver import FIXTURES
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.raters import rounds_without_scores
@@ -62,7 +62,6 @@ from fantadamus.web.readers.fco_ratings import read_ratings
 from fantadamus.web.readers.wiki_fixtures import competition_of, read_other_fixtures
 
 DEFAULT_READING_LIST = Path("config/reading_list.toml")
-ROME = ZoneInfo("Europe/Rome")
 COLLECTOR = "collector"
 ROUND_FACTS = facts_of("round")
 """The reading list's facts the round page carries: Claude's to read when the page can't be used."""

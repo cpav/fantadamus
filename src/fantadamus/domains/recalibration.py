@@ -13,6 +13,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from pydantic import BaseModel, ConfigDict
 
 from fantadamus.contracts.types import Role, UtcDatetime
+from fantadamus.core.roles import ROLES
 from fantadamus.domains.calibration import RATING, STARTING, Pair, Scored, SetRow, scored_chance
 from fantadamus.domains.facts import latest_by
 from fantadamus.domains.raters import newest_reads
@@ -156,7 +157,7 @@ def season_rates(players: Sequence[PlayerSeasonRow], teams: Sequence[TeamSeasonR
     if any(row.red_cards is None for row in players):
         missing.append("RED_RATE: the statistics read doesn't count red cards")
         return Fitted(rates=rates, missing=missing)
-    for role in ("P", "D", "C", "A"):
+    for role in ROLES:
         mine = [row for row in players if row.role == role]
         games = sum(row.rated_appearances for row in mine)
         name = f'RED_RATE["{role}"]'

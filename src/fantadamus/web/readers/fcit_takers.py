@@ -16,7 +16,7 @@ from fantadamus.contracts.season import ClubTakers, PenaltyTakersPayload
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.season.silver import PENALTY_TAKERS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, first_problem, page_title, whole
 
 TITLE = "Rigoristi"
 PENALTIES = "Rigori"
@@ -43,8 +43,7 @@ def _penalties_column(card: Element) -> Element | None:
 def read_takers(html: str) -> TakersFacts:
     """Each club's takers, or `UnreadablePageError` if the page isn't the one the reader knows."""
     tree = parse(html)
-    title = tree.find("title")
-    if title is None or TITLE not in title.text():
+    if TITLE not in page_title(tree):
         raise UnreadablePageError("the page's title isn't the penalty takers'")
     cards = tree.find_all("div", "team-card")
     columns = [(card, _penalties_column(card)) for card in cards]
@@ -62,8 +61,7 @@ def read_takers(html: str) -> TakersFacts:
         try:
             clubs.append(ClubTakers(club=name, takers=takers))
         except ValidationError as error:
-            problems.append(f"{name}: {error.errors()[0]['msg']}")
-    try:
-        return TakersFacts(PenaltyTakersPayload(clubs=clubs), problems)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the clubs don't hold together: {error.errors()[0]['msg']}") from error
+            problems.append(f"{name}: {first_problem(error)}")
+    return whole(
+        lambda: TakersFacts(PenaltyTakersPayload(clubs=clubs), problems), "the clubs don't hold together"
+    )

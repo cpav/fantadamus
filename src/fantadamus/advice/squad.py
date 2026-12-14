@@ -11,14 +11,13 @@ from pydantic import BaseModel
 
 from fantadamus.advice.advisor import Advisor, RefreshItem
 from fantadamus.contracts.types import Role
+from fantadamus.core.roles import ROLES
 from fantadamus.domains.facts import latest_by
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.players.resolve import KnownPlayer
 from fantadamus.domains.season.gold import known_players
 from fantadamus.domains.season.silver import PlayerSeasonRow, read_player_seasons
 from fantadamus.league.squads import SquadPlayer, SquadStore, cannot_field, match_squad
-
-_ROLES: tuple[Role, ...] = ("P", "D", "C", "A")
 
 
 class SquadResult(BaseModel):
@@ -71,7 +70,7 @@ def store_squad(advisor: Advisor, store: SquadStore, players: Sequence[str], tea
     stored = store.set(advisor.user, team, squad, at=now)
     rules = advisor.rules.get(advisor.user)
     formations = (rules.rules.lineup.formations or []) if rules and rules.rules.lineup else []
-    by_role = {role: [player for player in squad if player.role == role] for role in _ROLES}
+    by_role = {role: [player for player in squad if player.role == role] for role in ROLES}
     return SquadResult(
         status="stored",
         message=f"Stored {len(squad)} players for {stored.team}.",

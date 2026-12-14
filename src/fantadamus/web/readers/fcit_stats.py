@@ -23,7 +23,7 @@ from fantadamus.contracts.types import Role
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.season.silver import SEASON_STATS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, page_title
 
 TITLE = "Statistiche"
 COLUMNS = {
@@ -81,8 +81,7 @@ def read_stats(html: str) -> StatsFacts:
     """Every readable player on the page, or `UnreadablePageError` if the page isn't the statistics page as
     the reader knows it."""
     tree = parse(html)
-    title = tree.find("title")
-    if title is None or TITLE not in title.text():
+    if TITLE not in page_title(tree):
         raise UnreadablePageError("the page's title isn't the statistics page's")
     table = next((table for table in tree.find_all("table") if table.attr("id") == "stats"), None)
     if table is None:

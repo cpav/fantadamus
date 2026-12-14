@@ -11,7 +11,6 @@ from fantadamus.engine import keepers, outfield
 from fantadamus.engine.points import event_points, rare_points
 from fantadamus.engine.rank import Scoring
 from fantadamus.engine.simulate import (
-    draw_rounds,
     keeper_player,
     keeper_points,
     outfield_player,
@@ -19,6 +18,7 @@ from fantadamus.engine.simulate import (
 )
 from fantadamus.lake.decision_log import Decision
 from fantadamus.league.rules import CLASSIC, scoring_for
+from tests.draws import draw_rounds
 from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as forward
 

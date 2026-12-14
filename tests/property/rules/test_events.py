@@ -12,8 +12,9 @@ from hypothesis import strategies as st
 from fantadamus.contracts.league import EventName, EventRow, LeagueRules
 from fantadamus.contracts.types import Role
 from fantadamus.engine import keepers, outfield
-from fantadamus.engine.simulate import draw_rounds, keeper_player, outfield_player
+from fantadamus.engine.simulate import keeper_player, outfield_player
 from fantadamus.league.rules import scoring_for
+from tests.draws import draw_rounds
 from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as outfield_inputs
 

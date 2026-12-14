@@ -23,12 +23,14 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
-from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
+from fantadamus.advice.facts import noted
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
+from fantadamus.core.roles import ROLE_WORDS
+from fantadamus.core.time import ROME
 from fantadamus.domains.availability.consensus import Availability, OfficialView, OutletView
 from fantadamus.domains.availability.gold import availability
 from fantadamus.domains.availability.news import News, OutDetail, current, news_of, page_disagreement
@@ -51,7 +53,7 @@ from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES, Fixture
 from fantadamus.domains.freshness import FACTS_WINDOW, Fact, is_fresh
 from fantadamus.domains.odds.gold import TeamXg, team_xg
 from fantadamus.domains.odds.silver import ODDS, OddsRow
-from fantadamus.domains.players.resolve import KnownPlayer, resolve
+from fantadamus.domains.players.resolve import KnownPlayer, resolve_all
 from fantadamus.domains.raters import Bias, claims_for, desk_bias
 from fantadamus.domains.ratings.silver import MATCH_RATINGS, MatchRatingRow
 from fantadamus.domains.season.gold import (
@@ -77,7 +79,6 @@ from fantadamus.domains.season.silver import (
 from fantadamus.domains.sources import Confidence, describe, disagreement, of_odds, of_outlets, weaker
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.keepers import KeeperInputs, KeeperValue
-from fantadamus.engine.lineup import ROLE_WORDS
 from fantadamus.engine.outfield import OutfieldInputs, OutfieldValue
 from fantadamus.engine.rank import Scoring, Verdict
 from fantadamus.lake.calibration_store import CalibrationStore
@@ -89,7 +90,6 @@ from fantadamus.league.squads import SquadStore
 from fantadamus.web.cadence import may_read
 from fantadamus.web.collector import PAGE_FACTS, Collector, CollectReport
 
-ROME = ZoneInfo("Europe/Rome")
 _LOG = logging.getLogger(__name__)
 DEFAULT_READING_LIST = Path("config/reading_list.toml")
 _PLAN_ORDER = {
@@ -473,6 +473,16 @@ def taker_share(
 
 
 @dataclass(frozen=True)
+class Caveats:
+    """The sentences about a player's facts that every answer showing him writes the same way, each where it
+    applies; each answer puts them in its own order."""
+
+    no_match: str | None
+    by_surname: str | None
+    conceded: str | None
+
+
+@dataclass(frozen=True)
 class PlayerFacts:
     """One player with every fact his answer needs; `match` None means he isn't playing this round."""
 
@@ -490,6 +500,27 @@ class PlayerFacts:
     """His share of his club's penalties (mvp-lineup R10.1)."""
     news: News | None = None
     """What the injured and suspended pages say about him: shown, never priced (mvp-sources R3.3)."""
+
+    def caveats(self, round: int) -> Caveats:
+        """What every answer that shows him says the same way about his facts (mvp-app R7.1)."""
+        name, present, form = self.player.name, self.present, self.form
+        return Caveats(
+            no_match=(
+                f"{name} has no match in round {round}: counted as not playing."
+                if self.match is None
+                else None
+            ),
+            by_surname=(
+                f"The outlets write {', '.join(present.by_surname)}: matched to {name} by surname."
+                if present is not None and present.by_surname
+                else None
+            ),
+            conceded=(
+                f"{name}'s goals conceded aren't known: an average defence is assumed."
+                if form.role == "P" and form.goals_conceded is None
+                else None
+            ),
+        )
 
     def sources(self, rested: Rested | None = None) -> list[Source]:
         """Every page his answer shows: his season, the table, the takers, his match, its lineups and odds,
@@ -772,24 +803,17 @@ class Advisor:
             )
         facts = facts.at(self.lake, as_of) if facts is not None else Facts.read(self.lake, as_of)
         known = known_players(facts.players, as_of)
-        unknown: list[RefreshItem] = []
-        players: list[KnownPlayer] = []
-        candidates: dict[str, list[KnownPlayer]] = {}
-        for name in names:
-            resolution = resolve(name, known)
-            if resolution.candidates:
-                candidates[name] = resolution.candidates
-            elif resolution.player is None:
-                unknown.append(
-                    self.refresh_item("player_season", "missing", f"{name}'s season figures", player=name)
-                )
-            else:
-                players.append(resolution.player)
-        if candidates:
+        resolved = resolve_all(names, known)
+        unknown = [
+            self.refresh_item("player_season", "missing", f"{name}'s season figures", player=name)
+            for name in resolved.unknown
+        ]
+        players = [player for _, player in resolved.found]
+        if resolved.choose:
             return CompareResult(
                 status="choose",
                 message="A name matches more than one player: ask which.",
-                candidates=candidates,
+                candidates=resolved.choose,
             )
         gathered = self.gather(players, as_of, facts=facts, known=known, odds_unavailable=odds_unavailable)
         for item in unknown:
@@ -798,10 +822,7 @@ class Advisor:
         refresh = gathered.plan.items
         if refresh or round is None or first_kickoff is None or len(sides) != len(names):
             if tried is not None:
-                refresh = [
-                    item.model_copy(update={"collector": tried[item.fact]}) if item.fact in tried else item
-                    for item in refresh
-                ]
+                refresh = noted(refresh, tried)
             return CompareResult(
                 status="refresh",
                 message=REFRESH,
@@ -1190,14 +1211,13 @@ class Advisor:
             else start_confidence or win_confidence
         )
         sources = side.sources(rested)
-        if match is None:
-            notes.append(f"{side.player.name} has no match in round {round}: counted as not playing.")
-        if present is not None:
-            if present.disputed:
-                notes.append(f"The outlets disagree about {side.player.name} (spread {present.spread:.2f}).")
-            if present.by_surname:
-                written = ", ".join(present.by_surname)
-                notes.append(f"The outlets write {written}: matched to {side.player.name} by surname.")
+        caveats = side.caveats(round)
+        if caveats.no_match is not None:
+            notes.append(caveats.no_match)
+        if present is not None and present.disputed:
+            notes.append(f"The outlets disagree about {side.player.name} (spread {present.spread:.2f}).")
+        if caveats.by_surname is not None:
+            notes.append(caveats.by_surname)
         if xg is not None:
             if not xg.from_odds:
                 notes.append("Team xG comes from regressed team form: no match odds were found.")
@@ -1208,8 +1228,8 @@ class Advisor:
             notes.append(said)
         home = match is not None and match.home == side.player.club
         form = side.form
-        if form.role == "P" and form.goals_conceded is None:
-            notes.append(f"{side.player.name}'s goals conceded aren't known: an average defence is assumed.")
+        if caveats.conceded is not None:
+            notes.append(caveats.conceded)
         return PlayerAnswer(
             name=side.player.name,
             player_id=side.player.player_id,

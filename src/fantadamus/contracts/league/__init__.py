@@ -12,6 +12,7 @@ from pydantic import Field, field_validator, model_validator
 
 from fantadamus.contracts.base import Contract, Part, once_each
 from fantadamus.contracts.types import Name, Role
+from fantadamus.core.roles import ROLES
 
 EventName = Literal[
     "goal",
@@ -45,7 +46,7 @@ _BONUSES = frozenset(
     {"goal", "decisive_goal", "assist", "set_piece_assist", "penalty_scored", "penalty_saved", "clean_sheet"}
 )
 _KEEPERS_ONLY = frozenset({"penalty_saved"})
-_EVERY_ROLE: tuple[Role, ...] = ("P", "D", "C", "A")
+_EVERY_ROLE = ROLES
 _KEEPER: tuple[Role, ...] = ("P",)
 _EARLIER_VALUES: dict[str, tuple[Role, ...]] = {
     "goal": _EVERY_ROLE,

@@ -17,7 +17,6 @@ import functools
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
@@ -33,33 +32,19 @@ from fantadamus.contracts.fixtures import Fixture, FixturesPayload
 from fantadamus.contracts.odds import MatchOddsPayload
 from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
+from fantadamus.core.time import MESI, ROME
 from fantadamus.domains.availability.silver import OFFICIAL_LINEUPS, OUTLET_VIEWS
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.fixtures.silver import FIXTURES
 from fantadamus.domains.odds.silver import ODDS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, first_problem, page_title, whole
 
 BOOKMAKER = "Fantacalcio-Online"
 OUTLETS = ("Fantacalcio.it", "Gazzetta", "SOS Fanta", "Sky")
 AVERAGE = "Tutte le fonti"
-ROME = ZoneInfo("Europe/Rome")
 _ROLES: dict[str, Role] = {"P": "P", "D": "D", "C": "C", "A": "A"}
 _NOT_LISTED = {"\u2013", "-", ""}  # an en dash, a hyphen, nothing
-_MONTHS = [
-    "gennaio",
-    "febbraio",
-    "marzo",
-    "aprile",
-    "maggio",
-    "giugno",
-    "luglio",
-    "agosto",
-    "settembre",
-    "ottobre",
-    "novembre",
-    "dicembre",
-]
 _SIGNS = (("1", "home_win"), ("X", "draw"), ("2", "away_win"))  # the 1X2 boxes, in order
 _FEWEST_MARKS = STARTERS - 1
 """The page marks a team's real starters: on ten finished rounds' pages (4 November), 177 of 200 teams had 11
@@ -124,8 +109,7 @@ def read_round(html: str, round: int | None = None) -> RoundFacts:
     `round`, the page's title names it ("… - 11ª Giornata"): the current-round address has no number."""
     tree = parse(html)
     if round is None:
-        title = tree.find("title")
-        named = _ROUND.search(title.text()) if title else None
+        named = _ROUND.search(page_title(tree))
         if named is None:
             raise UnreadablePageError("the page's title names no round")
         round = int(named.group(1))
@@ -143,13 +127,12 @@ def read_round(html: str, round: int | None = None) -> RoundFacts:
         try:
             fixtures.append(Fixture(home=home, away=away, kickoff_at=kickoff))
         except ValidationError as error:
-            raise UnreadablePageError(f"{home} v {away}: {error.errors()[0]['msg']}") from error
+            raise UnreadablePageError(f"{home} v {away}: {first_problem(error)}") from error
         _read_match(pane, home, away, kickoff, found)
-    try:
-        in_order = sorted(fixtures, key=lambda match: (match.kickoff_at, match.home, match.away))
-        round_fixtures = FixturesPayload(round=round, matches=in_order)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the fixtures don't hold together: {error.errors()[0]['msg']}") from error
+    in_order = sorted(fixtures, key=lambda match: (match.kickoff_at, match.home, match.away))
+    round_fixtures = whole(
+        lambda: FixturesPayload(round=round, matches=in_order), "the fixtures don't hold together"
+    )
     return RoundFacts(round_fixtures, found.odds, found.outlets, found.officials, found.problems)
 
 
@@ -162,7 +145,7 @@ def _read_match(pane: Element, home: str, away: str, kickoff: dt.datetime, found
         try:
             return build()
         except ValidationError as error:
-            found.problems.append(f"{home} v {away}, {what}: {error.errors()[0]['msg']}")
+            found.problems.append(f"{home} v {away}, {what}: {first_problem(error)}")
             return None
 
     price = _odds(pane, home, away, found)
@@ -259,9 +242,9 @@ def _updated_at(text: str, kickoff: dt.datetime) -> dt.datetime | None:
     """`quote aggiornate il 30 ottobre alle 18:13`, Italian time, in the year that puts it near the kickoff. A
     finished round's page can show a time a little after it."""
     found = _UPDATED.search(text)
-    if found is None or found.group(2).lower() not in _MONTHS:
+    if found is None or found.group(2).lower() not in MESI:
         return None
-    day, month = int(found.group(1)), _MONTHS.index(found.group(2).lower()) + 1
+    day, month = int(found.group(1)), MESI.index(found.group(2).lower()) + 1
     hour, minute = int(found.group(3)), int(found.group(4))
     for year in (kickoff.year, kickoff.year - 1):
         try:

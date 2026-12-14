@@ -22,7 +22,7 @@ from fantadamus.contracts.types import Role
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, first_problem, page_title, whole
 
 _DESKS: dict[str, Desk] = {"Fantacalcio.it": "Fantacalcio.it", "Roma": "Roma", "Torino": "Torino"}
 _ROLES: dict[str, Role] = {"P": "P", "D": "D", "C": "C", "A": "A"}
@@ -140,8 +140,7 @@ def read_ratings(html: str, round: int | None) -> RatingsFacts:
     """Round `round`'s ratings, or the round the title names; `UnreadablePageError` if the page isn't the one
     the reader knows, names another round, or holds no rating yet."""
     tree = parse(html)
-    title = tree.find("title")
-    named = _TITLE.search(title.text()) if title is not None else None
+    named = _TITLE.search(page_title(tree))
     if named is None:
         raise UnreadablePageError("the page's title isn't a round's ratings")
     if round is not None and int(named[1]) != round:
@@ -157,10 +156,10 @@ def read_ratings(html: str, round: int | None) -> RatingsFacts:
                         f"{match.home} v {match.away}: the page says it's over, but its score can't be read"
                     )
         except ValidationError as error:
-            problems.append(f"A match: {error.errors()[0]['msg']}")
+            problems.append(f"A match: {first_problem(error)}")
     if not matches:
         raise UnreadablePageError("no match on the page has a rating yet")
-    try:
-        return RatingsFacts(RatingsPayload(round=int(named[1]), matches=matches), problems)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the matches don't hold together: {error.errors()[0]['msg']}") from None
+    return whole(
+        lambda: RatingsFacts(RatingsPayload(round=int(named[1]), matches=matches), problems),
+        "the matches don't hold together",
+    )

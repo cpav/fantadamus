@@ -38,7 +38,7 @@ async def test_p4_as_player_outlook(tmp_path: Path) -> None:
                     expected = (
                         value["p_start"] * value["p_scores"] + value["p_cameo"] * value["p_scores_cameo"]
                     )
-                    assert player["p_scores"] == pytest.approx(expected, abs=1e-3)
+                    assert player["p_scores_in_match"] == pytest.approx(expected, abs=1e-3)
 
 
 async def test_p5_a_replay_logs_nothing(tmp_path: Path) -> None:

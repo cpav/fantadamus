@@ -29,9 +29,8 @@ import datetime as dt
 from collections.abc import Callable
 
 from fantadamus.domains.availability.silver import OFFICIAL_LINEUPS
-from fantadamus.domains.calibration import finished_round
 from fantadamus.domains.facts import read_silver
-from fantadamus.domains.fixtures.gold import matches, next_round
+from fantadamus.domains.fixtures.gold import finished_round, matches, next_round
 from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.registry import FACT_NAMES, FACTS, PAGES, Cadence, PageKind

@@ -13,13 +13,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from pydantic import ValidationError
-
 from fantadamus.contracts.season import TeamRow, TeamSeasonPayload
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.season.silver import TEAM_SEASONS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, first_problem, page_title, whole
 
 TITLE = "classifica"
 COLUMNS = {
@@ -86,8 +84,7 @@ def _club(row: Element) -> TeamRow:
 def read_table(html: str) -> TableFacts:
     """Each club's row, or `UnreadablePageError` if the page isn't the one the reader knows."""
     tree = parse(html)
-    title = tree.find("title")
-    if title is None or TITLE not in title.text().lower():
+    if TITLE not in page_title(tree).lower():
         raise UnreadablePageError("the page's title isn't the table's")
     table = next((table for table in tree.find_all("table", "serie-a-table") if _headed(table)), None)
     if table is None:
@@ -101,11 +98,8 @@ def read_table(html: str) -> TableFacts:
         name = link.text().strip() if link is not None else "A club"
         try:
             clubs.append(_club(row))
-        except ValidationError as error:
-            problems.append(f"{name}: {error.errors()[0]['msg']}")
         except ValueError as error:
-            problems.append(f"{name}: {error}")
-    try:
-        return TableFacts(TeamSeasonPayload(teams=clubs), problems)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the clubs don't hold together: {error.errors()[0]['msg']}") from error
+            problems.append(f"{name}: {first_problem(error)}")
+    return whole(
+        lambda: TableFacts(TeamSeasonPayload(teams=clubs), problems), "the clubs don't hold together"
+    )

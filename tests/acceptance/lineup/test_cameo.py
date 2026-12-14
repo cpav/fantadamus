@@ -10,7 +10,8 @@ import pytest
 from fantadamus.engine import outfield, rank
 from fantadamus.engine.constants import MINUTES_CAMEO
 from fantadamus.engine.rank import Scoring
-from fantadamus.engine.simulate import draw_rounds, outfield_player
+from fantadamus.engine.simulate import outfield_player
+from tests.draws import draw_rounds
 from tests.roles_data import outfield as outfield_inputs
 
 CLASSIC = Scoring(goal=3, penalty_scored=3, assist=1, yellow=-0.5, clean_sheet=1, goal_conceded=-1)

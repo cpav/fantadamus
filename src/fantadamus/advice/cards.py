@@ -18,7 +18,6 @@ from pydantic import BaseModel
 
 from fantadamus.advice.advisor import (
     REFRESH,
-    ROME,
     Advisor,
     Facts,
     Gathered,
@@ -28,8 +27,10 @@ from fantadamus.advice.advisor import (
     model_inputs,
     model_value,
 )
+from fantadamus.advice.facts import likeliest, noted
 from fantadamus.advice.lineup import SourceLine, source_lines, sources_of
 from fantadamus.core.clubs import UnknownClubError
+from fantadamus.core.time import ROME
 from fantadamus.domains.cards import (
     CardPlayer,
     FixtureLine,
@@ -44,7 +45,7 @@ from fantadamus.domains.cards import (
     Taker,
     Valued,
     card_player,
-    likeliest_scorers,
+    card_scorers,
     lineups,
     match_numbers,
     rotation_risks,
@@ -224,11 +225,7 @@ def overview_for(advisor: Advisor, *, as_of: dt.datetime | None = None) -> Overv
         as_of, ask, lambda found: [item.fact for item in found[0].plan.items if item.fact in _OVERVIEW_FACTS]
     )
     (gathered, found), when, tried = done.result, done.when, done.tried
-    items = [
-        item.model_copy(update={"collector": tried[item.fact]}) if item.fact in tried else item
-        for item in gathered.plan.items
-        if item.fact in _OVERVIEW_FACTS
-    ]
+    items = noted([item for item in gathered.plan.items if item.fact in _OVERVIEW_FACTS], tried)
     if gathered.round is None:
         return OverviewResult(status="refresh", message=REFRESH, refresh=items)
     lines = [
@@ -386,7 +383,9 @@ def _answer(
             card_player(part).model_copy(update={"raters": claims.get(part.listed.player.player_id)})
             for part in shown
         ],
-        scorers=likeliest_scorers(valued),
+        scorers=likeliest(
+            card_scorers(valued), lambda scorer: scorer.p_scores_in_match, lambda scorer: scorer.name
+        ),
         rotation=rotation_risks(valued, {club: row.played for club, row in table.items()}),
         yours=[player.player_id for player in yours],
         classic_rules=classic,
@@ -414,10 +413,7 @@ def _answer(
                 content_hashes=sorted({source.content_sha256 for source in sources}),
             )
         )
-    improve = [
-        item.model_copy(update={"collector": tried[item.fact]}) if item.fact in tried else item
-        for item in gathered.plan.items
-    ]
+    improve = noted(gathered.plan.items, tried)
     rounded = Card.model_validate(_rounded(card.model_dump()))
     return CardResult(status="card", message=_message(card, improve), card=rounded, improve=improve)
 

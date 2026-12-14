@@ -11,33 +11,17 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel
 
+from fantadamus.core.time import MONTHS, ROME
 from fantadamus.domains.facts import Source
 from fantadamus.domains.fixtures.silver import FixtureRow, OtherFixtureRow
 from fantadamus.engine.constants import EUROPEAN_WEEK_DAYS
 
-ROME = ZoneInfo("Europe/Rome")
 SERIE_A = "Serie A"
 EUROPEAN = frozenset({"Champions League", "Europa League", "Conference League"})
 WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-MONTHS = (
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-)
-"""In English whatever the machine's locale: answers are."""
 
 
 class Played(BaseModel):

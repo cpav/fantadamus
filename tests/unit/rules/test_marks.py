@@ -10,7 +10,8 @@ from fantadamus.engine import keepers, outfield
 from fantadamus.engine.constants import CAMEO_FLAT, CAMEO_GOAL_VOTE, CAMEO_RATING
 from fantadamus.engine.formula import Mark
 from fantadamus.engine.rank import Scoring
-from fantadamus.engine.simulate import SimPlayer, draw_marked, draw_rounds, keeper_player, outfield_player
+from fantadamus.engine.simulate import SimPlayer, draw_marked, keeper_player, outfield_player
+from tests.draws import draw_rounds
 from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as outfield_inputs
 

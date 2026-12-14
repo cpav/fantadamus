@@ -22,13 +22,14 @@ from fantadamus.contracts.league import (
     Unit,
 )
 from fantadamus.contracts.types import Role, UtcDatetime
+from fantadamus.core.roles import ROLES
 from fantadamus.engine.constants import DECISIVE_GOAL_SHARE, SET_PIECE_ASSIST_SHARE
 from fantadamus.engine.rank import Scoring
 from fantadamus.lake.files import Files, LocalFiles
 
 _USER = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
 
-_EVERY_ROLE: list[Role] = ["P", "D", "C", "A"]
+_EVERY_ROLE: list[Role] = list(ROLES)
 CLASSIC = LeagueRules(
     events=[
         EventRow(event="goal", points=3.0, roles=_EVERY_ROLE),

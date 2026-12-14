@@ -5,14 +5,21 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
 from fantadamus.contracts.season import PlayerSeasonPayload, SeasonStatsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
+from fantadamus.domains.facts import latest_by
 from fantadamus.domains.season import gold
-from fantadamus.domains.season.silver import PLAYER_SEASONS, SEASON_STATS, read_player_seasons
+from fantadamus.domains.season.silver import (
+    PLAYER_SEASONS,
+    SEASON_STATS,
+    PlayerSeasonRow,
+    read_player_seasons,
+)
 from fantadamus.lake.duckdb_store import LakeStore
 from tests.roles_data import stats_read, stats_row
 from tests.xy_harness import CLUBS, page
@@ -22,6 +29,11 @@ PROFILE = "https://example.org/serie-a/squadre/alfa/alfa-nove/9001"
 READ = dt.datetime(2026, 11, 2, 9, 0, tzinfo=dt.UTC)
 LATER = dt.datetime(2026, 11, 3, 9, 0, tzinfo=dt.UTC)
 RECEIVED = dt.datetime(2026, 11, 3, 10, 0, tzinfo=dt.UTC)
+
+
+def _form(rows: Sequence[PlayerSeasonRow], player_id: int, as_of: dt.datetime) -> PlayerSeasonRow | None:
+    """A player's newest season row at `as_of` (what `player_form` wrapped, until mvp-app)."""
+    return latest_by(rows, as_of, key=lambda row: row.player_id).get(player_id)
 
 
 def _store(store: LakeStore, read: dict[str, Any], at: dt.datetime = READ) -> facts.Stored:
@@ -98,7 +110,7 @@ def test_newest_figures_win(tmp_path: Path) -> None:
     _store(store, read)
     _profile(store, page("player_season") | {"goals": 7}, LATER)
     rows = read_player_seasons(store)
-    on = {at: gold.player_form(rows, 9001, at) for at in (READ - dt.timedelta(hours=1), READ, LATER)}
+    on = {at: _form(rows, 9001, at) for at in (READ - dt.timedelta(hours=1), READ, LATER)}
     assert {at: (form.goals, form.source_url) for at, form in on.items() if form} == {
         READ - dt.timedelta(hours=1): (5, PROFILE),
         READ: (6, STATS),

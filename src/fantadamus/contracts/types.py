@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
-from typing import Annotated, Literal
+from typing import Annotated
 
 from pydantic import AfterValidator, AwareDatetime, BeforeValidator, Field, StringConstraints
 
+from fantadamus.core.roles import Role as Role  # the contracts' name for it
 from fantadamus.core.urls import url_host
 
 
@@ -36,6 +37,5 @@ SourceUrl = Annotated[
     str, Field(max_length=2083, json_schema_extra={"format": "uri"}), AfterValidator(_readable_url)
 ]
 Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
-Role = Literal["P", "D", "C", "A"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=60)]
 """A player's or club's name as the page writes it; clubs are mapped through `config/clubs.toml` on submit."""

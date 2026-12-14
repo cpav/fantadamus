@@ -16,23 +16,23 @@ from pydantic import BaseModel, SerializerFunctionWrapHandler, model_serializer
 
 from fantadamus.contracts.league import LeagueRules
 from fantadamus.contracts.types import Role
+from fantadamus.core.roles import ROLES
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.availability.news import News, OutDetail, page_disagreement
 from fantadamus.domains.fixtures.silver import FixtureRow
 from fantadamus.domains.odds.gold import TeamXg
-from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
+from fantadamus.domains.players.resolve import KnownPlayer, named, resolve
 from fantadamus.domains.season.gold import PenaltyOrder
 from fantadamus.domains.season.silver import PlayerSeasonRow, TeamSeasonRow
 from fantadamus.domains.sources import Confidence, of_outlets
 from fantadamus.engine import odds
-from fantadamus.engine.constants import ROTATION_P_START, SCORERS, USUAL_SHARE
+from fantadamus.engine.constants import ROTATION_P_START, USUAL_SHARE
 from fantadamus.engine.keepers import KeeperValue, clean_sheet
 from fantadamus.engine.outfield import OutfieldValue, scoreline_values
 from fantadamus.league.rules import CLASSIC
 
 OFFICIAL_DUE = dt.timedelta(hours=1)
 """The official lineups come out about an hour before kickoff (R3.4)."""
-ROLES: tuple[Role, ...] = ("P", "D", "C", "A")
 
 
 class Season(BaseModel):
@@ -284,7 +284,7 @@ def _places(mine: Sequence[Listed], eleven: Collection[int]) -> list[Place]:
             if view.status != "ballottaggio":
                 continue
             for name in view.rivals:
-                rival = resolve(name, mates).player or same_surname(name, mates)
+                rival = named(name, mates)
                 if rival is not None:  # one of his club's, perhaps himself, which joins nothing
                     joined = group[part.player.player_id] | group[rival.player_id]
                     for member in joined:
@@ -370,8 +370,9 @@ class CardPlayer(BaseModel):
     role: Role
     p_start: float
     confidence: Confidence
-    p_scores: float | None = None
-    """An outfield player's chance of scoring in the match, if he starts and from a cameo together."""
+    p_scores_in_match: float | None = None
+    """An outfield player's chance of scoring in the match, if he starts and from a cameo together: elsewhere
+    `p_scores` is the chance if he starts (mvp-app R7.2)."""
     p_scores_if_starts: float | None = None
     goal_share: float | None = None
     """His share of his side's expected goals."""
@@ -398,7 +399,7 @@ class Scorer(BaseModel):
     name: str
     club: str
     role: Role
-    p_scores: float
+    p_scores_in_match: float
 
 
 class Taker(BaseModel):
@@ -445,7 +446,7 @@ def card_player(part: Valued) -> CardPlayer:
         )
     return found.model_copy(
         update={
-            "p_scores": scoring_chance(value),
+            "p_scores_in_match": scoring_chance(value),
             "p_scores_if_starts": value.p_scores,
             "goal_share": value.goal_share,
         }
@@ -457,20 +458,21 @@ def scoring_chance(value: OutfieldValue) -> float:
     return value.p_start * value.p_scores + value.p_cameo * value.p_scores_cameo
 
 
-def likeliest_scorers(parts: Sequence[Valued]) -> list[Scorer]:
-    """The match's best chances of scoring, either club's, a likely cameo included."""
+def card_scorers(parts: Sequence[Valued]) -> list[Scorer]:
+    """Every outfield player's chance of scoring in the match, either club's, a likely cameo included; the
+    card names the likeliest (`advice.facts.likeliest`)."""
     found = [
         Scorer(
             player_id=part.listed.player.player_id,
             name=part.listed.player.name,
             club=part.listed.player.club,
             role=part.listed.role,
-            p_scores=scoring_chance(part.value),
+            p_scores_in_match=scoring_chance(part.value),
         )
         for part in parts
         if isinstance(part.value, OutfieldValue)
     ]
-    return sorted(found, key=lambda scorer: (-scorer.p_scores, scorer.name))[:SCORERS]
+    return found
 
 
 def takers(order: PenaltyOrder | None, club: str, parts: Sequence[Valued]) -> list[Taker]:

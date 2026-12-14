@@ -243,14 +243,6 @@ def _cameo_mark(player: Outfielder, score: float) -> Mark:
     return Mark(player.role, CAMEO_GOAL_VOTE, True)
 
 
-def draw_rounds(
-    players: Sequence[SimPlayer], matches: Sequence[tuple[float, float]], *, rounds: int, seed: int
-) -> Iterator[tuple[dict[int, float | None], list[tuple[int, int]]]]:
-    """Each round's scores by player ID, and each match's goals."""
-    for scores, goals, _ in draw_marked(players, matches, rounds=rounds, seed=seed, marking=False):
-        yield scores, goals
-
-
 def draw_marked(
     players: Sequence[SimPlayer],
     matches: Sequence[tuple[float, float]],
@@ -520,10 +512,6 @@ def ranked(results: Sequence[Simulated], rules: LineupRules) -> list[Simulated]:
     if rules.format == "total_points":
         return sorted(results, key=lambda result: (-result.mean, result.formation))
     return sorted(results, key=lambda result: (-result.fantasy_goals, -result.mean, result.formation))
-
-
-def recommended(results: Sequence[Simulated], rules: LineupRules) -> Simulated:
-    return ranked(results, rules)[0]
 
 
 def _role(player: SimPlayer) -> Role:

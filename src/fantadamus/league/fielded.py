@@ -15,7 +15,7 @@ from pydantic import BaseModel
 from fantadamus.contracts.league import LineupRules
 from fantadamus.contracts.types import UtcDatetime
 from fantadamus.core.names import name_key
-from fantadamus.domains.players.resolve import KnownPlayer, resolve
+from fantadamus.domains.players.resolve import KnownPlayer, resolve_all
 from fantadamus.domains.review import Advice, Picked, formation_of
 from fantadamus.lake.files import Files, LocalFiles
 from fantadamus.league.rules import user_file
@@ -108,18 +108,14 @@ def fielded_lineup(
         KnownPlayer(player_id=player.player_id, name=player.name, club=player.club)
         for player in squad.players
     ]
-    found: dict[str, int] = {}
-    unresolved: dict[str, list[KnownPlayer]] = {}
-    for name in dict.fromkeys([*starters, *bench, *(choice for choice in (captain, vice) if choice)]):
-        resolution = resolve(name, known)
-        if resolution.player is not None:
-            found[name] = resolution.player.player_id
-        elif resolution.candidates:
-            unresolved[name] = resolution.candidates
-        else:
-            return Refused(reason=f"{name} isn't in this squad")
-    if unresolved:
-        return Choose(unresolved=unresolved)
+    resolved = resolve_all(
+        dict.fromkeys([*starters, *bench, *(choice for choice in (captain, vice) if choice)]), known
+    )
+    if resolved.unknown:
+        return Refused(reason=f"{resolved.unknown[0]} isn't in this squad")
+    if resolved.unplaced:
+        return Choose(unresolved=resolved.unplaced)
+    found = {name: player.player_id for name, player in resolved.found}
     eleven, kept = [found[name] for name in starters], [found[name] for name in bench]
     problem = _cant_field(squad, rules, eleven, kept)
     if problem is not None:

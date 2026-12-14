@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from fantadamus.advice.advisor import ROME, Advisor
+from fantadamus.advice.advisor import Advisor
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.advice.lineup import (
     SourceLine,
@@ -25,6 +25,7 @@ from fantadamus.advice.lineup import (
     squad_at,
 )
 from fantadamus.contracts.league import LineupRules
+from fantadamus.core.time import ROME
 from fantadamus.domains.calibration import round_frame
 from fantadamus.domains.facts import read_silver
 from fantadamus.domains.fixtures.silver import FIXTURES
