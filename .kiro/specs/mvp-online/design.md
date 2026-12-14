@@ -184,6 +184,12 @@ The templates render offline with `terraform console` on mock values.
   credentials: an IAM user allowed only `s3:PutObject` on the inbox prefix, whose access key the owner makes by hand.
   This part is built only if the probe finds such a site.
 
+- *As built in task 6, 2026-12-14:* the gate on reading is the fetcher's allowlist itself: in the Lambda it is the
+  approved hosts that `FANTADAMUS_READ_FROM_AWS` names, so a page outside it is refused before any request,
+  whoever asks. The endpoint's collector is `RemoteCollector`, behind a `Collects` protocol (`reads`, `collect`)
+  that the advisor now takes; it is built, with `read_page` on the same named sites, only once a site is named.
+  `LakeCopy.publish` leaves the marker where it was when nothing changed, so a quiet run costs the readers nothing.
+
 ### C6. Alerts by e-mail (R6)
 
 - **The topic** `fantadamus-alerts`, with one e-mail subscription per player. Each subscription has a filter policy on

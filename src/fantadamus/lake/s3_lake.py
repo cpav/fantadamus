@@ -106,8 +106,11 @@ class LakeCopy:
             if had.get(relative) != now[relative]:
                 self.client.put_object(Bucket=self.bucket, Key=self._key(relative), Body=data)
                 sent += 1
-        for relative in had.keys() - now.keys():
+        gone = had.keys() - now.keys()
+        for relative in gone:
             self.client.delete_object(Bucket=self.bucket, Key=self._key(relative))
+        if not sent and not gone and state.get("marker") is not None:
+            return 0  # nothing written: the marker stays, and no reader copies anything
         previous = json.loads(self._marker() or '{"written": 0}')
         marker = json.dumps({"written": int(previous.get("written", 0)) + 1, "at": at.isoformat()})
         self.client.put_object(Bucket=self.bucket, Key=self._key(MARKER), Body=marker.encode("utf-8"))

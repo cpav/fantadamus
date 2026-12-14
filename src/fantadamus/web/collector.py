@@ -17,7 +17,7 @@ import tomllib
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from pydantic import BaseModel, field_validator
 
@@ -170,6 +170,15 @@ class PageReport(BaseModel):
     """The facts Claude reads instead, when the page couldn't be used."""
 
 
+class Collects(Protocol):
+    """What an answer asks of a collector: whether it reads a fact, and a run for some facts. On the Mac it's
+    a `Collector`; on the endpoint, the collection Lambda behind it (mvp-online design C5)."""
+
+    def reads(self, fact: str) -> bool: ...
+
+    def collect(self, round: int | None = None, facts: Collection[str] | None = None) -> CollectReport: ...
+
+
 class CollectReport(BaseModel):
     started_at: dt.datetime
     finished_at: dt.datetime
@@ -235,6 +244,17 @@ class Collector:
             for url, read in reading.pages(self, round):
                 reports.append(self._page(fetcher, url, page.kind, reading.enabled(self.config), read))
         return CollectReport(started_at=started, finished_at=self.clock(), round=round, pages=reports)
+
+    def addresses(self) -> list[tuple[str, str, Callable[[str], Read]]]:
+        """Every page this collector reads, switched on, with its kind and reader: what the probe from AWS
+        reads once (mvp-online design C9)."""
+        found: list[tuple[str, str, Callable[[str], Read]]] = []
+        for page in PAGES:
+            reading = _READING.get(page.kind)
+            if reading is None or not reading.configured(self.config) or not reading.enabled(self.config):
+                continue
+            found += [(page.kind, url, read) for url, read in reading.pages(self, None)]
+        return found
 
     def collect_ratings(self, round: int) -> CollectReport:
         """Round `round`'s ratings page, when the round is scored (mvp-sources C6)."""
