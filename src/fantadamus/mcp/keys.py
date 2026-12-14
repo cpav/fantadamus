@@ -14,10 +14,10 @@ import json
 import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 from fantadamus.core.clock import Clock
+from fantadamus.lake.files import Files
 
 REFRESH = dt.timedelta(minutes=5)
 PATH = "/fantadamus/keys"
@@ -77,11 +77,12 @@ def ssm_hashes(client: Any, path: str = PATH) -> Callable[[], Hashes]:
     return load
 
 
-def file_hashes(path: Path) -> Callable[[], Hashes]:
-    """The hashes in a local JSON file, `{"<user>": "<sha256>"}`, for `serve --http` on the Mac."""
+def file_hashes(files: Files, name: str) -> Callable[[], Hashes]:
+    """The hashes in a private JSON file, `{"<user>": "<sha256>"}`, for `serve --http` on the Mac."""
 
     def load() -> Hashes:
-        loaded: dict[str, str] = json.loads(path.read_text(encoding="utf-8"))
+        text = files.read(name)
+        loaded: dict[str, str] = json.loads(text) if text is not None else {}
         return loaded
 
     return load
