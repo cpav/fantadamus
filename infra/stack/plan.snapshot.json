@@ -1,0 +1,498 @@
+{
+ "resources": [
+  {
+   "address": "aws_cloudwatch_log_group.collect",
+   "type": "aws_cloudwatch_log_group",
+   "values": {
+    "kms_key_id": null,
+    "name": "/aws/lambda/fantadamus-collect",
+    "region": "eu-north-1",
+    "retention_in_days": 14,
+    "skip_destroy": false,
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    }
+   }
+  },
+  {
+   "address": "aws_cloudwatch_log_group.mcp",
+   "type": "aws_cloudwatch_log_group",
+   "values": {
+    "kms_key_id": null,
+    "name": "/aws/lambda/fantadamus-mcp",
+    "region": "eu-north-1",
+    "retention_in_days": 14,
+    "skip_destroy": false,
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.collect",
+   "type": "aws_iam_role",
+   "values": {
+    "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+    "description": null,
+    "force_detach_policies": false,
+    "max_session_duration": 3600,
+    "name": "fantadamus-collect",
+    "path": "/",
+    "permissions_boundary": "arn:aws:iam::123456789012:policy/fantadamus-boundary",
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.mcp",
+   "type": "aws_iam_role",
+   "values": {
+    "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+    "description": null,
+    "force_detach_policies": false,
+    "max_session_duration": 3600,
+    "name": "fantadamus-mcp",
+    "path": "/",
+    "permissions_boundary": "arn:aws:iam::123456789012:policy/fantadamus-boundary",
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role.schedule",
+   "type": "aws_iam_role",
+   "values": {
+    "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"scheduler.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+    "description": null,
+    "force_detach_policies": false,
+    "max_session_duration": 3600,
+    "name": "fantadamus-schedule",
+    "path": "/",
+    "permissions_boundary": "arn:aws:iam::123456789012:policy/fantadamus-boundary",
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.collect",
+   "type": "aws_iam_role_policy",
+   "values": {
+    "name": "fantadamus-collect"
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.mcp",
+   "type": "aws_iam_role_policy",
+   "values": {
+    "name": "fantadamus-mcp"
+   }
+  },
+  {
+   "address": "aws_iam_role_policy.schedule",
+   "type": "aws_iam_role_policy",
+   "values": {
+    "name": "fantadamus-schedule"
+   }
+  },
+  {
+   "address": "aws_lambda_function.collect",
+   "type": "aws_lambda_function",
+   "values": {
+    "accelerator_config": [],
+    "architectures": [
+     "arm64"
+    ],
+    "capacity_provider_config": [],
+    "code_signing_config_arn": null,
+    "dead_letter_config": [],
+    "description": null,
+    "durable_config": [],
+    "environment": [
+     {}
+    ],
+    "file_system_config": [],
+    "function_name": "fantadamus-collect",
+    "handler": "fantadamus.cli.lambda_collect.handler",
+    "image_config": [],
+    "image_uri": null,
+    "kms_key_arn": null,
+    "layers": null,
+    "memory_size": 1024,
+    "package_type": "Zip",
+    "publish": false,
+    "publish_to": null,
+    "region": "eu-north-1",
+    "replace_security_groups_on_destroy": null,
+    "replacement_security_group_ids": null,
+    "reserved_concurrent_executions": 1,
+    "runtime": "python3.12",
+    "s3_bucket": null,
+    "s3_key": null,
+    "s3_object_version": null,
+    "skip_destroy": false,
+    "snap_start": [],
+    "source_kms_key_arn": null,
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    },
+    "tenancy_config": [],
+    "timeout": 300,
+    "timeouts": null,
+    "use_resource_timeout_for_propagation": null,
+    "vpc_config": []
+   }
+  },
+  {
+   "address": "aws_lambda_function.mcp",
+   "type": "aws_lambda_function",
+   "values": {
+    "accelerator_config": [],
+    "architectures": [
+     "arm64"
+    ],
+    "capacity_provider_config": [],
+    "code_signing_config_arn": null,
+    "dead_letter_config": [],
+    "description": null,
+    "durable_config": [],
+    "environment": [
+     {
+      "variables": {
+       "AWS_LAMBDA_EXEC_WRAPPER": "/opt/bootstrap",
+       "AWS_LWA_PORT": "8080",
+       "FANTADAMUS_BUCKET": "fantadamus-home-123456789012",
+       "FANTADAMUS_COLLECTOR": "fantadamus-collect",
+       "FANTADAMUS_READ_FROM_AWS": "",
+       "FANTADAMUS_ROOT": "/var/task",
+       "PYTHONPATH": "/var/task"
+      }
+     }
+    ],
+    "file_system_config": [],
+    "function_name": "fantadamus-mcp",
+    "handler": "run.sh",
+    "image_config": [],
+    "image_uri": null,
+    "kms_key_arn": null,
+    "layers": [
+     "arn:aws:lambda:eu-north-1:753240598075:layer:LambdaAdapterLayerArm64:30"
+    ],
+    "memory_size": 1024,
+    "package_type": "Zip",
+    "publish": false,
+    "publish_to": null,
+    "region": "eu-north-1",
+    "replace_security_groups_on_destroy": null,
+    "replacement_security_group_ids": null,
+    "reserved_concurrent_executions": 4,
+    "runtime": "python3.12",
+    "s3_bucket": null,
+    "s3_key": null,
+    "s3_object_version": null,
+    "skip_destroy": false,
+    "snap_start": [],
+    "source_kms_key_arn": null,
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    },
+    "tenancy_config": [],
+    "timeout": 60,
+    "timeouts": null,
+    "use_resource_timeout_for_propagation": null,
+    "vpc_config": []
+   }
+  },
+  {
+   "address": "aws_lambda_function_url.mcp",
+   "type": "aws_lambda_function_url",
+   "values": {
+    "authorization_type": "NONE",
+    "cors": [],
+    "function_name": "fantadamus-mcp",
+    "invoke_mode": "BUFFERED",
+    "qualifier": null,
+    "region": "eu-north-1",
+    "timeouts": null
+   }
+  },
+  {
+   "address": "aws_lambda_permission.url",
+   "type": "aws_lambda_permission",
+   "values": {
+    "action": "lambda:InvokeFunctionUrl",
+    "event_source_token": null,
+    "function_name": "fantadamus-mcp",
+    "function_url_auth_type": "NONE",
+    "invoked_via_function_url": null,
+    "principal": "*",
+    "principal_org_id": null,
+    "qualifier": null,
+    "region": "eu-north-1",
+    "source_account": null,
+    "source_arn": null,
+    "statement_id": "FunctionUrl",
+    "timeouts": null
+   }
+  },
+  {
+   "address": "aws_lambda_permission.url_invoke",
+   "type": "aws_lambda_permission",
+   "values": {
+    "action": "lambda:InvokeFunction",
+    "event_source_token": null,
+    "function_name": "fantadamus-mcp",
+    "function_url_auth_type": null,
+    "invoked_via_function_url": true,
+    "principal": "*",
+    "principal_org_id": null,
+    "qualifier": null,
+    "region": "eu-north-1",
+    "source_account": null,
+    "source_arn": null,
+    "statement_id": "FunctionUrlInvoke",
+    "timeouts": null
+   }
+  },
+  {
+   "address": "aws_s3_bucket.home",
+   "type": "aws_s3_bucket",
+   "values": {
+    "bucket": "fantadamus-home-123456789012",
+    "force_destroy": false,
+    "region": "eu-north-1",
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    },
+    "timeouts": null
+   }
+  },
+  {
+   "address": "aws_s3_bucket_lifecycle_configuration.home",
+   "type": "aws_s3_bucket_lifecycle_configuration",
+   "values": {
+    "region": "eu-north-1",
+    "rule": [
+     {
+      "abort_incomplete_multipart_upload": [
+       {
+        "days_after_initiation": 7
+       }
+      ],
+      "expiration": [],
+      "filter": [
+       {
+        "and": [],
+        "object_size_greater_than": null,
+        "object_size_less_than": null,
+        "prefix": "",
+        "tag": []
+       }
+      ],
+      "id": "old-versions",
+      "noncurrent_version_expiration": [
+       {
+        "newer_noncurrent_versions": null,
+        "noncurrent_days": 30
+       }
+      ],
+      "noncurrent_version_transition": [],
+      "prefix": "",
+      "status": "Enabled",
+      "transition": []
+     }
+    ],
+    "timeouts": null,
+    "transition_default_minimum_object_size": "all_storage_classes_128K"
+   }
+  },
+  {
+   "address": "aws_s3_bucket_ownership_controls.home",
+   "type": "aws_s3_bucket_ownership_controls",
+   "values": {
+    "region": "eu-north-1",
+    "rule": [
+     {
+      "object_ownership": "BucketOwnerEnforced"
+     }
+    ]
+   }
+  },
+  {
+   "address": "aws_s3_bucket_policy.home",
+   "type": "aws_s3_bucket_policy",
+   "values": {
+    "region": "eu-north-1"
+   }
+  },
+  {
+   "address": "aws_s3_bucket_public_access_block.home",
+   "type": "aws_s3_bucket_public_access_block",
+   "values": {
+    "block_public_acls": true,
+    "block_public_policy": true,
+    "ignore_public_acls": true,
+    "region": "eu-north-1",
+    "restrict_public_buckets": true,
+    "skip_destroy": null
+   }
+  },
+  {
+   "address": "aws_s3_bucket_server_side_encryption_configuration.home",
+   "type": "aws_s3_bucket_server_side_encryption_configuration",
+   "values": {
+    "expected_bucket_owner": null,
+    "region": "eu-north-1",
+    "rule": [
+     {
+      "apply_server_side_encryption_by_default": [
+       {
+        "sse_algorithm": "AES256"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "address": "aws_s3_bucket_versioning.home",
+   "type": "aws_s3_bucket_versioning",
+   "values": {
+    "expected_bucket_owner": null,
+    "mfa": null,
+    "region": "eu-north-1",
+    "versioning_configuration": [
+     {
+      "status": "Enabled"
+     }
+    ]
+   }
+  },
+  {
+   "address": "aws_scheduler_schedule.collect",
+   "type": "aws_scheduler_schedule",
+   "values": {
+    "description": null,
+    "end_date": null,
+    "flexible_time_window": [
+     {
+      "maximum_window_in_minutes": null,
+      "mode": "OFF"
+     }
+    ],
+    "kms_key_arn": null,
+    "name": "fantadamus-collect",
+    "region": "eu-north-1",
+    "schedule_expression": "rate(15 minutes)",
+    "schedule_expression_timezone": "UTC",
+    "start_date": null,
+    "state": "ENABLED",
+    "target": [
+     {
+      "dead_letter_config": [],
+      "ecs_parameters": [],
+      "eventbridge_parameters": [],
+      "input": "{\"due\":true}",
+      "kinesis_parameters": [],
+      "retry_policy": [
+       {
+        "maximum_event_age_in_seconds": 86400,
+        "maximum_retry_attempts": 0
+       }
+      ],
+      "sagemaker_pipeline_parameters": [],
+      "sqs_parameters": []
+     }
+    ]
+   }
+  },
+  {
+   "address": "aws_sns_topic.alerts",
+   "type": "aws_sns_topic",
+   "values": {
+    "application_failure_feedback_role_arn": null,
+    "application_success_feedback_role_arn": null,
+    "application_success_feedback_sample_rate": null,
+    "archive_policy": null,
+    "content_based_deduplication": false,
+    "delivery_policy": null,
+    "display_name": null,
+    "fifo_topic": false,
+    "firehose_failure_feedback_role_arn": null,
+    "firehose_success_feedback_role_arn": null,
+    "firehose_success_feedback_sample_rate": null,
+    "http_failure_feedback_role_arn": null,
+    "http_success_feedback_role_arn": null,
+    "http_success_feedback_sample_rate": null,
+    "kms_master_key_id": null,
+    "lambda_failure_feedback_role_arn": null,
+    "lambda_success_feedback_role_arn": null,
+    "lambda_success_feedback_sample_rate": null,
+    "name": "fantadamus-alerts",
+    "region": "eu-north-1",
+    "sqs_failure_feedback_role_arn": null,
+    "sqs_success_feedback_role_arn": null,
+    "sqs_success_feedback_sample_rate": null,
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    }
+   }
+  },
+  {
+   "address": "aws_sns_topic_subscription.player[\"owner\"]",
+   "type": "aws_sns_topic_subscription",
+   "values": {
+    "confirmation_timeout_in_minutes": 1,
+    "delivery_policy": null,
+    "endpoint": "owner@example.org",
+    "endpoint_auto_confirms": false,
+    "filter_policy": "{\"user\":[\"owner\"]}",
+    "filter_policy_scope": "MessageAttributes",
+    "protocol": "email",
+    "raw_message_delivery": false,
+    "redrive_policy": null,
+    "region": "eu-north-1",
+    "replay_policy": null,
+    "subscription_role_arn": null
+   }
+  }
+ ]
+}

@@ -10,10 +10,15 @@ Usage: python -m scripts.checks.infra"""
 
 from __future__ import annotations
 
+import json
 import os
+import shutil
 import subprocess
+import sys
+import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
 from scripts.checks._common import CheckResult, report, run_command
 
@@ -25,6 +30,10 @@ TFLINT = str(ROOT / "bin" / "tflint")
 PLUGIN_CACHE = Path.home() / ".cache" / "fantadamus" / "terraform-plugins"
 
 Run = Callable[..., subprocess.CompletedProcess[str]]
+SNAPSHOT = "plan.snapshot.json"
+VARS = "tests/snapshot.tfvars"
+VOLATILE = {"source_code_hash", "filename"}
+"""What changes with each build of the zip, not with the stack."""
 
 
 def modules(root: Path = INFRA) -> list[Path]:
@@ -54,7 +63,61 @@ def _default_run(
     return run_command(args, cwd=ROOT, env=env)
 
 
-def check(root: Path = INFRA, run: Run = _default_run) -> CheckResult:
+def normalise(plan: Mapping[str, Any]) -> dict[str, Any]:
+    """The planned resources, by address, without what changes with each build (mvp-online R7.2)."""
+    resources = plan["planned_values"]["root_module"].get("resources", [])
+    kept = [
+        {
+            "address": item["address"],
+            "type": item["type"],
+            "values": {key: value for key, value in item["values"].items() if key not in VOLATILE},
+        }
+        for item in resources
+    ]
+    return {"resources": sorted(kept, key=lambda item: item["address"])}
+
+
+def planned(module: Path, run: Run) -> dict[str, Any] | str:
+    """The module's plan, made offline on a copy with a local backend: the plan's JSON, or what failed."""
+    env = {**_env(), "AWS_ACCESS_KEY_ID": "offline", "AWS_SECRET_ACCESS_KEY": "offline"}
+    env["AWS_EC2_METADATA_DISABLED"] = "true"
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder) / module.name
+        shutil.copytree(module, copy, ignore=shutil.ignore_patterns(".terraform", "*.tfstate*"))
+        (copy / "backend_override.tf").write_text('terraform {\n  backend "local" {}\n}\n', encoding="utf-8")
+        plan_args = ["plan", "-input=false", "-lock=false", "-refresh=false", "-no-color"]
+        steps = [
+            [TERRAFORM, f"-chdir={copy}", "init", "-input=false", "-no-color"],
+            [TERRAFORM, f"-chdir={copy}", *plan_args, f"-var-file={VARS}", "-out=snapshot.tfplan"],
+        ]
+        for args in steps:
+            done = run(args, env=env)
+            if done.returncode != 0:
+                said = (done.stderr or done.stdout).strip().splitlines()
+                return f"terraform {args[2]}: {said[-1] if said else 'failed'}"
+        shown = run([TERRAFORM, f"-chdir={copy}", "show", "-json", "snapshot.tfplan"], env=env)
+        if shown.returncode != 0:
+            return "terraform show failed"
+        plan: dict[str, Any] = json.loads(shown.stdout)
+        return plan
+
+
+def _snapshot(module: Path, run: Run, *, write: bool) -> str | None:
+    """The module's snapshot compared with a fresh plan, or written: what differs, or None."""
+    plan = planned(module, run)
+    if isinstance(plan, str):
+        return plan
+    fresh = json.dumps(normalise(plan), indent=1, sort_keys=True) + "\n"
+    if write:
+        (module / SNAPSHOT).write_text(fresh, encoding="utf-8")
+        return None
+    if (module / SNAPSHOT).read_text(encoding="utf-8") != fresh:
+        again = "python -m scripts.checks.infra --write"
+        return f"the plan differs from {SNAPSHOT}: run `{again}` and review the diff"
+    return None
+
+
+def check(root: Path = INFRA, run: Run = _default_run, *, write: bool = False) -> CheckResult:
     found = modules(root)
     if not found:
         return CheckResult(NAME, ok=True, message="no module yet")
@@ -80,13 +143,18 @@ def check(root: Path = INFRA, run: Run = _default_run) -> CheckResult:
         for what, args in steps:
             if not step(name, what, args):
                 break  # a module that doesn't initialise can't be validated
+        else:
+            if (module / SNAPSHOT).is_file() or (write and (module / VARS).is_file()):
+                differs = _snapshot(module, run, write=write)
+                if differs is not None:
+                    problems.append(f"{name}: {differs}")
     if problems:
         return CheckResult(NAME, ok=False, message="; ".join(problems))
     return CheckResult(NAME, ok=True, message=f"{len(found)} module{'' if len(found) == 1 else 's'}")
 
 
-def main() -> int:
-    return report(check())
+def main(argv: Sequence[str] | None = None) -> int:
+    return report(check(write="--write" in (sys.argv[1:] if argv is None else argv)))
 
 
 if __name__ == "__main__":

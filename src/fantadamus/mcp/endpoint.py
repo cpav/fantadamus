@@ -18,8 +18,7 @@ from __future__ import annotations
 
 import json
 import os
-import tempfile
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -32,23 +31,14 @@ from fantadamus.advice.pages import PageReader
 from fantadamus.core.clock import Clock, utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
-from fantadamus.lake.s3_lake import LakeCopy
+from fantadamus.lake.s3_lake import LAKE_COPY, LakeCopy
 from fantadamus.mcp.http import ASGIApp, Receive, Scope, Send, http_app, user_of
 from fantadamus.mcp.keys import PATH, Keys, ssm_hashes
-from fantadamus.mcp.server import AdvisorServer, load_allowed_hosts, load_instructions
+from fantadamus.mcp.server import AdvisorServer, load_instructions
 from fantadamus.mcp.tools import register_tools
 from fantadamus.web.collector import Collector, CollectReport, load_collector
 from fantadamus.web.fetch import Fetcher
-
-ROOT = Path(__file__).resolve().parents[3]
-LAKE_COPY = Path(tempfile.gettempdir()) / "home" / "lake"
-"""On the Lambda, `/tmp`: its own disk, private to its container."""
-
-
-def sites(env: Mapping[str, str], approved: Sequence[str]) -> tuple[str, ...]:
-    """The approved sites ADR-0010 lets Fantadamus read from AWS: none until its result names them."""
-    named = {host.strip() for host in env.get("FANTADAMUS_READ_FROM_AWS", "").split(",") if host.strip()}
-    return tuple(host for host in approved if host in named)
+from fantadamus.web.sites import ROOT, load_allowed_hosts, sites
 
 
 def _never() -> Fetcher:
