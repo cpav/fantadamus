@@ -117,7 +117,7 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     - _Requirements: R7.2, R8.1_
     - _Test: **AT-9** the counts, in the pull request_
 
-- [ ] 6. The measurements, the docs, the report and the sign-off
+- [x] 6. The measurements, the docs, the report and the sign-off
   - Branch: `docs/ap-6-report` · Depends on: 5 · ADRs: none
   - [x] 6.1 Ten CI runs of the last pull request's head and their median; `make test-fast` three times on the owner's
     Mac.
@@ -130,6 +130,6 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     changed and why, and what comes next.
     - _Requirements: R8.1, R8.2_
     - _Test: the report_
-  - [ ] 6.4 **Owner:** sign the spec off.
+  - [x] 6.4 **Owner:** sign the spec off. _Signed off 2026-12-14._
     - _Requirements: all_
     - _Test: the report_
