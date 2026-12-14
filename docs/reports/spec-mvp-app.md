@@ -62,11 +62,29 @@ walking skeleton's. Its copy, `lake.before-mvp-app/`, holds all 2,038.
 
 | | Before (`mvp-split-ci`) | After (this spec) |
 |---|---:|---:|
-| CI, ten runs: median | 185 s | TBD |
-| CI, ten runs: range | 149 to 208 s | TBD |
+| CI, ten runs: median | 185 s | **194 s** (193.5) |
+| CI, ten runs: range | 149 to 208 s | 160 to 238 s |
 | `make test-fast` on the owner's Mac | — | 14 to 15 s warm (six runs; the first after a fresh `uv sync`, 30 s, compiles every module) |
 | `make check` on the owner's Mac | 337 s | 321 s (task 5's branch) |
 | Tests | 1,985 (task 1's branch) | 2,061 (task 5's branch: 2,051 run, 10 skipped), and AT-11's three |
+
+The ten runs, one after another, of [run 49324927473](https://github.com/cpav/fantadamus/actions/runs/49324927473)
+(#220's head): its first attempt and nine re-runs, each from its start to the end of its last job. All ten passed.
+The median is 9 s above `mvp-split-ci`'s 185 s and stays under the 4-minute target (R8.3); in the slowest run, 238 s,
+both halves took over three minutes (184 s and 206 s).
+
+| Run | Wall | `tests (1)` | `tests (2)` | `static` | `check` |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 193 s | 143 s | 172 s | 27 s | 16 s |
+| 2 | 178 s | 107 s | 161 s | 27 s | 10 s |
+| 3 | 238 s | 184 s | 206 s | 29 s | 22 s |
+| 4 | 160 s | 136 s | 137 s | 30 s | 14 s |
+| 5 | 175 s | 144 s | 97 s | 21 s | 20 s |
+| 6 | 199 s | 112 s | 176 s | 32 s | 14 s |
+| 7 | 186 s | 137 s | 165 s | 23 s | 13 s |
+| 8 | 206 s | 182 s | 185 s | 24 s | 12 s |
+| 9 | 194 s | 169 s | 173 s | 26 s | 13 s |
+| 10 | 208 s | 186 s | 169 s | 26 s | 14 s |
 
 ## Tests that changed, and why (R8.2)
 
@@ -101,7 +119,7 @@ equivalent: nothing could catch it, because nothing used it.
 | AT-7: one way to gather and to price | Pass |
 | AT-8: the copies and leftovers | Pass. All 15 cases red on task 4's code, green on task 5's |
 | AT-9: the answers compared | Pass, as above |
-| AT-10: ten CI runs and `make test-fast` | TBD |
+| AT-10: ten CI runs and `make test-fast` | Pass: median 194 s, none failed; `make test-fast` 14 to 15 s warm |
 | AT-11: no package added, the docs updated | Pass |
 
 ## Decisions taken in the spec
