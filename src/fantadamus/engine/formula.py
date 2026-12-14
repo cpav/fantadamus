@@ -12,8 +12,8 @@ import operator
 from collections.abc import Mapping, Sequence
 from typing import NamedTuple
 
+from fantadamus.contracts.league import Band, FormulaRule
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import Band, FormulaRule
 
 _START = operator.attrgetter("from_value")
 

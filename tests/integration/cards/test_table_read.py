@@ -44,7 +44,7 @@ def test_the_collector_reads_the_table(tmp_path: Path) -> None:
 
     first = collector.collect(facts=["team_season"])
     assert [(page.page, page.outcome, page.stored) for page in first.pages] == [
-        ("table", "stored", {"team_seasons": 4})
+        ("table", "stored", {"team_season": 4})
     ]
     rows = read_silver(store, TEAM_SEASONS)
     assert sorted((row.club, row.played, row.wins, row.draws, row.losses, row.form) for row in rows) == [

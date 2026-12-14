@@ -1,5 +1,5 @@
 {
-  "contract": "xy.lineups.OfficialLineupPayload",
+  "contract": "availability.lineups.OfficialLineupPayload",
   "schema": {
     "$defs": {
       "OfficialTeam": {

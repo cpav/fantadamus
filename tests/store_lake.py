@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.core.files import temporary_beside
 from fantadamus.domains import facts

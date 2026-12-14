@@ -5,8 +5,8 @@ from __future__ import annotations
 from hypothesis import given
 from hypothesis import strategies as st
 
+from fantadamus.contracts.league import formation_lines
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import formation_lines
 from fantadamus.engine.lineup import Candidate, arrange
 from tests.lineup_data import FORMATIONS, candidate, lineup_rules
 

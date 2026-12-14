@@ -12,9 +12,11 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.season import ClubTakers, PenaltyTakersPayload
+from fantadamus.contracts.season import ClubTakers, PenaltyTakersPayload
+from fantadamus.domains.facts import Submission
+from fantadamus.domains.season.silver import PENALTY_TAKERS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError
 
 TITLE = "Rigoristi"
 PENALTIES = "Rigori"
@@ -24,6 +26,10 @@ PENALTIES = "Rigori"
 class TakersFacts:
     payload: PenaltyTakersPayload
     problems: list[str]
+
+    def submissions(self) -> Submissions:
+        """The penalty-takers page's one read, ready to store (mvp-lineup C13)."""
+        return {PENALTY_TAKERS: [Submission(self.payload)]}
 
 
 def _penalties_column(card: Element) -> Element | None:

@@ -1,5 +1,5 @@
 {
-  "contract": "xy.season.SeasonStatsPayload",
+  "contract": "season.SeasonStatsPayload",
   "schema": {
     "$defs": {
       "PlayerSeason": {

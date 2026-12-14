@@ -1,5 +1,5 @@
 {
-  "contract": "xy.unavailable.InjuriesPayload",
+  "contract": "availability.unavailable.InjuriesPayload",
   "schema": {
     "$defs": {
       "ClubInjuries": {

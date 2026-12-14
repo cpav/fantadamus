@@ -81,25 +81,25 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     - _Test: **AT-9** the counts, in the pull request_
     - 2026-12-13: 152 of 152 identical, the five calibration reports among them, on fresh copies of the owner's home.
 
-- [ ] 4. One registry, one name per fact, and an old home moved
+- [x] 4. One registry, one name per fact, and an old home moved
   - Branch: `refactor/ap-4-registry` · Depends on: 3 · ADRs: none
-  - [ ] 4.1 The tests, seen failing: a page added in a test registry is read, timed and offered; each table's derived
+  - [x] 4.1 The tests, seen failing: a page added in a test registry is read, timed and offered; each table's derived
     SQL equals today's (P3); a home in the old layout is moved once, keeping every bronze file (P5); the `collect`
     tool and the collector can't disagree.
     - _Requirements: R5.1, R5.2, R5.3, R5.4, R5.5_
     - _Test: **AT-6** `tests/acceptance/app/test_at6_registry.py`; **P3** `tests/property/app/test_derived_sql.py`;
       **P5** `tests/integration/app/test_move.py`_
-  - [ ] 4.2 `domains/registry.py`, `Read[P]`, the collector's one loop, and the tables derived from it.
+  - [x] 4.2 `domains/registry.py`, `Read[P]`, the collector's one loop, and the tables derived from it.
     - _Requirements: R5.1, R5.2, R5.5_
     - _Test: as 4.1, and the collector's tests as they stand_
-  - [ ] 4.3 `Table.of`: each table's SQL from its row model, after the comparison with today's passes.
+  - [x] 4.3 `Table.of`: each table's SQL from its row model, after the comparison with today's passes.
     - _Requirements: R5.3_
     - _Test: **P3** as 4.1_
-  - [ ] 4.4 One name per fact; the contracts under `contracts/<domain>/`, the contracts check taught the move; the
+  - [x] 4.4 One name per fact; the contracts under `contracts/<domain>/`, the contracts check taught the move; the
     one-time move with its copy, tried on a copy of the owner's home.
     - _Requirements: R5.4_
     - _Test: **P5** as 4.1; the move's counts on the copy, in the pull request_
-  - [ ] 4.5 The answers compared, before and after, on a home moved by 4.4.
+  - [x] 4.5 The answers compared, before and after, on a home moved by 4.4.
     - _Requirements: R8.1_
     - _Test: **AT-9** the counts, in the pull request_
 

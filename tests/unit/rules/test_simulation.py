@@ -7,7 +7,7 @@ import dataclasses
 
 import pytest
 
-from fantadamus.contracts.xy.league import Band, FormulaRule, Unit
+from fantadamus.contracts.league import Band, FormulaRule, Unit
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.lineup import arrange
 from fantadamus.engine.rank import Scoring

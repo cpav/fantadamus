@@ -7,9 +7,8 @@ from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
-from fantadamus.contracts.base import Contract, Part
+from fantadamus.contracts.base import Contract, Part, once_each
 from fantadamus.contracts.types import Name, Role
-from fantadamus.contracts.xy import once_each
 
 ROUNDS = 38
 GOALS_PER_MATCH = 5

@@ -7,9 +7,8 @@ from typing import Self
 
 from pydantic import Field, field_validator, model_validator
 
-from fantadamus.contracts.base import Contract, Part
+from fantadamus.contracts.base import Contract, Part, once_each
 from fantadamus.contracts.types import Name, Role
-from fantadamus.contracts.xy import once_each
 
 STARTERS = 11
 SHARES_PERCENT = (95.0, 105.0)

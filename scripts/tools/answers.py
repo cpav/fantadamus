@@ -198,7 +198,10 @@ def _content(result: Any) -> Any:
 async def _record(home: Path, user: str, rounds: int, now: dt.datetime) -> list[dict[str, Any]]:
     from mcp import Client
 
+    from fantadamus.lake.home import Stores
+
     _offline()
+    Stores.at(home)  # a home in an earlier layout is moved first, as `serve` would move it
     clock = _Clock(now)
     fixtures = _fixtures(home, now)
     squads = _squads(home, user)

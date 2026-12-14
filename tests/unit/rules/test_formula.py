@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from fantadamus.contracts.league import Band, FormulaRule, Unit
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import Band, FormulaRule, Unit
 from fantadamus.engine.formula import Mark, formula_points
 
 GAZZETTA = [

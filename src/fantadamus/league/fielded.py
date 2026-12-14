@@ -12,8 +12,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from fantadamus.contracts.league import LineupRules
 from fantadamus.contracts.types import UtcDatetime
-from fantadamus.contracts.xy.league import LineupRules
 from fantadamus.core.names import name_key
 from fantadamus.domains.players.resolve import KnownPlayer, resolve
 from fantadamus.domains.review import Advice, Picked, formation_of

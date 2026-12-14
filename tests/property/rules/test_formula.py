@@ -5,7 +5,7 @@ from __future__ import annotations
 from hypothesis import given
 from hypothesis import strategies as st
 
-from fantadamus.contracts.xy.league import Band, FormulaRule, Unit
+from fantadamus.contracts.league import Band, FormulaRule, Unit
 from fantadamus.engine.formula import Mark, formula_points
 
 _FROM = st.lists(st.integers(min_value=30, max_value=95), min_size=1, max_size=8, unique=True).map(

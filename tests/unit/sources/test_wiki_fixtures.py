@@ -8,7 +8,7 @@ from typing import get_args
 
 import pytest
 
-from fantadamus.contracts.xy.fixtures import Competition
+from fantadamus.contracts.fixtures import Competition
 from fantadamus.web.readers import UnreadablePageError
 from fantadamus.web.readers.wiki_fixtures import TITLES, competition_of, read_other_fixtures
 from tests.sources_pages import (

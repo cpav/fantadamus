@@ -4,7 +4,7 @@ combination (R3.5)."""
 from __future__ import annotations
 
 from fantadamus.advice.lineup import place_calls
-from fantadamus.contracts.xy.league import Band, FormulaRule, Unit
+from fantadamus.contracts.league import Band, FormulaRule, Unit
 from fantadamus.engine.lineup import Arrangement, arrange
 from fantadamus.engine.rank import Option
 from tests.lineup_data import candidate, lineup_rules

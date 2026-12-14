@@ -26,6 +26,7 @@ doesn't list or odds it doesn't show.
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
 
 from fantadamus.domains.availability.silver import OFFICIAL_LINEUPS
 from fantadamus.domains.calibration import finished_round
@@ -33,64 +34,33 @@ from fantadamus.domains.facts import read_silver
 from fantadamus.domains.fixtures.gold import matches, next_round
 from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
 from fantadamus.domains.freshness import FACTS_WINDOW
+from fantadamus.domains.registry import FACT_NAMES, FACTS, PAGES, Cadence, PageKind
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.web.collector import Collector, CollectReport, PageKind, page_of
+from fantadamus.web.collector import Collector, CollectReport, page_of
 
-SCHEDULED = (
-    "fixtures",
-    "probable_lineups",
-    "official_lineups",
-    "match_odds",
-    "player_season",
-    "penalty_takers",
-    "team_season",
-    "other_fixtures",
-    "injuries",
-    "suspensions",
-    "match_ratings",
-)
+SCHEDULED = FACT_NAMES
+
+
+def _cadence(interval: Callable[[Cadence], dt.timedelta | None]) -> dict[str, dt.timedelta]:
+    return {fact.name: found for fact in FACTS if (found := interval(fact.cadence)) is not None}
+
+
 _HOUR = dt.timedelta(hours=1)
-_ALWAYS = {
-    "fixtures": 24 * _HOUR,
-    "player_season": 24 * _HOUR,
-    "penalty_takers": 24 * _HOUR,
-    "team_season": 24 * _HOUR,
-    "other_fixtures": 7 * 24 * _HOUR,
-    "injuries": 24 * _HOUR,
-    "suspensions": 24 * _HOUR,
-}
+_ALWAYS = _cadence(lambda cadence: cadence.always)
 """Due at these intervals whatever the matches."""
 _WEEK = 7 * 24 * _HOUR
-_MATCH_WEEK = {"other_fixtures": 24 * _HOUR}
+_MATCH_WEEK = _cadence(lambda cadence: cadence.match_week)
 """Due at these intervals instead when one of the fact's own matches is in the coming week."""
 _BEFORE_ROUND = 48 * _HOUR
-_NEAR_ROUND = {"injuries": 12 * _HOUR, "suspensions": 12 * _HOUR}
+_NEAR_ROUND = _cadence(lambda cadence: cadence.near_round)
 """Due at these intervals instead in the 48 hours before the round's first kickoff."""
-_MORNING_AFTER = {"match_ratings": 12 * _HOUR}
+_MORNING_AFTER = _cadence(lambda cadence: cadence.morning_after)
 """Due once a round, this long after its last kickoff: the morning after."""
-_WINDOW = {
-    "probable_lineups": 72 * _HOUR,
-    "match_odds": 72 * _HOUR,
-    "official_lineups": dt.timedelta(minutes=75),
-}
-_EVERY = {
-    "probable_lineups": 12 * _HOUR,
-    "match_odds": 24 * _HOUR,
-    "official_lineups": dt.timedelta(minutes=15),
-}
-_LAST_DAY = {"probable_lineups": 3 * _HOUR, "match_odds": 3 * _HOUR}
-_ON_DEMAND_EVERY: dict[PageKind, dt.timedelta] = {
-    "round": dt.timedelta(minutes=15),
-    "statistics": 24 * _HOUR,
-    "finished_round": dt.timedelta(minutes=15),
-    "takers": 24 * _HOUR,
-    "table": 24 * _HOUR,
-    "other_fixtures": 24 * _HOUR,
-    "injuries": 12 * _HOUR,
-    "suspensions": 12 * _HOUR,
-    "ratings": 12 * _HOUR,
-}
+_WINDOW = _cadence(lambda cadence: cadence.window)
+_EVERY = _cadence(lambda cadence: cadence.every)
+_LAST_DAY = _cadence(lambda cadence: cadence.last_day)
+_ON_DEMAND_EVERY: dict[PageKind, dt.timedelta] = {page.kind: page.on_demand_every for page in PAGES}
 """The shortest interval of each page's facts in the table."""
 RETRY_AFTER = dt.timedelta(minutes=15)
 """An answer's wait after a try that got no answer: the schedule's interval (mvp-fixes decision 1)."""

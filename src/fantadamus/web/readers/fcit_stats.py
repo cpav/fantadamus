@@ -18,10 +18,12 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
+from fantadamus.contracts.season import MantraRole, PlayerSeason, SeasonStatsPayload
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.season import MantraRole, PlayerSeason, SeasonStatsPayload
+from fantadamus.domains.facts import Submission
+from fantadamus.domains.season.silver import SEASON_STATS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError
 
 TITLE = "Statistiche"
 COLUMNS = {
@@ -65,6 +67,10 @@ class StatsFacts:
     payload: SeasonStatsPayload
     problems: list[str]
     """Rows left out, and why."""
+
+    def submissions(self) -> Submissions:
+        """The statistics page's one read, ready to store (mvp-roles C1)."""
+        return {SEASON_STATS: [Submission(self.payload)]}
 
 
 class _BadRowError(ValueError):

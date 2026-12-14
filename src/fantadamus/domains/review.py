@@ -21,8 +21,8 @@ from typing import Literal, get_args
 
 from pydantic import BaseModel
 
+from fantadamus.contracts.league import EventName, LeagueRules, LineupRules
 from fantadamus.contracts.types import Role, UtcDatetime
-from fantadamus.contracts.xy.league import EventName, LeagueRules, LineupRules
 from fantadamus.core.names import name_key
 from fantadamus.domains.season.silver import PlayerSeasonRow
 from fantadamus.engine.constants import COIN_FLIP

@@ -7,8 +7,8 @@ import hashlib
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from fantadamus.contracts.league import LeagueRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import LeagueRules
 from fantadamus.domains.availability.consensus import OfficialStatus, OfficialView, combine, outlet_view
 from fantadamus.domains.cards import Listed, Valued
 from fantadamus.domains.facts import Source

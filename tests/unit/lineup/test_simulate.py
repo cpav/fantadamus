@@ -7,8 +7,8 @@ from typing import Literal
 
 import pytest
 
+from fantadamus.contracts.league import LineupRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import LineupRules
 from fantadamus.engine.lineup import Arrangement, Candidate
 from fantadamus.engine.simulate import (
     Plan,

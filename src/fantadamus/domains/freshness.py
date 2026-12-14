@@ -5,7 +5,8 @@ from __future__ import annotations
 import datetime as dt
 from typing import Literal
 
-from fantadamus.engine.constants import FRESH_FOR_HOURS, FRESH_NEAR_MATCH_HOURS, NEAR_MATCH_HOURS
+from fantadamus.domains.registry import FRESH_FOR_HOURS, FRESH_NEAR_MATCH_HOURS
+from fantadamus.engine.constants import NEAR_MATCH_HOURS
 
 Fact = Literal[
     "fixtures",

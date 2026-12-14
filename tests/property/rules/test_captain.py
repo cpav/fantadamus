@@ -8,7 +8,7 @@ import itertools
 from hypothesis import given
 from hypothesis import strategies as st
 
-from fantadamus.contracts.xy.league import Band
+from fantadamus.contracts.league import Band
 from fantadamus.engine.formula import band_points, choose_captain
 
 _VOTES = st.one_of(st.none(), st.floats(min_value=2.0, max_value=10.0))

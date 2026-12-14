@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from fantadamus.contracts.xy.season import TeamSeasonPayload
+from fantadamus.contracts.season import TeamSeasonPayload
 from fantadamus.domains import facts
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.season.silver import TEAM_SEASONS

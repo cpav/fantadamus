@@ -7,11 +7,15 @@ from __future__ import annotations
 import datetime as dt
 from typing import Literal
 
-from fantadamus.contracts.xy.lineups import OfficialLineupPayload, OutletLineupPayload, ProbableLineupPayload
-from fantadamus.contracts.xy.unavailable import InjuriesPayload, SuspensionsPayload
+from fantadamus.contracts.availability.lineups import (
+    OfficialLineupPayload,
+    OutletLineupPayload,
+    ProbableLineupPayload,
+)
+from fantadamus.contracts.availability.unavailable import InjuriesPayload, SuspensionsPayload
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.availability.consensus import Listed
-from fantadamus.domains.facts import PROVENANCE_COLUMNS, Domain, RefusedError, SilverRow, Source
+from fantadamus.domains.facts import Domain, RefusedError, SilverRow, Source
 from fantadamus.lake.duckdb_store import Table
 
 
@@ -99,23 +103,15 @@ LINEUP_VIEWS = Domain(
     ProbableLineupPayload,
     LineupViewRow,
     _probable_rows,
-    Table(
-        "lineup_views",
-        f"CREATE TEMP TABLE lineup_views ({PROVENANCE_COLUMNS}, home VARCHAR, away VARCHAR, outlet VARCHAR, "
-        "club VARCHAR, name VARCHAR, status VARCHAR, share DOUBLE, contest BIGINT)",
-    ),
+    Table.of("probable_lineups", LineupViewRow),
     newest_by=("home", "away", "outlet"),
 )
 OFFICIAL_LINEUPS = Domain(
-    "official_lineup",
+    "official_lineups",
     OfficialLineupPayload,
     OfficialLineupRow,
     _official_rows,
-    Table(
-        "official_lineups",
-        f"CREATE TEMP TABLE official_lineups ({PROVENANCE_COLUMNS}, home VARCHAR, away VARCHAR, "
-        "club VARCHAR, name VARCHAR, status VARCHAR, unnamed_starters BIGINT)",
-    ),
+    Table.of("official_lineups", OfficialLineupRow),
     newest_by=("home", "away"),
 )
 
@@ -164,15 +160,11 @@ def _outlet_rows(payload: OutletLineupPayload, clubs: Clubs, source: Source) -> 
 
 
 OUTLET_VIEWS = Domain(
-    "outlet_lineup",
+    "outlet_lineups",
     OutletLineupPayload,
     OutletViewRow,
     _outlet_rows,
-    Table(
-        "outlet_views",
-        f"CREATE TEMP TABLE outlet_views ({PROVENANCE_COLUMNS}, home VARCHAR, away VARCHAR, outlet VARCHAR, "
-        "club VARCHAR, name VARCHAR, role VARCHAR, percent DOUBLE, unavailable BOOLEAN)",
-    ),
+    Table.of("outlet_lineups", OutletViewRow),
     newest_by=("home", "away", "outlet"),
 )
 
@@ -200,11 +192,7 @@ INJURIES = Domain(
     InjuriesPayload,
     InjuryRow,
     _injury_rows,
-    Table(
-        "injuries",
-        f"CREATE TEMP TABLE injuries ({PROVENANCE_COLUMNS}, club VARCHAR, name VARCHAR, kind VARCHAR, "
-        "body_part VARCHAR, back_from DATE, back_until DATE, to_be_assessed BOOLEAN)",
-    ),
+    Table.of("injuries", InjuryRow),
 )
 """`InjuriesPayload`: each club's injured players, with the kind, body part and return the rules found."""
 
@@ -245,11 +233,7 @@ SUSPENSIONS = Domain(
     SuspensionsPayload,
     SuspensionRow,
     _suspension_rows,
-    Table(
-        "suspensions",
-        f"CREATE TEMP TABLE suspensions ({PROVENANCE_COLUMNS}, club VARCHAR, name VARCHAR, status VARCHAR, "
-        "round BIGINT)",
-    ),
+    Table.of("suspensions", SuspensionRow),
 )
 """`SuspensionsPayload`: a row per round each banned player misses, and one for each player a booking from a
 ban."""

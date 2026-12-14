@@ -7,7 +7,7 @@ from __future__ import annotations
 from mcp.server.mcpserver import Context, MCPServer
 
 from fantadamus.advice.app import App, UserOf
-from fantadamus.contracts.xy.league import LeagueRules
+from fantadamus.contracts.league import LeagueRules
 from fantadamus.league.rules import StoredRules, left_out, priced, with_stored_lineup
 
 

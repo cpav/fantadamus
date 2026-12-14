@@ -16,7 +16,7 @@ from mcp.types import CallToolResult
 from fantadamus.advice.advisor import load_reading_list
 from fantadamus.advice.app import App, Config, build_app
 from fantadamus.advice.pages import PageReader
-from fantadamus.contracts.xy.league import EVENT_MEANINGS
+from fantadamus.contracts.league import EVENT_MEANINGS
 from fantadamus.core.clock import Clock, fixed_clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.alert_log import AlertLog

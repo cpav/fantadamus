@@ -9,7 +9,7 @@ from typing import get_args
 
 import pytest
 
-from fantadamus.contracts.xy.league import EventName, LeagueRules, LineupRules
+from fantadamus.contracts.league import EventName, LeagueRules, LineupRules
 from fantadamus.league.rules import CLASSIC, COMMON_LINEUP
 
 ROOT = Path(__file__).resolve().parents[3]

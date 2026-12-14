@@ -17,30 +17,28 @@ import tomllib
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Protocol
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 from pydantic import BaseModel, field_validator
 
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
-from fantadamus.domains.availability.silver import INJURIES, OFFICIAL_LINEUPS, OUTLET_VIEWS, SUSPENSIONS
 from fantadamus.domains.calibration import finished_round
 from fantadamus.domains.facts import (
-    Domain,
     RefusedError,
-    Submission,
     last_read,
     payload_hash,
     read_silver,
     submit_many,
 )
-from fantadamus.domains.fixtures.silver import FIXTURES, OTHER_FIXTURES
+from fantadamus.domains.fixtures.silver import FIXTURES
 from fantadamus.domains.freshness import FACTS_WINDOW
-from fantadamus.domains.odds.silver import ODDS
 from fantadamus.domains.raters import rounds_without_scores
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
-from fantadamus.domains.season.silver import PENALTY_TAKERS, SEASON_STATS, TEAM_SEASONS
+from fantadamus.domains.registry import FACT_NAMES, PAGES, facts_of
+from fantadamus.domains.registry import FACTS as REGISTERED
+from fantadamus.domains.registry import PageKind as PageKind
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.web.fetch import (
     DisallowedError,
@@ -51,41 +49,26 @@ from fantadamus.web.fetch import (
     Page,
     PageMissingError,
 )
-from fantadamus.web.readers import UnreadablePageError
-from fantadamus.web.readers.fcit_stats import StatsFacts, read_stats
-from fantadamus.web.readers.fcit_table import TableFacts, read_table
-from fantadamus.web.readers.fcit_takers import TakersFacts, read_takers
+from fantadamus.web.readers import Read, Submissions, UnreadablePageError
+from fantadamus.web.readers.fcit_stats import read_stats
+from fantadamus.web.readers.fcit_table import read_table
+from fantadamus.web.readers.fcit_takers import read_takers
 from fantadamus.web.readers.fcit_unavailable import (
-    InjuriesFacts,
-    SuspensionsFacts,
     read_injuries,
     read_suspensions,
 )
-from fantadamus.web.readers.fco import RoundFacts, read_round
-from fantadamus.web.readers.fco_ratings import RatingsFacts, read_ratings
-from fantadamus.web.readers.wiki_fixtures import OtherFixturesFacts, competition_of, read_other_fixtures
+from fantadamus.web.readers.fco import read_round
+from fantadamus.web.readers.fco_ratings import read_ratings
+from fantadamus.web.readers.wiki_fixtures import competition_of, read_other_fixtures
 
 DEFAULT_READING_LIST = Path("config/reading_list.toml")
 ROME = ZoneInfo("Europe/Rome")
 COLLECTOR = "collector"
-ROUND_FACTS = ("fixtures", "probable_lineups", "official_lineups", "match_odds")
+ROUND_FACTS = facts_of("round")
 """The reading list's facts the round page carries: Claude's to read when the page can't be used."""
-STATS_FACTS = ("player_season",)
-"""And the statistics page's (mvp-roles R1.6)."""
-TAKERS_FACTS = ("penalty_takers",)
-"""And the penalty-takers page's (mvp-lineup R10.3)."""
-TABLE_FACTS = ("team_season",)
-"""And the table's (mvp-cards C1)."""
-OTHER_FIXTURES_FACTS = ("other_fixtures",)
-"""And the other competitions' pages (mvp-sources C2)."""
-REFRESHED = ROUND_FACTS + STATS_FACTS + TAKERS_FACTS + TABLE_FACTS
-"""What a run that names no fact reads: the other competitions' pages keep to their own cadence (ADR-0007)."""
-INJURIES_FACTS = ("injuries",)
-SUSPENSIONS_FACTS = ("suspensions",)
-"""And the injured and suspended pages' (mvp-sources C4)."""
-RATINGS_FACTS = ("match_ratings",)
-"""And the round ratings page's, the round just played (mvp-sources C6)."""
-FACTS = REFRESHED + OTHER_FIXTURES_FACTS + INJURIES_FACTS + SUSPENSIONS_FACTS + RATINGS_FACTS
+REFRESHED = tuple(fact for page in PAGES if page.refreshed for fact in facts_of(page.kind))
+"""What a run that names no fact reads: the other pages keep to their own cadence (ADR-0007)."""
+FACTS = FACT_NAMES
 CollectFact = Literal[
     "fixtures",
     "probable_lineups",
@@ -101,53 +84,15 @@ CollectFact = Literal[
 ]
 """A fact the collector reads, as the `collect` tool takes it: `FACTS`, in order, which a test keeps so
 (mvp-fixes R2.2)."""
-PageKind = Literal[
-    "round",
-    "statistics",
-    "finished_round",
-    "takers",
-    "table",
-    "other_fixtures",
-    "injuries",
-    "suspensions",
-    "ratings",
-]
-PAGE_FACTS: dict[PageKind, tuple[str, ...]] = {
-    "round": ROUND_FACTS,
-    "finished_round": ROUND_FACTS,
-    "statistics": STATS_FACTS,
-    "takers": TAKERS_FACTS,
-    "table": TABLE_FACTS,
-    "other_fixtures": OTHER_FIXTURES_FACTS,
-    "injuries": INJURIES_FACTS,
-    "suspensions": SUSPENSIONS_FACTS,
-    "ratings": RATINGS_FACTS,
-}
-PAGE_NAMES: dict[PageKind, str] = {
-    "round": (
-        "Fantacalcio-Online's round page (the fixtures, four outlets' chances of starting, the official "
-        "lineups once out, and the odds)"
-    ),
-    "statistics": "Fantacalcio.it's statistics page (every player's season figures)",
-    "takers": "Fantacalcio.it's penalty-takers page",
-    "table": "Fantacalcio.it's table",
-    "injuries": "Fantacalcio.it's injured players page",
-    "suspensions": "Fantacalcio.it's suspended players page",
-    "other_fixtures": (
-        "Wikipedia's pages of the Champions, Europa and Conference Leagues and the Coppa Italia"
-    ),
-    "ratings": "Fantacalcio-Online's ratings of the round just played",
-}
+PAGE_FACTS: dict[PageKind, tuple[str, ...]] = {page.kind: facts_of(page.kind) for page in PAGES}
+PAGE_NAMES: dict[PageKind, str] = {page.kind: page.name for page in PAGES if page.name is not None}
 """Each page the `collect` tool can read, named for people (mvp-fixes R2.1). A finished round's page is read
 only to score the round."""
 
 
 def page_of(fact: str) -> PageKind:
     """The kind of page that carries `fact`."""
-    for page in ("statistics", "takers", "table", "other_fixtures", "injuries", "suspensions", "ratings"):
-        if fact in PAGE_FACTS[page]:
-            return page
-    return "round"
+    return next(spec.page for spec in REGISTERED if spec.name == fact)
 
 
 Outcome = Literal[
@@ -164,7 +109,6 @@ Outcome = Literal[
 ]
 """`failed` is a try that got no answer from the site, which the next run tries again; every other outcome is
 the site's answer, or the collector's own setting (mvp-fixes design C1, C2)."""
-Submissions = dict[Domain[Any, Any], list[Submission[Any]]]
 
 
 class CollectorConfig(BaseModel):
@@ -237,58 +181,6 @@ class CollectReport(BaseModel):
     pages: list[PageReport]
 
 
-def submissions(facts: RoundFacts) -> Submissions:
-    """Each kind of fact the round page gave, ready to store."""
-    return {
-        FIXTURES: [Submission(facts.fixtures)],
-        ODDS: [Submission(odds.payload, odds.published_at) for odds in facts.odds],
-        OUTLET_VIEWS: [Submission(view) for view in facts.outlets],
-        OFFICIAL_LINEUPS: [Submission(official) for official in facts.officials],
-    }
-
-
-def season_submissions(facts: StatsFacts) -> Submissions:
-    """The statistics page's one read, ready to store (mvp-roles C1)."""
-    return {SEASON_STATS: [Submission(facts.payload)]}
-
-
-def takers_submissions(facts: TakersFacts) -> Submissions:
-    """The penalty-takers page's one read, ready to store (mvp-lineup C13)."""
-    return {PENALTY_TAKERS: [Submission(facts.payload)]}
-
-
-def table_submissions(facts: TableFacts) -> Submissions:
-    """The table's one read, ready to store (mvp-cards C1)."""
-    return {TEAM_SEASONS: [Submission(facts.payload)]}
-
-
-def other_fixtures_submissions(facts: OtherFixturesFacts) -> Submissions:
-    """A competition's page, ready to store (mvp-sources C2)."""
-    return {OTHER_FIXTURES: [Submission(facts.payload)]}
-
-
-def injuries_submissions(facts: InjuriesFacts) -> Submissions:
-    """The injured page's one read, ready to store (mvp-sources C4)."""
-    return {INJURIES: [Submission(facts.payload)]}
-
-
-def suspensions_submissions(facts: SuspensionsFacts) -> Submissions:
-    """The suspended page's one read, ready to store (mvp-sources C4)."""
-    return {SUSPENSIONS: [Submission(facts.payload)]}
-
-
-def ratings_submissions(facts: RatingsFacts) -> Submissions:
-    """A round's ratings page, ready to store (mvp-sources C6)."""
-    return {MATCH_RATINGS: [Submission(facts.payload)]}
-
-
-class _Read(Protocol):
-    """What a reader gives: the facts it found, and what it left out."""
-
-    @property
-    def problems(self) -> list[str]: ...
-
-
 def to_store(new: Submissions, last: Mapping[str, set[str]]) -> Submissions:
     """The kinds of fact whose payloads differ from the page's last stored read (`last`, content hashes by
     domain source): the rest would store nothing new."""
@@ -323,61 +215,26 @@ class Collector:
 
     def reads(self, fact: str) -> bool:
         """Whether a page this collector reads carries `fact`."""
-        return (
-            fact in ROUND_FACTS
-            or (fact in STATS_FACTS and self.config.statistics is not None)
-            or (fact in TAKERS_FACTS and self.config.takers is not None)
-            or (fact in TABLE_FACTS and self.config.table is not None)
-            or (fact in OTHER_FIXTURES_FACTS and bool(self.config.other_competitions))
-            or (fact in INJURIES_FACTS and self.config.injuries is not None)
-            or (fact in SUSPENSIONS_FACTS and self.config.suspensions is not None)
-            or (fact in RATINGS_FACTS and self.config.ratings is not None)
-        )
+        return _READING[page_of(fact)].configured(self.config)
 
     def collect(self, round: int | None = None, facts: Collection[str] | None = None) -> CollectReport:
         """Read the pages that carry `facts`, by default the round page and, without `round`, the statistics,
-        penalty-takers and table pages: round `round`'s page, or the current round's. Store what's new."""
+        penalty-takers and table pages: round `round`'s page, or the current round's. Store what's new. One
+        loop over the registry's pages, in their order (mvp-app R5.2)."""
         started = self.clock()
         wanted = set(facts) if facts is not None else set(ROUND_FACTS if round is not None else REFRESHED)
         fetcher = self.fetcher()
         reports = []
-        if wanted & set(ROUND_FACTS):
-            reports.append(self._round_page(fetcher, round))
-        if wanted & set(STATS_FACTS) and self.config.statistics is not None:
-            reports.append(self._statistics_page(fetcher, self.config.statistics))
-        if wanted & set(TAKERS_FACTS) and self.config.takers is not None:
-            reports.append(self._takers_page(fetcher, self.config.takers))
-        if wanted & set(TABLE_FACTS) and self.config.table is not None:
-            reports.append(self._table_page(fetcher, self.config.table))
-        if wanted & set(OTHER_FIXTURES_FACTS):
-            reports += [self._other_page(fetcher, url) for url in self.config.other_competitions]
-        if wanted & set(INJURIES_FACTS) and self.config.injuries is not None:
-            today = self.clock().astimezone(ROME).date()
-            reports.append(
-                self._page(
-                    fetcher,
-                    self.config.injuries,
-                    "injuries",
-                    self.config.injuries_enabled,
-                    lambda text: read_injuries(text, today),
-                    injuries_submissions,
-                )
-            )
-        if wanted & set(RATINGS_FACTS) and self.config.ratings is not None:
-            played = finished_round(read_silver(self.lake, FIXTURES), self.clock())
-            if played is not None:  # the round just played; none before the first
-                reports.append(self._ratings_page(fetcher, self.config.ratings, played))
-        if wanted & set(SUSPENSIONS_FACTS) and self.config.suspensions is not None:
-            reports.append(
-                self._page(
-                    fetcher,
-                    self.config.suspensions,
-                    "suspensions",
-                    self.config.suspensions_enabled,
-                    read_suspensions,
-                    suspensions_submissions,
-                )
-            )
+        for page in PAGES:
+            reading = _READING.get(page.kind)
+            if (
+                reading is None
+                or not wanted & set(facts_of(page.kind))
+                or not reading.configured(self.config)
+            ):
+                continue
+            for url, read in reading.pages(self, round):
+                reports.append(self._page(fetcher, url, page.kind, reading.enabled(self.config), read))
         return CollectReport(started_at=started, finished_at=self.clock(), round=round, pages=reports)
 
     def collect_ratings(self, round: int) -> CollectReport:
@@ -406,58 +263,19 @@ class Collector:
         return reports
 
     def _ratings_page(self, fetcher: Fetcher, address: str, round: int) -> PageReport:
-        return self._page(
-            fetcher,
-            address.format(round=round),
-            "ratings",
-            self.config.ratings_enabled,
-            lambda text: read_ratings(text, round),
-            ratings_submissions,
-        )
+        enabled = self.config.ratings_enabled
+        return self._page(fetcher, address.format(round=round), "ratings", enabled, _ratings_reader(round))
 
     def collect_finished(self, round: int) -> CollectReport:
         """A finished round's page, for who really started (mvp-lineup R7.2). It's a kind of its own in the
         log, so that it doesn't count as an attempt at the current round's page."""
         started = self.clock()
-        page = self._round_page(self.fetcher(), round, kind="finished_round")
+        [(url, read)] = _READING["round"].pages(self, round)
+        page = self._page(self.fetcher(), url, "finished_round", self.config.enabled, read)
         return CollectReport(started_at=started, finished_at=self.clock(), round=round, pages=[page])
 
-    def _round_page(self, fetcher: Fetcher, round: int | None, *, kind: PageKind = "round") -> PageReport:
-        url = self.config.round.format(round=round) if round is not None else self.config.current_round
-        return self._page(
-            fetcher, url, kind, self.config.enabled, lambda text: read_round(text, round), submissions
-        )
-
-    def _statistics_page(self, fetcher: Fetcher, url: str) -> PageReport:
-        enabled = self.config.statistics_enabled
-        return self._page(fetcher, url, "statistics", enabled, read_stats, season_submissions)
-
-    def _takers_page(self, fetcher: Fetcher, url: str) -> PageReport:
-        enabled = self.config.takers_enabled
-        return self._page(fetcher, url, "takers", enabled, read_takers, takers_submissions)
-
-    def _table_page(self, fetcher: Fetcher, url: str) -> PageReport:
-        return self._page(fetcher, url, "table", self.config.table_enabled, read_table, table_submissions)
-
-    def _other_page(self, fetcher: Fetcher, url: str) -> PageReport:
-        competition = competition_of(url)
-        return self._page(
-            fetcher,
-            url,
-            "other_fixtures",
-            self.config.other_competitions_enabled,
-            lambda text: read_other_fixtures(text, competition),
-            other_fixtures_submissions,
-        )
-
-    def _page[F: _Read](
-        self,
-        fetcher: Fetcher,
-        url: str,
-        kind: PageKind,
-        enabled: bool,
-        read: Callable[[str], F],
-        ready: Callable[[F], Submissions],
+    def _page(
+        self, fetcher: Fetcher, url: str, kind: PageKind, enabled: bool, read: Callable[[str], Read]
     ) -> PageReport:
         """Read one page with its reader and store what's new; switched off, or when the page can't be used,
         its facts are Claude's."""
@@ -471,7 +289,7 @@ class Collector:
             facts = read(fetched.text)
         except UnreadablePageError as error:
             return _unreadable(fetched, kind, carried, error)
-        return self._store(fetched, kind, carried, ready(facts), facts.problems)
+        return self._store(fetched, kind, carried, facts.submissions(), facts.problems)
 
     def _store(
         self, fetched: Page, page: PageKind, carried: tuple[str, ...], new: Submissions, found: list[str]
@@ -544,3 +362,82 @@ def _unreadable(
         fetched_at=fetched.fetched_at,
         for_claude=list(carried),
     )
+
+
+@dataclass(frozen=True)
+class _Reading:
+    """How the collector reads one kind of page: whether the reading list has it, whether it's switched on,
+    and each address to read with its reader (mvp-app R5.2)."""
+
+    configured: Callable[[CollectorConfig], bool]
+    enabled: Callable[[CollectorConfig], bool]
+    pages: Callable[[Collector, int | None], list[tuple[str, Callable[[str], Read]]]]
+
+
+def _one(address: str | None, read: Callable[[str], Read]) -> list[tuple[str, Callable[[str], Read]]]:
+    return [(address, read)] if address is not None else []
+
+
+def _round_pages(collector: Collector, round: int | None) -> list[tuple[str, Callable[[str], Read]]]:
+    config = collector.config
+    url = config.round.format(round=round) if round is not None else config.current_round
+    return [(url, lambda text: read_round(text, round))]
+
+
+def _injuries_pages(collector: Collector, round: int | None) -> list[tuple[str, Callable[[str], Read]]]:
+    today = collector.clock().astimezone(ROME).date()
+    return _one(collector.config.injuries, lambda text: read_injuries(text, today))
+
+
+def _ratings_reader(round: int) -> Callable[[str], Read]:
+    return lambda text: read_ratings(text, round)
+
+
+def _ratings_pages(collector: Collector, round: int | None) -> list[tuple[str, Callable[[str], Read]]]:
+    address = collector.config.ratings
+    played = finished_round(read_silver(collector.lake, FIXTURES), collector.clock()) if address else None
+    if address is None or played is None:  # the round just played; none before the first
+        return []
+    return [(address.format(round=played), _ratings_reader(played))]
+
+
+def _other_reader(url: str) -> Callable[[str], Read]:
+    competition = competition_of(url)
+    return lambda text: read_other_fixtures(text, competition)
+
+
+_READING: dict[PageKind, _Reading] = {
+    "round": _Reading(lambda config: True, lambda config: config.enabled, _round_pages),
+    "statistics": _Reading(
+        lambda config: config.statistics is not None,
+        lambda config: config.statistics_enabled,
+        lambda collector, round: _one(collector.config.statistics, read_stats),
+    ),
+    "takers": _Reading(
+        lambda config: config.takers is not None,
+        lambda config: config.takers_enabled,
+        lambda collector, round: _one(collector.config.takers, read_takers),
+    ),
+    "table": _Reading(
+        lambda config: config.table is not None,
+        lambda config: config.table_enabled,
+        lambda collector, round: _one(collector.config.table, read_table),
+    ),
+    "other_fixtures": _Reading(
+        lambda config: bool(config.other_competitions),
+        lambda config: config.other_competitions_enabled,
+        lambda collector, round: [(url, _other_reader(url)) for url in collector.config.other_competitions],
+    ),
+    "injuries": _Reading(
+        lambda config: config.injuries is not None, lambda config: config.injuries_enabled, _injuries_pages
+    ),
+    "ratings": _Reading(
+        lambda config: config.ratings is not None, lambda config: config.ratings_enabled, _ratings_pages
+    ),
+    "suspensions": _Reading(
+        lambda config: config.suspensions is not None,
+        lambda config: config.suspensions_enabled,
+        lambda collector, round: _one(collector.config.suspensions, read_suspensions),
+    ),
+}
+"""Each kind of page the collector reads in a run; a finished round's page is the round page's reading."""

@@ -1,5 +1,5 @@
 {
-  "contract": "xy.ratings.RatingsPayload",
+  "contract": "ratings.RatingsPayload",
   "schema": {
     "$defs": {
       "DeskRating": {

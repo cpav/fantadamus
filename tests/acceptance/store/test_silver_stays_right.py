@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from scripts.checks._common import run_command
 
-from fantadamus.contracts.xy.fixtures import FixturesPayload
+from fantadamus.contracts.fixtures import FixturesPayload
 from fantadamus.core.clubs import Clubs
 from fantadamus.domains.facts import PROVENANCE_COLUMNS, Domain, Source
 from fantadamus.domains.fixtures.silver import FIXTURES, FixtureRow

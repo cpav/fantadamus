@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from fantadamus.contracts.xy.league import EventRow, LeagueRules
+from fantadamus.contracts.league import EventRow, LeagueRules
 from fantadamus.league.rules import CLASSIC, RulesStore, setup_step
 
 T1 = dt.datetime(2026, 10, 26, 9, 0, tzinfo=dt.UTC)

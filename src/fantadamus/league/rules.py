@@ -12,8 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from fantadamus.contracts.types import Role, UtcDatetime
-from fantadamus.contracts.xy.league import (
+from fantadamus.contracts.league import (
     EVENT_MEANINGS,
     Band,
     EventRow,
@@ -22,6 +21,7 @@ from fantadamus.contracts.xy.league import (
     LineupRules,
     Unit,
 )
+from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.engine.constants import DECISIVE_GOAL_SHARE, SET_PIECE_ASSIST_SHARE
 from fantadamus.engine.rank import Scoring
 from fantadamus.lake.files import Files, LocalFiles

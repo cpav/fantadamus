@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from fantadamus.contracts.xy.league import EventRow, LeagueRules, LineupRules
+from fantadamus.contracts.league import EventRow, LeagueRules, LineupRules
 from fantadamus.league.rules import (
     CLASSIC,
     COMMON_LINEUP,

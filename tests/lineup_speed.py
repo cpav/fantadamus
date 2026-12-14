@@ -35,8 +35,8 @@ from typing import Any
 import duckdb
 
 from fantadamus.advice.advisor import Facts
-from fantadamus.contracts.xy.lineups import OutletLineupPayload
-from fantadamus.contracts.xy.ratings import RatingsPayload
+from fantadamus.contracts.availability.lineups import OutletLineupPayload
+from fantadamus.contracts.ratings import RatingsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.availability.silver import OUTLET_VIEWS
 from fantadamus.domains.facts import Domain, Submission, submit_many

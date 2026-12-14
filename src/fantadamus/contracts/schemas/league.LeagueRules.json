@@ -1,5 +1,5 @@
 {
-  "contract": "xy.league.LeagueRules",
+  "contract": "league.LeagueRules",
   "schema": {
     "$defs": {
       "Band": {

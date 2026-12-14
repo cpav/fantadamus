@@ -18,8 +18,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import get_args
 
+from fantadamus.domains.registry import PageKind
 from fantadamus.lake.files import Files, JsonlLog, LocalFiles
-from fantadamus.web.collector import CollectReport, Outcome, PageKind, PageReport
+from fantadamus.lake.migrate import current_table
+from fantadamus.web.collector import CollectReport, Outcome, PageReport
 
 WORKED = {"stored", "unchanged"}
 """A read that gave facts, whether or not they were new."""
@@ -118,7 +120,7 @@ class CollectLog:
         found: dict[str, dict[str, dt.datetime]] = {}
         for page, fetched_at in self._reads(as_of, since):
             for table in page.confirmed:
-                pages = found.setdefault(table, {})
+                pages = found.setdefault(current_table(table), {})  # a run before mvp-app's names
                 pages[page.url] = max(fetched_at, pages.get(page.url, fetched_at))
         return found
 

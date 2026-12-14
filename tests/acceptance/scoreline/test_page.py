@@ -10,12 +10,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from fantadamus.contracts.xy.ratings import RatingsPayload
+from fantadamus.contracts.ratings import RatingsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains.facts import read_silver, submit_many
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.lake.duckdb_store import LakeStore
-from fantadamus.web.collector import ratings_submissions
 from fantadamus.web.readers.fco_ratings import read_ratings
 from tests.sources_pages import Rated, ratings_page
 from tests.xy_harness import CLUBS
@@ -70,7 +69,7 @@ def test_at4_score_and_goals(tmp_path: Path) -> None:
     submit_many(
         store,
         MATCH_RATINGS,
-        ratings_submissions(facts)[MATCH_RATINGS],
+        facts.submissions()[MATCH_RATINGS],
         source_url=URL,
         captured_at=AT,
         allowed_hosts=[HOST],

@@ -16,13 +16,13 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.domains.facts import payload_hash
-from fantadamus.web.collector import submissions, to_store
+from fantadamus.web.collector import to_store
 from fantadamus.web.readers.fco import read_round
 from tests.collect_pages import FcoMatch, fco_round_page, squad
 
 GAMMA = FcoMatch("Gamma", "Delta", kickoff="31/10/2026 18:00", confirmed=True)
-PAGE = submissions(read_round(fco_round_page(FcoMatch("Alfa", "Beta", confirmed=True), GAMMA)))
-VARIANT = submissions(
+PAGE = (read_round(fco_round_page(FcoMatch("Alfa", "Beta", confirmed=True), GAMMA))).submissions()
+VARIANT = (
     read_round(
         fco_round_page(
             FcoMatch(
@@ -36,8 +36,8 @@ VARIANT = submissions(
             GAMMA,
         )
     )
-)
-CHANGED = ["fixtures", "match_odds", "outlet_lineup"]  # what the variant changes, by construction
+).submissions()
+CHANGED = ["fixtures", "match_odds", "outlet_lineups"]  # what the variant changes, by construction
 LAST = {domain.source: {payload_hash(item.payload) for item in items} for domain, items in PAGE.items()}
 
 

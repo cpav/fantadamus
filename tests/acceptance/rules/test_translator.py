@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from fantadamus.contracts.xy.league import FormulaRule, LeagueRules
+from fantadamus.contracts.league import FormulaRule, LeagueRules
 from fantadamus.league.rules import CLASSIC, READY_MADE, setup_step
 from tests.lineup_harness import LEAGUE, a_round
 from tests.xy_harness import classic_with

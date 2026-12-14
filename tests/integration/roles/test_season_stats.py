@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from fantadamus.contracts.xy.season import PlayerSeasonPayload, SeasonStatsPayload
+from fantadamus.contracts.season import PlayerSeasonPayload, SeasonStatsPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.season import gold

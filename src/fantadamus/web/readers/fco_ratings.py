@@ -17,10 +17,12 @@ from dataclasses import dataclass
 
 from pydantic import ValidationError
 
+from fantadamus.contracts.ratings import Desk, DeskRating, MatchRatings, PlayerRatings, RatingsPayload
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.ratings import Desk, DeskRating, MatchRatings, PlayerRatings, RatingsPayload
+from fantadamus.domains.facts import Submission
+from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.web.html import Element, parse
-from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError
 
 _DESKS: dict[str, Desk] = {"Fantacalcio.it": "Fantacalcio.it", "Roma": "Roma", "Torino": "Torino"}
 _ROLES: dict[str, Role] = {"P": "P", "D": "D", "C": "C", "A": "A"}
@@ -39,6 +41,10 @@ UNRATED = "s.v."
 class RatingsFacts:
     payload: RatingsPayload
     problems: list[str]
+
+    def submissions(self) -> Submissions:
+        """A round's ratings page, ready to store (mvp-sources C6)."""
+        return {MATCH_RATINGS: [Submission(self.payload)]}
 
 
 def _name(row: Element) -> str | None:

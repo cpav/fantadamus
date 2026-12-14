@@ -7,6 +7,22 @@ its facts (C3.2)."""
 
 from __future__ import annotations
 
+from typing import Any, Protocol
+
+from fantadamus.domains.facts import Domain, Submission
+
+Submissions = dict[Domain[Any, Any], list[Submission[Any]]]
+"""Each kind of fact a page gave, ready to store."""
+
+
+class Read(Protocol):
+    """What every reader gives (mvp-app R5.2): the facts it found, ready to store, and what it left out."""
+
+    @property
+    def problems(self) -> list[str]: ...
+
+    def submissions(self) -> Submissions: ...
+
 
 class UnreadablePageError(Exception):
     """The page lacks what the reader relies on, so nothing from it may be stored (R3.4)."""

@@ -135,27 +135,7 @@ DOUBTFUL_BELOW = 0.8  # a starter less likely than this to start is named as dou
 COIN_FLIP = 0.15  # a margin below this is a coin flip
 CLEAR = 0.5  # above this, clear; in between, a lean
 
-# Freshness (R7.3): how long a fact counts, and the tighter target within a day of the match
-FRESH_FOR_HOURS = {
-    "probable_lineups": 12,
-    "match_odds": 24,
-    "player_season": 48,  # a round's ratings count before the next round (mvp-roles R1.4)
-    "team_season": 7 * 24,
-    "penalty_takers": 48,  # read daily, so that a change is noticed (mvp-lineup R10.3)
-    "fixtures": 7 * 24,
-    # The new sources' (mvp-sources R7.1): tighter near a match, when a midweek kickoff may have moved or a
-    # player's return changed
-    "other_fixtures": 7 * 24,
-    "injuries": 24,
-    "suspensions": 24,
-}
-FRESH_NEAR_MATCH_HOURS = {
-    "probable_lineups": 3,
-    "match_odds": 6,
-    "other_fixtures": 24,
-    "injuries": 12,
-    "suspensions": 12,
-}
+# Freshness (R7.3): each fact's targets are in `domains/registry.py`; this is how close counts as near
 NEAR_MATCH_HOURS = 24
 
 # The raters' bias (mvp-sources C7, open point 2 approved 2026-11-12), (start)

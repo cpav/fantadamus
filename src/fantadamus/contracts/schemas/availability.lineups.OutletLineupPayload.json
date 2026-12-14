@@ -1,5 +1,5 @@
 {
-  "contract": "xy.lineups.OutletLineupPayload",
+  "contract": "availability.lineups.OutletLineupPayload",
   "schema": {
     "$defs": {
       "OutletPlayer": {

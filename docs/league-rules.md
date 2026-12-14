@@ -101,7 +101,7 @@ This is the one case that still needs code: an event the engine can't estimate f
 example, player of the match would need how often a player is his match's best.
 
 1. Add it to `EventName` and `EVENT_MEANINGS`, and to `_BONUSES` if it's a bonus, in
-   `src/fantadamus/contracts/xy/league.py`, with a version bump and a CHANGELOG entry.
+   `src/fantadamus/contracts/league/__init__.py`, with a version bump and a CHANGELOG entry.
 2. Give `Scoring` a field in `src/fantadamus/engine/rank.py`, and fill it in `scoring_for` in
    `src/fantadamus/league/rules.py`.
 3. Estimate it: an expected count per start in `src/fantadamus/engine/outfield.py` or `keepers.py`, its points in

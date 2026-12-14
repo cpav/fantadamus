@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fantadamus.contracts.xy.league import Band, FormulaRule, LeagueRules, LineupRules, Unit
+from fantadamus.contracts.league import Band, FormulaRule, LeagueRules, LineupRules, Unit
 from fantadamus.league.rules import CLASSIC, READY_MADE, left_out, priced
 
 BANDS = [Band(from_value=6.0, points=1.0), Band(from_value=6.5, points=-0.5)]

@@ -6,8 +6,8 @@ from __future__ import annotations
 from hypothesis import given
 from hypothesis import strategies as st
 
+from fantadamus.contracts.league import Band, FormulaRule, Unit
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import Band, FormulaRule, Unit
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.lineup import arrange
 from fantadamus.engine.rank import Scoring

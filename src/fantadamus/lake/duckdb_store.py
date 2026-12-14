@@ -37,10 +37,11 @@ import uuid
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import IO, NamedTuple
+from types import UnionType
+from typing import IO, Annotated, Literal, NamedTuple, Union, get_args, get_origin
 
 import duckdb
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from fantadamus.contracts.envelope import BronzeEnvelope
 from fantadamus.core.files import temporary_beside
@@ -73,6 +74,43 @@ class Table:
     def columns(self) -> dict[str, str]:
         """Each column's SQL type, in the table's order."""
         return dict(_COLUMN.findall(self.create_sql))
+
+    @classmethod
+    def of(cls, name: str, row: type[BaseModel]) -> Table:
+        """The table of a row model: one column for each field, in the model's order (mvp-app R5.3)."""
+        columns = ", ".join(
+            f"{field} {_sql_type(info.annotation)}" for field, info in row.model_fields.items()
+        )
+        return cls(name, f"CREATE TEMP TABLE {name} ({columns})")
+
+
+_SQL_TYPES: dict[object, str] = {
+    bool: "BOOLEAN",
+    int: "BIGINT",
+    float: "DOUBLE",
+    str: "VARCHAR",
+    dt.datetime: "TIMESTAMPTZ",
+    dt.date: "DATE",
+}
+
+
+def _sql_type(annotation: object) -> str:
+    """A field's column type: its own, an optional's inner one, a literal's text, or a list's element's
+    with `[]`."""
+    origin, args = get_origin(annotation), get_args(annotation)
+    if origin is Annotated:
+        return _sql_type(args[0])
+    if origin in (Union, UnionType):
+        inner = [arg for arg in args if arg is not type(None)]
+        if len(inner) == 1:
+            return _sql_type(inner[0])
+    if origin is Literal:
+        return "VARCHAR"
+    if origin is list:
+        return f"{_sql_type(args[0])}[]"
+    if annotation in _SQL_TYPES:
+        return _SQL_TYPES[annotation]
+    raise TypeError(f"no column type for {annotation!r}")
 
 
 class Incoming(NamedTuple):

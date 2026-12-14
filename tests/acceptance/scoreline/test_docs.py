@@ -14,7 +14,7 @@ from fantadamus.engine import constants
 ROOT = Path(__file__).resolve().parents[3]
 SLICE = [
     "src/fantadamus/cli/__main__.py",
-    "src/fantadamus/contracts/xy/ratings.py",
+    "src/fantadamus/contracts/ratings/__init__.py",
     "src/fantadamus/domains/cards.py",
     "src/fantadamus/domains/raters.py",
     "src/fantadamus/domains/ratings/silver.py",

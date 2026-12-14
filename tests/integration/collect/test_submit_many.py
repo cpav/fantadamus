@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 
-from fantadamus.contracts.xy.lineups import OutletLineupPayload
+from fantadamus.contracts.availability.lineups import OutletLineupPayload
 from fantadamus.core.clock import fixed_clock
 from fantadamus.domains import facts
 from fantadamus.domains.availability.silver import OUTLET_VIEWS
@@ -62,7 +62,7 @@ def test_one_rebuild_per_domain(tmp_path: Path, monkeypatch: pytest.MonkeyPatch)
     assert [(rejection.index, rejection.reason) for rejection in stored.rejections] == [
         (2, "unknown club 'Omega'; known clubs: Alfa, Beta, Delta, Gamma")
     ]
-    assert rebuilt == ["outlet_views"]  # once for the whole page
+    assert rebuilt == ["outlet_lineups"]  # once for the whole page (named so since mvp-app)
     records = store.read_bronze(OUTLET_VIEWS.source)
     assert {(record.envelope.submitted_by, record.envelope.published_at) for record in records} == {
         ("collector", published),

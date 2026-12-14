@@ -9,13 +9,13 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from fantadamus.domains.facts import payload_hash
-from fantadamus.web.collector import season_submissions, to_store
+from fantadamus.web.collector import to_store
 from fantadamus.web.readers.fcit_stats import read_stats
 from tests.collect_pages import stats_page
 from tests.roles_data import stats_read
 
 ROWS = stats_read()["players"][:6]  # each example builds and parses a page: enough to shuffle
-FIRST = season_submissions(read_stats(stats_page(ROWS)))
+FIRST = (read_stats(stats_page(ROWS))).submissions()
 LAST = {domain.source: {payload_hash(item.payload) for item in items} for domain, items in FIRST.items()}
 unread = st.fixed_dictionaries({"sq": st.sampled_from(["ALF", "XXX", "?"])})
 FIGURES = st.sampled_from([{"assists": 5}, {"fantasy_average": 9.25}, {"red_cards": 1}])
@@ -34,6 +34,6 @@ def test_p2_same_page_stores_nothing_new(
     figure: dict[str, object],
 ) -> None:
     rows = [row | figure if row["player_id"] == changed else row for row in order]
-    again = season_submissions(read_stats(stats_page(rows, cells=cells)))
+    again = (read_stats(stats_page(rows, cells=cells))).submissions()
     stored = to_store(again, LAST)
     assert [domain.source for domain in stored] == ([] if changed is None else ["season_stats"])

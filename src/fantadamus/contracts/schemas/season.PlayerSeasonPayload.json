@@ -1,5 +1,5 @@
 {
-  "contract": "xy.season.PlayerSeasonPayload",
+  "contract": "season.PlayerSeasonPayload",
   "schema": {
     "additionalProperties": false,
     "description": "A player's Serie A season so far, from his Fantacalcio.it profile or the statistics page.",

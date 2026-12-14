@@ -9,8 +9,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from fantadamus.contracts.league import EventName, EventRow, LeagueRules
 from fantadamus.contracts.types import Role
-from fantadamus.contracts.xy.league import EventName, EventRow, LeagueRules
 from fantadamus.engine import keepers, outfield
 from fantadamus.engine.simulate import draw_rounds, keeper_player, outfield_player
 from fantadamus.league.rules import scoring_for

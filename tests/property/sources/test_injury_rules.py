@@ -9,7 +9,7 @@ from typing import get_args
 from hypothesis import given
 from hypothesis import strategies as st
 
-from fantadamus.contracts.xy.unavailable import BodyPart, InjuryKind
+from fantadamus.contracts.availability.unavailable import BodyPart, InjuryKind
 from fantadamus.web.readers.injury_rules import back_of, body_part_of, kind_of
 
 MONTHS = (
