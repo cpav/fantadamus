@@ -107,16 +107,18 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
 
 - [ ] 7. The stack, the deploy and the smoke test
   - Branch: `feat/on-7-stack` · Depends on: 3, 5, 6 · ADRs: ADR-0002, ADR-0003
-  - [ ] 7.1 The bucket, the two Lambdas and their roles, the function URL, the schedule, the topic, the log groups;
+  - [x] 7.1 The bucket, the two Lambdas and their roles, the function URL, the schedule, the topic, the log groups;
     `terraform test`; every resource tagged and prefixed; the plan snapshot.
     - _Requirements: R3.4, R4.5, R7.2, R7.4_
-    - _Test: `infra/stack/tests/*.tftest.hcl`; **AT-6** `tests/infra/test_plan_snapshot.py`,
-      `tests/infra/test_tags.py`_
-  - [ ] 7.2 `make package`, `make deploy` (the caller checked, the plan, `yes`), `make key`, `make probe`, and the
+    - _Test: `infra/stack/tests/stack.tftest.hcl`; **AT-6** `tests/infra/test_plan_snapshot.py` (the snapshot, the
+      tags, the prefix)_
+  - [x] 7.2 `make package`, `make deploy` (the caller checked, the plan, `yes`), `make key`, `make probe`, and the
     smoke test.
     - _Requirements: R4.3, R7.1, R7.3_
-    - _Test: `tests/unit/test_makefile.py` (stubbed tools); `tests/integration/online/test_smoke.py` (`moto`, an
-      in-process endpoint)_
+    - _Test: `tests/unit/online/test_package.py`, `test_deploy.py`, `test_smoke.py`, `test_serve_http.py` (stubbed
+      tools)_
+    - 2026-12-14: the real zip, built for `aarch64-manylinux_2_28`: 3,537 files, 118 MB unzipped, 49.7 MB zipped,
+      too near Lambda's 50 MB direct upload, so it goes to the bucket under `deploy/`.
   - [ ] 7.3 **Owner:** `make deploy`; `make key` for the smoke key and each player; `make probe`. The agent adds the
     probe's result to ADR-0010, and sets the sites read from AWS.
     - _Requirements: R1.3, R5.2, R5.3, R7.1, R7.3_

@@ -48,7 +48,9 @@ here.
 
 - The web adapter's page names no region list; `make deploy` checks the layer version exists in `eu-north-1`
   (`aws lambda get-layer-version-by-arn`) before it applies, and stops with what to do if it doesn't.
-- The zip is built for `aarch64-manylinux2014` with `uv pip install --only-binary :all:`, so no compiler is needed.
+- The zip is built for `aarch64-manylinux_2_28` with `uv pip install --only-binary :all:`, so no compiler is needed.
+  *Amended in task 7, 2026-12-14:* `manylinux2014` at first; DuckDB 2.0 has no arm64 wheel that old, and Lambda's
+  Python 3.12 runs on Amazon Linux 2023 (glibc 2.34), which `manylinux_2_28` fits.
 - The shared account's safety rests on the deploy policy: the evaluator's tests (escalation, `gamegusto-*`, the
   deploy's own job, the size limit) run in CI on every change to it.
 - Moving to the v1 lakehouse, or to another account, is a later ADR, when a measurement asks for it.

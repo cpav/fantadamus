@@ -149,8 +149,7 @@
     "replacement_security_group_ids": null,
     "reserved_concurrent_executions": 1,
     "runtime": "python3.12",
-    "s3_bucket": null,
-    "s3_key": null,
+    "s3_key": "deploy/23eddab183f5750b71f9dd34cfd4f6958ea51109631f41d927a8fa842a4d857d.zip",
     "s3_object_version": null,
     "skip_destroy": false,
     "snap_start": [],
@@ -213,8 +212,7 @@
     "replacement_security_group_ids": null,
     "reserved_concurrent_executions": 4,
     "runtime": "python3.12",
-    "s3_bucket": null,
-    "s3_key": null,
+    "s3_key": "deploy/23eddab183f5750b71f9dd34cfd4f6958ea51109631f41d927a8fa842a4d857d.zip",
     "s3_object_version": null,
     "skip_destroy": false,
     "snap_start": [],
@@ -334,6 +332,31 @@
       "prefix": "",
       "status": "Enabled",
       "transition": []
+     },
+     {
+      "abort_incomplete_multipart_upload": [],
+      "expiration": [
+       {
+        "date": null,
+        "days": 30,
+        "expired_object_delete_marker": false
+       }
+      ],
+      "filter": [
+       {
+        "and": [],
+        "object_size_greater_than": null,
+        "object_size_less_than": null,
+        "prefix": "deploy/",
+        "tag": []
+       }
+      ],
+      "id": "old-packages",
+      "noncurrent_version_expiration": [],
+      "noncurrent_version_transition": [],
+      "prefix": "",
+      "status": "Enabled",
+      "transition": []
      }
     ],
     "timeouts": null,
@@ -400,6 +423,36 @@
       "status": "Enabled"
      }
     ]
+   }
+  },
+  {
+   "address": "aws_s3_object.package",
+   "type": "aws_s3_object",
+   "values": {
+    "cache_control": null,
+    "checksum_algorithm": null,
+    "content": null,
+    "content_base64": null,
+    "content_disposition": null,
+    "content_encoding": null,
+    "content_language": null,
+    "force_destroy": false,
+    "key": "deploy/23eddab183f5750b71f9dd34cfd4f6958ea51109631f41d927a8fa842a4d857d.zip",
+    "metadata": null,
+    "object_lock_legal_hold_status": null,
+    "object_lock_mode": null,
+    "override_provider": [],
+    "region": "eu-north-1",
+    "source": "tests/empty.zip",
+    "source_hash": null,
+    "tags": null,
+    "tags_all": {
+     "Environment": "online",
+     "ManagedBy": "terraform/stack",
+     "Project": "fantadamus",
+     "Spec": "mvp-online"
+    },
+    "website_redirect": null
    }
   },
   {

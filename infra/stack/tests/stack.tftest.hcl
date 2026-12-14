@@ -70,6 +70,10 @@ run "the_endpoint_is_capped_and_runs_the_app_through_the_adapter" {
     error_message = "no site is read from AWS until ADR-0010's result names it"
   }
   assert {
+    condition     = startswith(aws_lambda_function.mcp.s3_key, "deploy/") && aws_lambda_function.mcp.s3_key == aws_lambda_function.collect.s3_key
+    error_message = "both Lambdas run the one zip, from the bucket's deploy/ folder"
+  }
+  assert {
     condition     = aws_lambda_function_url.mcp.authorization_type == "NONE"
     error_message = "the URL is public: the app checks each player's key (ADR-0009)"
   }

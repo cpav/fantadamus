@@ -8,6 +8,13 @@ resource "aws_cloudwatch_log_group" "collect" {
   retention_in_days = 14
 }
 
+# The zip is near Lambda's 50 MB limit for a direct upload: it goes to the bucket, under deploy/, by its hash.
+resource "aws_s3_object" "package" {
+  bucket = aws_s3_bucket.home.id
+  key    = "deploy/${filesha256(var.package)}.zip"
+  source = var.package
+}
+
 locals {
   shared = {
     FANTADAMUS_BUCKET        = aws_s3_bucket.home.bucket
@@ -19,7 +26,8 @@ locals {
 resource "aws_lambda_function" "mcp" {
   function_name                  = local.mcp
   role                           = aws_iam_role.mcp.arn
-  filename                       = var.package
+  s3_bucket                      = aws_s3_object.package.bucket
+  s3_key                         = aws_s3_object.package.key
   source_code_hash               = filebase64sha256(var.package)
   runtime                        = "python3.12"
   architectures                  = ["arm64"]
@@ -42,7 +50,8 @@ resource "aws_lambda_function" "mcp" {
 resource "aws_lambda_function" "collect" {
   function_name                  = local.collect
   role                           = aws_iam_role.collect.arn
-  filename                       = var.package
+  s3_bucket                      = aws_s3_object.package.bucket
+  s3_key                         = aws_s3_object.package.key
   source_code_hash               = filebase64sha256(var.package)
   runtime                        = "python3.12"
   architectures                  = ["arm64"]

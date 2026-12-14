@@ -46,6 +46,16 @@ resource "aws_s3_bucket_lifecycle_configuration" "home" {
       days_after_initiation = 7
     }
   }
+  rule {
+    id     = "old-packages"
+    status = "Enabled"
+    filter {
+      prefix = "deploy/"
+    }
+    expiration {
+      days = 30 # Lambda keeps its own copy of the code it runs
+    }
+  }
 }
 
 resource "aws_s3_bucket_policy" "home" {

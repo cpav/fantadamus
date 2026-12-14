@@ -36,6 +36,18 @@ bootstrap: ## Apply the bootstrap once, as the admin profile: the owner only, af
 upload-home: ## Copy data/local to the home on S3, once, as the deploy profile: the owner only (mvp-online R3.5)
 	@$(UV) python -m scripts.tools.upload_home
 
+package: ## Build the Lambdas' zip into dist/ (mvp-online C7)
+	@$(UV) python -m scripts.tools.package
+
+deploy: ## Deploy the stack as fantadamus-deploy: the owner only, after seeing the plan; then the smoke test (mvp-online R7.1)
+	@$(UV) python -m scripts.tools.apply deploy
+
+key: ## Make USER's key and store its hash in SSM, as the deploy profile: the owner only (ADR-0009)
+	@$(UV) python -m scripts.tools.keys $(USER) --ssm
+
+probe: ## Read each approved page once from AWS, storing nothing: the owner only, after ADR-0010 (mvp-online C9)
+	@$(UV) python -m scripts.tools.apply probe
+
 check-infra: ## The infrastructure's offline checks: fmt, validate, terraform test, tflint (mvp-online R7.2)
 	@$(UV) python -m scripts.checks.run_all infra
 

@@ -122,6 +122,14 @@ def test_at2_nothing_outside_fantadamus(action: str, resource: str) -> None:
         ),
         ("logs:DescribeLogGroups", "*", {}),
         ("budgets:ViewBudget", f"arn:aws:budgets::{ACCOUNT}:budget/fantadamus-monthly", {}),
+        ("s3:PutObject", f"{HOME}/deploy/abc.zip", {}),  # the Lambdas' zip (task 7)
+        ("sns:SetSubscriptionAttributes", f"arn:aws:sns:{REGION}:{ACCOUNT}:fantadamus-alerts:1234", {}),
+        (
+            "lambda:InvokeFunction",
+            f"arn:aws:lambda:{REGION}:{ACCOUNT}:function:fantadamus-collect",
+            {},
+        ),  # probe
+        ("s3:PutObject", f"{STATE}/stack/terraform.tfstate.tflock", {}),  # the state's lock file
     ],
 )
 def test_at2_the_deploy_still_does_its_job(action: str, resource: str, context: dict[str, str]) -> None:
