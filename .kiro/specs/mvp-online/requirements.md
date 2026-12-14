@@ -1,6 +1,6 @@
 # Requirements Document: `mvp-online` (Phase 3, fourth spec)
 
-Status: **Draft for the owner's approval** · Workflow: requirements-first · Depends on: `mvp-app` (signed off
+Status: **Approved by the owner, 2026-12-14**, with all three recommendations ("Approve, as recommended") · Workflow: requirements-first · Depends on: `mvp-app` (signed off
 2026-12-14) · Abbreviation: `on` · Research: `tech.md`'s Phase 3 platform (the owner, 2026-11-24, from the review's
 R14); the [review before Phase 3](../../../docs/reports/review-before-phase-3.md), section 9; `engineering-foundation`'s
 tasks 10 to 12 and 16, moved here by the re-plan of 2026-10-26; Anthropic's pages on custom connectors and their
@@ -234,6 +234,9 @@ asked about.
 
 ## Decisions for the owner
 
+Decided by the owner on 2026-12-14, as recommended ("Approve, as recommended"): a key per player in a request
+header, a probe of the approved pages from AWS during the first deploy, and alerts by e-mail to both players.
+
 1. **How does a player sign in?**
    - **Recommendation: a key each, sent by their Claude as a request header.** Every plan offers it for a custom
      connector. It needs no authorization server, and fits two players; the owner hands each player their key and
@@ -265,4 +268,4 @@ asked about.
 
 ## Next
 
-The owner approves this document, with a choice on each decision; then the design, with the ADRs as its first tasks.
+The design and the tasks, with the ADRs as the first task.
