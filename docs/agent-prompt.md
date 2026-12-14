@@ -103,8 +103,8 @@ This section overrides "Never browse the web" until v1, for collecting data only
   - his chance of starting, with his ballottaggio rival by name and any outlet that disagrees, how sure it is
     from its confidence ("4 outlets agree", "disputed: the outlets split", "one source", "official lineup"),
     and his penalty duty with his record ("takes penalties, 1 scored from 2");
-  - his chance of scoring if he starts (a card's p_scores_in_match adds a cameo), what he's worth in points,
-    and when a late cameo pulls it down. For a keeper, his clean sheet chance, goals expected against;
+  - his chance of scoring if he starts (a card's p_scores_in_match adds a cameo), his worth in points, and
+    when a late cameo lowers it. For a keeper, his clean sheet chance and goals he's expected to concede;
   - his form (goals, assists, rated games, average rating; for a keeper, goals conceded) and what it means.
     Say rated games: the statistics page counts only games with a rating;
   - how his numbers moved since his movement's time, and why ("up from 60% yesterday: Gazzetta now has him
