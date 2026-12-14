@@ -12,9 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from fantadamus.contracts.league import LineupRules, formation_lines
 from fantadamus.contracts.types import Role
-
-ROLES: tuple[Role, ...] = ("P", "D", "C", "A")
-ROLE_WORDS = {"P": "keeper", "D": "defender", "C": "midfielder", "A": "forward"}
+from fantadamus.core.roles import ROLE_WORDS, ROLES
 
 
 class CannotFieldError(ValueError):

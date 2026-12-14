@@ -51,3 +51,20 @@ def test_a_rename_it_is_told_is_allowed(tmp_path: Path) -> None:
 def test_the_command_line_says_how_to_use_it(capsys: pytest.CaptureFixture[str]) -> None:
     assert answers.main([]) == 2
     assert "usage: python -m scripts.tools.answers" in capsys.readouterr().err
+
+
+def test_a_rename_can_name_its_tool(tmp_path: Path) -> None:
+    """mvp-app R7.2: the card's `p_scores` is renamed, the lineup's keeps its name and its meaning."""
+    before = [
+        _answer("match_card X", {"scorers": [{"p_scores": 0.4}]}),
+        _answer("best_lineup mine", {"eleven": [{"p_scores": 0.3}]}),
+    ]
+    after = [
+        _answer("match_card X", {"scorers": [{"p_scores_in_match": 0.4}]}),
+        _answer("best_lineup mine", {"eleven": [{"p_scores": 0.3}]}),
+    ]
+    a, b = _write(tmp_path / "a.json", before), _write(tmp_path / "b.json", after)
+    assert answers.compare(a, b, renames={"match_card:p_scores": "p_scores_in_match"}).differences == []
+    assert answers.compare(a, b, renames={"p_scores": "p_scores_in_match"}).differences == [
+        "best_lineup: eleven[0]"
+    ]

@@ -12,7 +12,7 @@ from hypothesis import strategies as st
 
 from fantadamus.domains.availability import gold as availability
 from fantadamus.domains.availability.silver import LineupViewRow, OfficialLineupRow
-from fantadamus.domains.facts import SilverRow
+from fantadamus.domains.facts import SilverRow, latest_by
 from fantadamus.domains.fixtures import gold as fixtures
 from fantadamus.domains.fixtures.silver import FixtureRow
 from fantadamus.domains.odds import gold as odds
@@ -104,12 +104,17 @@ ROWS: dict[str, st.SearchStrategy[Any]] = {
 }
 
 
+def _form(rows: Sequence[PlayerSeasonRow], player_id: int, as_of: dt.datetime) -> PlayerSeasonRow | None:
+    """A player's newest season row at `as_of` (what `player_form` wrapped, until mvp-app)."""
+    return latest_by(rows, as_of, key=lambda row: row.player_id).get(player_id)
+
+
 Read = Callable[[Mapping[str, Sequence[Any]], dt.datetime], object]
 VIEWS: dict[str, tuple[tuple[str, ...], Read]] = {
     "matches": (("fixtures",), lambda rows, as_of: fixtures.matches(rows["fixtures"], as_of)),
     "deadline": (("fixtures",), lambda rows, as_of: fixtures.deadline(rows["fixtures"], 1, as_of)),
     "known_players": (("players",), lambda rows, as_of: season.known_players(rows["players"], as_of)),
-    "player_form": (("players",), lambda rows, as_of: season.player_form(rows["players"], 9, as_of)),
+    "player_form": (("players",), lambda rows, as_of: _form(rows["players"], 9, as_of)),
     "team_season": (("teams",), lambda rows, as_of: season.team_season(rows["teams"], "alfa", as_of)),
     "penalty_order": (("takers",), lambda rows, as_of: season.penalty_order(rows["takers"], "alfa", as_of)),
     "team_xg": (

@@ -12,7 +12,6 @@ import pytest
 from fantadamus.domains.availability.gold import availability
 from fantadamus.domains.availability.silver import LineupViewRow, OfficialLineupRow
 from fantadamus.domains.calibration import (
-    FINISHED_AFTER,
     Bucket,
     ClubSheet,
     Outcome,
@@ -26,7 +25,6 @@ from fantadamus.domains.calibration import (
     brier,
     club_sheet,
     final_overrides,
-    finished_round,
     last_told,
     outcome_of,
     render,
@@ -35,6 +33,7 @@ from fantadamus.domains.calibration import (
     statistics_reads,
     summary_line,
 )
+from fantadamus.domains.fixtures.gold import FINISHED_AFTER, finished_round
 from fantadamus.domains.fixtures.silver import FixtureRow
 from fantadamus.domains.players.resolve import KnownPlayer
 from fantadamus.lake.calibration_store import CalibrationStore

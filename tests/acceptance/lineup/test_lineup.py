@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from fantadamus.engine.simulate import Simulated, recommended
+from fantadamus.engine.simulate import Simulated, ranked
 from tests.collect_pages import FcoMatch
 from tests.lineup_data import lineup_rules
 from tests.lineup_harness import MATCHES, SQUAD, a_round, rows
@@ -51,8 +51,8 @@ def _result(formation: str, mean: float, goals: float) -> Simulated:
 
 def test_at5_a_head_to_head_and_a_total_points_league_can_differ() -> None:
     steady, risky = _result("4-4-2", 72.0, 1.1), _result("3-4-3", 71.0, 1.3)
-    assert recommended([steady, risky], lineup_rules(format="head_to_head")).formation == "3-4-3"
-    assert recommended([steady, risky], lineup_rules(format="total_points")).formation == "4-4-2"
+    assert ranked([steady, risky], lineup_rules(format="head_to_head"))[0].formation == "3-4-3"
+    assert ranked([steady, risky], lineup_rules(format="total_points"))[0].formation == "4-4-2"
 
 
 async def test_at5_a_total_points_league_needs_no_thresholds(tmp_path: Path) -> None:

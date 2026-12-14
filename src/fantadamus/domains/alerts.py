@@ -12,10 +12,10 @@ from dataclasses import dataclass
 from typing import Literal
 
 from fantadamus.contracts.types import Role
+from fantadamus.core.roles import ROLE_WORDS, ROLES
 from fantadamus.domains.availability.consensus import OfficialStatus
 from fantadamus.domains.review import Advice
 from fantadamus.engine.constants import ALERT_CHARACTERS
-from fantadamus.engine.lineup import ROLES
 
 
 @dataclass(frozen=True)
@@ -196,9 +196,6 @@ class Alert:
     """How many changes are written out; the rest are counted."""
 
 
-_ROLE_WORD: dict[Role, str] = {"P": "keeper", "D": "defender", "C": "midfielder", "A": "forward"}
-
-
 def _action(change: Change, names: Mapping[int, str]) -> tuple[str, bool]:
     """The change in words, and whether a cause may follow it."""
     now = _name(names, change.now) if change.now is not None else ""
@@ -218,7 +215,7 @@ def _action(change: Change, names: Mapping[int, str]) -> tuple[str, bool]:
         case "vice":
             return f"Make {now} vice-captain instead of {before}", False
         case "bench":
-            return f"{now} is now your first {_ROLE_WORD[change.role or 'D']} off the bench", False
+            return f"{now} is now your first {ROLE_WORDS[change.role or 'D']} off the bench", False
 
 
 def _more(count: int) -> str:

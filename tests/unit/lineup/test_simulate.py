@@ -17,7 +17,6 @@ from fantadamus.engine.simulate import (
     field,
     plan,
     ranked,
-    recommended,
     summarize,
 )
 
@@ -194,7 +193,7 @@ def test_the_formation_by_the_leagues_format() -> None:
         "3-5-2",
         "4-3-3",
     ]
-    assert recommended(results, head_to_head).formation == "4-4-2"
+    assert ranked(results, head_to_head)[0].formation == "4-4-2"
     total_points = LineupRules(format="total_points")
     assert [result.formation for result in ranked(results, total_points)] == [
         "4-3-3",
@@ -202,4 +201,4 @@ def test_the_formation_by_the_leagues_format() -> None:
         "3-4-3",
         "3-5-2",
     ]
-    assert recommended(results, total_points).formation == "4-3-3"
+    assert ranked(results, total_points)[0].formation == "4-3-3"

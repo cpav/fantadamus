@@ -16,7 +16,6 @@ from fantadamus.engine.rank import Scoring
 from fantadamus.engine.simulate import (
     Outfielder,
     SimPlayer,
-    draw_rounds,
     fantasy_goals,
     field,
     keeper_player,
@@ -25,6 +24,7 @@ from fantadamus.engine.simulate import (
     simulate,
     summarize,
 )
+from tests.draws import draw_rounds
 from tests.lineup_data import FORMATIONS, full_squad, lineup_rules
 from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as outfield_inputs

@@ -15,7 +15,8 @@ from __future__ import annotations
 
 import functools
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ConfigDict
 
@@ -117,3 +118,63 @@ def same_surname(name: str, mates: Iterable[KnownPlayer]) -> KnownPlayer | None:
     ours = _whole(_words(name))
     found = [mate for mate in mates if ours and all(word in _whole(_words(mate.name)) for word in ours)]
     return found[0] if len(found) == 1 else None
+
+
+def named(name: str, mates: Sequence[KnownPlayer]) -> KnownPlayer | None:
+    """The club-mate `name` means: by his name, or else by his surname (mvp-app R7.1)."""
+    return resolve(name, mates).player or same_surname(name, mates)
+
+
+def named_rows[R](
+    player: KnownPlayer,
+    rows: Sequence[R],
+    name_of: Callable[[R], str],
+    mates: Sequence[KnownPlayer],
+    who: Callable[[str], KnownPlayer | None] | None = None,
+) -> tuple[list[R], bool]:
+    """The rows about `player`, and whether they were found by surname: the rows that name him, or else, when
+    none does, the rows whose surname is his alone (mvp-app R7.1). Row by row, one outlet writing his whole
+    name and another his surname alone would count both; here the whole name wins. `who` resolves one name,
+    for a caller that keeps what it found."""
+    placed = who or (lambda name: resolve(name, mates).player)
+    found = [row for row in rows if placed(name_of(row)) == player]
+    if found:
+        return found, False
+    return [row for row in rows if same_surname(name_of(row), mates) == player], True
+
+
+@dataclass
+class Resolved:
+    """A list of names among some players (mvp-app R7.1)."""
+
+    found: list[tuple[str, KnownPlayer]] = field(default_factory=list)
+    """Each name placed, in order, with its player."""
+    unplaced: dict[str, list[KnownPlayer]] = field(default_factory=dict)
+    """Each name not placed, in order, with the players it could be: none if nobody matched."""
+
+    @property
+    def unknown(self) -> list[str]:
+        """The names that match nobody, in order."""
+        return [name for name, could_be in self.unplaced.items() if not could_be]
+
+    @property
+    def choose(self) -> dict[str, list[KnownPlayer]]:
+        """The names that could be more than one player, in order."""
+        return {name: could_be for name, could_be in self.unplaced.items() if could_be}
+
+
+def resolve_all(
+    names: Iterable[str],
+    among: Sequence[KnownPlayer] | Callable[[str], tuple[str, Sequence[KnownPlayer]]],
+) -> Resolved:
+    """Each name among the players, or among those `among` gives for it with the name to look for (a squad's
+    "Rossi (Inter)" is "Rossi" among Inter's players)."""
+    resolved = Resolved()
+    for written in names:
+        name, players = among(written) if callable(among) else (written, among)
+        resolution = resolve(name, players)
+        if resolution.player is not None:
+            resolved.found.append((written, resolution.player))
+        else:
+            resolved.unplaced[written] = resolution.candidates
+    return resolved

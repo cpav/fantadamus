@@ -43,7 +43,6 @@ from fantadamus.domains.calibration import (
     add_outcomes,
     club_sheet,
     final_overrides,
-    finished_round,
     last_told,
     league_rating,
     match_score,
@@ -53,11 +52,11 @@ from fantadamus.domains.calibration import (
 )
 from fantadamus.domains.cards import match_numbers
 from fantadamus.domains.facts import latest_by, latest_submissions, read_silver
-from fantadamus.domains.fixtures.gold import deadline, next_round
+from fantadamus.domains.fixtures.gold import deadline, finished_round, next_round
 from fantadamus.domains.fixtures.silver import FIXTURES, FixtureRow
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.odds.gold import team_xg
-from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
+from fantadamus.domains.players.resolve import KnownPlayer, named
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.domains.recalibration import KickoffVote
 from fantadamus.domains.review import goals_against
@@ -204,7 +203,7 @@ class Calibrator:
                 and row.rating
             ):
                 mates = [player for player in known if player.club == row.club]
-                if (found := resolve(row.name, mates).player or same_surname(row.name, mates)) is not None:
+                if (found := named(row.name, mates)) is not None:
                     page[found.player_id] = row.rating
         before, after = before or {}, after or {}
         return {
@@ -425,7 +424,7 @@ def _score_match(
     seen: set[int] = set()
     for club, name in sorted({(row.club, row.name) for row in on_page}):
         mates = [player for player in known if player.club == club]
-        player = resolve(name, mates).player or same_surname(name, mates)
+        player = named(name, mates)
         if player is None:
             tally.note("Everything", "on the round's page but not on the statistics page")
             continue

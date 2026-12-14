@@ -16,16 +16,15 @@ import datetime as dt
 import re
 from dataclasses import dataclass
 from urllib.parse import unquote, urlsplit
-from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
 from fantadamus.contracts.fixtures import Competition, Fixture, OtherFixturesPayload
+from fantadamus.core.time import MONTHS, ROME
 from fantadamus.domains.facts import Submission
 from fantadamus.domains.fixtures.silver import OTHER_FIXTURES
-from fantadamus.web.readers import Submissions, UnreadablePageError
+from fantadamus.web.readers import Submissions, UnreadablePageError, first_problem, whole
 
-ROME = ZoneInfo("Europe/Rome")
 TITLES: dict[str, Competition] = {
     "UEFA_Champions_League": "Champions League",
     "UEFA_Europa_League": "Europa League",
@@ -33,23 +32,10 @@ TITLES: dict[str, Competition] = {
     "Coppa_Italia": "Coppa Italia",
 }
 """What a page's title names, for each competition: its league phase's page, or a knockout round's."""
-MONTHS = {
+_NUMBERS = {
     name: number
     for number, name in enumerate(
-        (
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ),
+        MONTHS,
         start=1,
     )
 }
@@ -118,8 +104,8 @@ def _date(value: str) -> dt.date | None:
     try:
         if start:
             return dt.date(int(start[1]), int(start[2]), int(start[3]))
-        if plain and plain[2] in MONTHS:
-            return dt.date(int(plain[3]), MONTHS[plain[2]], int(plain[1]))
+        if plain and plain[2] in _NUMBERS:
+            return dt.date(int(plain[3]), _NUMBERS[plain[2]], int(plain[1]))
     except ValueError:  # no such day
         return None
     return None
@@ -162,7 +148,7 @@ def read_other_fixtures(text: str, competition: Competition) -> OtherFixturesFac
         try:
             matches.append(Fixture(home=home, away=away, kickoff_at=kickoff))
         except ValidationError as error:
-            problems.append(f"{home} v {away}: {error.errors()[0]['msg']}")
+            problems.append(f"{home} v {away}: {first_problem(error)}")
     if not boxes:
         raise UnreadablePageError("no Football box template: the page's layout has changed")
     if not matches:
@@ -170,8 +156,8 @@ def read_other_fixtures(text: str, competition: Competition) -> OtherFixturesFac
     if unsettled:
         noun = "match" if unsettled == 1 else "matches"
         problems.append(f"{unsettled} {noun} without a fixed date, a kickoff or both clubs, left out")
-    try:
-        payload = OtherFixturesPayload(competition=competition, matches=matches)
-    except ValidationError as error:
-        raise UnreadablePageError(f"the matches don't fit the contract: {error.errors()[0]['msg']}") from None
+    payload = whole(
+        lambda: OtherFixturesPayload(competition=competition, matches=matches),
+        "the matches don't fit the contract",
+    )
     return OtherFixturesFacts(payload, problems)

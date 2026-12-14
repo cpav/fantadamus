@@ -103,17 +103,17 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     - _Requirements: R8.1_
     - _Test: **AT-9** the counts, in the pull request_
 
-- [ ] 5. The small copies and leftovers
+- [x] 5. The small copies and leftovers
   - Branch: `refactor/ap-5-copies` · Depends on: 4 · ADRs: none
-  - [ ] 5.1 The tests, seen failing: each copy and leftover of design C10 gone, with a test that finds it again where
+  - [x] 5.1 The tests, seen failing: each copy and leftover of design C10 gone, with a test that finds it again where
     it can; one list of scorers; the card's `p_scores_in_match`.
     - _Requirements: R7.1, R7.2_
     - _Test: **AT-8** `tests/acceptance/app/test_at8_copies.py`_
-  - [ ] 5.2 The merges and removals of C10; C11's one list of scorers and the renamed field, in the answer formats and
+  - [x] 5.2 The merges and removals of C10; C11's one list of scorers and the renamed field, in the answer formats and
     the agent prompt.
     - _Requirements: R7.1, R7.2_
     - _Test: as 5.1_
-  - [ ] 5.3 The answers compared, before and after: the renamed field the one difference.
+  - [x] 5.3 The answers compared, before and after: the renamed field the one difference.
     - _Requirements: R7.2, R8.1_
     - _Test: **AT-9** the counts, in the pull request_
 

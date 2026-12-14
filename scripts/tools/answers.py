@@ -7,7 +7,7 @@ the owner's.
 
 Usage:
   python -m scripts.tools.answers record --home <copy> --out <file> [--user owner] [--rounds 3]
-  python -m scripts.tools.answers compare <before> <after> [--rename old=new ...]
+  python -m scripts.tools.answers compare <before> <after> [--rename [tool:]old=new ...]
 
 The copy is read and written (the answers log their decisions): make a fresh copy for each run.
 """
@@ -69,6 +69,17 @@ def _load(path: Path) -> list[dict[str, Any]]:
     return loaded
 
 
+def _for(tool: str, renames: Mapping[str, str] | None) -> dict[str, str]:
+    """The renames that apply to one tool's answers: those that name it (`match_card:p_scores`), and those
+    that name no tool."""
+    found: dict[str, str] = {}
+    for named, new in (renames or {}).items():
+        scope, _, old = named.rpartition(":")
+        if scope in ("", tool):
+            found[old] = new
+    return found
+
+
 def compare(before: Path, after: Path, renames: Mapping[str, str] | None = None) -> Compared:
     """Answer by answer, by their keys: identical, or the tool and the first differing field's path."""
     old = {item["key"]: item for item in _load(before)}
@@ -79,7 +90,9 @@ def compare(before: Path, after: Path, renames: Mapping[str, str] | None = None)
     for key in [key for key in new if key not in old]:
         result.differences.append(f"{new[key]['tool']}: only after")
     for key in [key for key in old if key in new]:
-        found = _first_difference(_renamed(old[key]["answer"], renames or {}), new[key]["answer"])
+        found = _first_difference(
+            _renamed(old[key]["answer"], _for(old[key]["tool"], renames)), new[key]["answer"]
+        )
         if found is None:
             result.identical += 1
         else:
@@ -271,7 +284,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
-    parser.add_argument("--rename", action="append", default=[], help="old=new: a field renamed on purpose")
+    parser.add_argument(
+        "--rename", action="append", default=[], help="[tool:]old=new: a field renamed on purpose"
+    )
     options = parser.parse_args(args[1:])
     renames = dict(item.split("=", 1) for item in options.rename)
     result = compare(options.before, options.after, renames)

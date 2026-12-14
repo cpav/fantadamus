@@ -312,6 +312,18 @@ lineups, so the second takes `outlet_lineups`.
 A test for each, where it can catch the copy coming back: for example, no module but `core/time.py` builds
 `ZoneInfo("Europe/Rome")`, and no module but `players/resolve.py` compares surnames.
 
+- *As built in task 5, 2026-12-13:* "by his name, or else by his surname" is two functions in `players/resolve.py`:
+  `named(name, mates)` for one name, and `named_rows` for a player's rows in a lineup or on the injured page, where
+  the rows that name him win over those that only share his surname: row by row, one outlet writing his whole name
+  and another his surname would both count, and the answers would change. `resolve_all` returns each name placed
+  or not, in order, so the lineup, the fielded lineup, the squad store and the compare each keep their own reply.
+  `PlayerFacts.caveats(round)` writes the three sentences the outlook and the lineup share; each answer keeps its own
+  order. `noted` and `likeliest` live in `advice/facts.py`; the readers share `page_title`, `first_problem` and
+  `whole`. `draw_rounds` moved to `tests/draws.py`, on `draw_marked`, since some twenty tests read the engine
+  through it. **The guard's rules for before the remote stay:** `scripts/hooks/guard.py` guards the coding agent's
+  own commands, and the agent doesn't loosen its own guard, approved or not; the owner removes them by hand,
+  with `test_pre_go_ahead_blocks_any_push`.
+
 ### C11. One list of scorers, one meaning for `p_scores` (R7.2)
 
 - `domains/cards.py`'s likeliest scorers (`SCORERS`, the chance starting or coming on) and the lineup's
@@ -320,6 +332,10 @@ A test for each, where it can catch the copy coming back: for example, no module
 - The card's field `p_scores` becomes `p_scores_in_match`. `docs/answer-formats.md` and `docs/agent-prompt.md` say so,
   and the decision log, which keeps `p_scores` with the lineup's meaning, is unchanged. This is the one difference C12
   allows.
+- *As built in task 5, 2026-12-13:* one ranking, `advice/facts.likeliest(scorers, chance, name)`, takes the chance to
+  rank by: the card's chance in the match, the lineup's chance if he starts (rounded, as it shows it). `SCORERS` is
+  the one constant. The answers tool's `--rename` takes a tool (`match_card:p_scores=p_scores_in_match`), since the
+  lineup's `p_scores` keeps its name.
 
 ### C12. The answers, compared (R8.1, R8.2)
 

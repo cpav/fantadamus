@@ -22,12 +22,12 @@ from fantadamus.engine.constants import (
 from fantadamus.engine.rank import Scoring
 from fantadamus.engine.simulate import (
     Outfielder,
-    draw_rounds,
     keeper_player,
     keeper_points,
     outfield_player,
     outfield_points,
 )
+from tests.draws import draw_rounds
 from tests.roles_data import keeper as keeper_inputs
 from tests.roles_data import outfield as outfield_inputs
 

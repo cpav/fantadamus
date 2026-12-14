@@ -18,7 +18,7 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from fantadamus.core.names import name_key
-from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
+from fantadamus.domains.players.resolve import KnownPlayer, named
 from fantadamus.domains.ratings.silver import MatchRatingRow
 from fantadamus.engine.constants import RATER_BIAS_MATCHES, RATER_BIAS_SHOWN
 
@@ -102,7 +102,7 @@ def claims_for(player: KnownPlayer, biases: Sequence[Bias], mates: Sequence[Know
     are."""
 
     def his(bias: Bias) -> bool:
-        return (resolve(bias.name, mates).player or same_surname(bias.name, mates)) == player
+        return named(bias.name, mates) == player
 
     return [
         text

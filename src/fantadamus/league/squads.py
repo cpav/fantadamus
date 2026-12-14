@@ -17,7 +17,7 @@ from fantadamus.contracts.league import formation_lines
 from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.core.clubs import Clubs, UnknownClubError
 from fantadamus.core.names import name_key
-from fantadamus.domains.players.resolve import KnownPlayer, resolve
+from fantadamus.domains.players.resolve import KnownPlayer, resolve_all
 from fantadamus.lake.files import Files, LocalFiles
 from fantadamus.league.rules import user_file
 
@@ -82,24 +82,19 @@ class SquadMatch(BaseModel):
 
 def match_squad(names: Iterable[str], known: Sequence[KnownPlayer], clubs: Clubs) -> SquadMatch:
     """The players `names` mean. A name may give its club in brackets: "Rossi (Inter)"."""
-    found: dict[str, KnownPlayer] = {}
-    unresolved: dict[str, list[KnownPlayer]] = {}
-    for written in names:
+
+    def among(written: str) -> tuple[str, Sequence[KnownPlayer]]:
         given = _WITH_CLUB.fullmatch(written)
-        name, among = written, known
-        if given:
-            name = given["name"]
-            try:
-                club = clubs.key(given["club"])
-            except UnknownClubError:
-                unresolved[written] = []
-                continue
-            among = [player for player in known if player.club == club]
-        resolution = resolve(name, among)
-        if resolution.player is None:
-            unresolved[written] = resolution.candidates
-        else:
-            found[written] = resolution.player
+        if not given:
+            return written, known
+        try:
+            club = clubs.key(given["club"])
+        except UnknownClubError:
+            return written, []  # a club no one knows: nobody matches
+        return given["name"], [player for player in known if player.club == club]
+
+    resolved = resolve_all(names, among)
+    found, unresolved = dict(resolved.found), dict(resolved.unplaced)
     times = Counter(player.player_id for player in found.values())
     unresolved |= {written: [player] for written, player in found.items() if times[player.player_id] > 1}
     players = [] if unresolved else sorted(found.values(), key=lambda player: player.player_id)

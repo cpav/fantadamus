@@ -9,6 +9,9 @@ from collections.abc import Sequence
 from fantadamus.domains.fixtures.silver import FixtureRow
 from fantadamus.domains.sources import best_by
 
+FINISHED_AFTER = dt.timedelta(hours=12)
+"""*(start)* How long after a round's last kickoff it counts as finished: the statistics page must update."""
+
 
 def matches(rows: Sequence[FixtureRow], as_of: dt.datetime) -> list[FixtureRow]:
     """Every match as known at `as_of`, by kickoff."""
@@ -35,3 +38,12 @@ def next_round(rows: Sequence[FixtureRow], as_of: dt.datetime) -> int | None:
         deadlines[row.round] = min(deadlines.get(row.round, row.kickoff_at), row.kickoff_at)
     upcoming = sorted((when, round) for round, when in deadlines.items() if when > as_of)
     return upcoming[0][1] if upcoming else None
+
+
+def finished_round(fixtures: Sequence[FixtureRow], as_of: dt.datetime) -> int | None:
+    """The newest round that has finished, or None."""
+    last: dict[int, dt.datetime] = {}
+    for row in matches(fixtures, as_of):
+        last[row.round] = max(last.get(row.round, row.kickoff_at), row.kickoff_at)
+    done = [round for round, kickoff in last.items() if as_of >= kickoff + FINISHED_AFTER]
+    return max(done, default=None)

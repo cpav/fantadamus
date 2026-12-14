@@ -32,12 +32,6 @@ def known_players(rows: Sequence[PlayerSeasonRow], as_of: dt.datetime) -> list[K
     ]
 
 
-def player_form(
-    rows: Sequence[PlayerSeasonRow], player_id: int, as_of: dt.datetime
-) -> PlayerSeasonRow | None:
-    return latest_by(rows, as_of, key=lambda row: row.player_id).get(player_id)
-
-
 def team_season(rows: Sequence[TeamSeasonRow], club: str, as_of: dt.datetime) -> TeamSeasonRow | None:
     """The club's row from the highest-ranked source, its newest read (mvp-collect R5.1)."""
     return best_by(rows, as_of, key=lambda row: row.club).get(club)

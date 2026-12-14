@@ -17,7 +17,6 @@ from pydantic import BaseModel
 
 from fantadamus.advice.advisor import (
     REFRESH,
-    ROME,
     TAKES_PENALTIES,
     Advisor,
     Facts,
@@ -29,9 +28,12 @@ from fantadamus.advice.advisor import (
     model_inputs,
     model_value,
 )
+from fantadamus.advice.facts import likeliest, noted
 from fantadamus.contracts.league import FormulaRule, LineupRules
 from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
+from fantadamus.core.roles import ROLE_WORDS, ROLES
+from fantadamus.core.time import ROME
 from fantadamus.domains.availability.consensus import Availability
 from fantadamus.domains.availability.news import page_disagreement
 from fantadamus.domains.calibration import summary_line
@@ -39,7 +41,7 @@ from fantadamus.domains.facts import Source
 from fantadamus.domains.fixtures.gold import matches as round_matches
 from fantadamus.domains.fixtures.silver import FixtureRow
 from fantadamus.domains.freshness import FACTS_WINDOW
-from fantadamus.domains.players.resolve import KnownPlayer, resolve
+from fantadamus.domains.players.resolve import KnownPlayer, resolve_all
 from fantadamus.domains.season.gold import known_players, league_goals_per_match
 from fantadamus.domains.sources import Confidence, describe, of_outlets
 from fantadamus.engine.constants import (
@@ -49,7 +51,7 @@ from fantadamus.engine.constants import (
     SIMULATIONS,
 )
 from fantadamus.engine.keepers import KeeperInputs, KeeperValue
-from fantadamus.engine.lineup import ROLE_WORDS, ROLES, Arrangement, Candidate, CannotFieldError, arrange
+from fantadamus.engine.lineup import Arrangement, Candidate, CannotFieldError, arrange
 from fantadamus.engine.outfield import OutfieldInputs, OutfieldValue, cameo_share
 from fantadamus.engine.rank import Label, Option, Scoring, label, verdict
 from fantadamus.engine.simulate import (
@@ -71,7 +73,6 @@ from fantadamus.league.rules import (
 )
 from fantadamus.league.squads import MINE, SquadStore, StoredSquad
 
-SCORERS_SHOWN = 5
 PLACE_CALLS = 2
 MOVES_SHOWN = 5
 _RULES = {
@@ -488,7 +489,7 @@ def _scorers(priced: Mapping[int, _Priced], arranged: Arrangement) -> list[Score
         for player in arranged.starters
         if isinstance(value := priced[player.player_id].value, OutfieldValue)
     ]
-    return sorted(chances, key=lambda scorer: (-scorer.chance, scorer.name))[:SCORERS_SHOWN]
+    return likeliest(chances, lambda scorer: scorer.chance, lambda scorer: scorer.name)
 
 
 def _warnings(
@@ -508,8 +509,9 @@ def _warnings(
         facts = part.facts
         name = facts.player.name
         found += facts.disagreements
+        caveats = facts.caveats(round)
         if facts.match is None:
-            found.append(f"{name} has no match in round {round}: counted as not playing.")
+            found += [caveats.no_match] if caveats.no_match is not None else []
             continue
         match = _match_name(advisor, facts.match)
         if facts.xg is not None and not facts.xg.from_odds:
@@ -525,13 +527,12 @@ def _warnings(
             and all(view.status == "not listed" for view in present.outlets)
         ):
             found.append(f"No outlet lists {name}: he's at the default {part.value.p_start:.0%} to start.")
-        if present is not None and present.by_surname:
-            written = ", ".join(present.by_surname)
-            found.append(f"The outlets write {written}: matched to {name} by surname.")
+        if caveats.by_surname is not None:
+            found.append(caveats.by_surname)
         if not facts.form.rated_appearances:
             found.append(f"{name} has no rated games: he's on his role's priors.")
-        if facts.form.role == "P" and facts.form.goals_conceded is None:
-            found.append(f"{name}'s goals conceded aren't known: an average defence is assumed.")
+        if caveats.conceded is not None:
+            found.append(caveats.conceded)
     for match, names in no_odds.items():
         found.append(
             f"{match} has no odds: its numbers come from team form. This affects {', '.join(names)}."
@@ -747,18 +748,12 @@ def _from_gathered(
 ) -> LineupResult:
     """The answer from the squad's facts: what to read first if they don't say enough."""
 
-    def noted(items: Sequence[RefreshItem]) -> list[RefreshItem]:
-        return [
-            item.model_copy(update={"collector": tried[item.fact]}) if item.fact in tried else item
-            for item in items
-        ]
-
     round, first_kickoff = gathered.round, gathered.first_kickoff
     with_match = [side for side in gathered.sides if side.match is not None]
     if gathered.needed or round is None or first_kickoff is None or not with_match:
-        return LineupResult(status="refresh", message=REFRESH, refresh=noted(gathered.needed))
+        return LineupResult(status="refresh", message=REFRESH, refresh=noted(gathered.needed, tried))
     if all(side.present is None for side in with_match):
-        return LineupResult(status="refresh", message=REFRESH, refresh=noted(gathered.plan.items))
+        return LineupResult(status="refresh", message=REFRESH, refresh=noted(gathered.plan.items, tried))
     return _answer(
         advisor,
         stored,
@@ -768,7 +763,7 @@ def _from_gathered(
         when,
         round,
         first_kickoff,
-        noted(gathered.better),
+        noted(gathered.better, tried),
         asked,
         log=log,
         rounds=rounds,
@@ -834,23 +829,16 @@ def squad_at(
 
 def _named(names: Sequence[str], players: Sequence[KnownPlayer]) -> dict[str, int] | LineupResult:
     """Each name's player ID within the squad, or what to do about the ones that don't find one."""
-    found: dict[str, int] = {}
-    unresolved: dict[str, list[KnownPlayer]] = {}
-    for name in names:
-        resolution = resolve(name, players)
-        if resolution.player is not None:
-            found[name] = resolution.player.player_id
-        elif resolution.candidates:
-            unresolved[name] = resolution.candidates
-        else:
-            return LineupResult(status="refused", message=f"{name} isn't in this squad.")
-    if unresolved:
+    resolved = resolve_all(names, players)
+    if resolved.unknown:
+        return LineupResult(status="refused", message=f"{resolved.unknown[0]} isn't in this squad.")
+    if resolved.unplaced:
         return LineupResult(
             status="choose",
             message="A name matches more than one player of this squad: ask which.",
-            unresolved=unresolved,
+            unresolved=resolved.unplaced,
         )
-    return found
+    return {name: player.player_id for name, player in resolved.found}
 
 
 def _override(advised: Simulated, chosen: Simulated, arranged: Arrangement) -> Override:

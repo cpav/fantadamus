@@ -21,24 +21,12 @@ import re
 from dataclasses import dataclass
 
 from fantadamus.contracts.availability.unavailable import BodyPart, InjuryKind
+from fantadamus.core.time import MESI
 
 MONTHS = {
     name: number
     for number, name in enumerate(
-        (
-            "gennaio",
-            "febbraio",
-            "marzo",
-            "aprile",
-            "maggio",
-            "giugno",
-            "luglio",
-            "agosto",
-            "settembre",
-            "ottobre",
-            "novembre",
-            "dicembre",
-        ),
+        MESI,
         start=1,
     )
 }

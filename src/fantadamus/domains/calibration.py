@@ -21,15 +21,13 @@ from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.core.names import name_key
 from fantadamus.domains.availability.silver import OfficialLineupRow
 from fantadamus.domains.cards import MatchNumbers
-from fantadamus.domains.fixtures.gold import matches
+from fantadamus.domains.fixtures.gold import FINISHED_AFTER, matches
 from fantadamus.domains.fixtures.silver import FixtureRow
-from fantadamus.domains.players.resolve import KnownPlayer, resolve, same_surname
+from fantadamus.domains.players.resolve import KnownPlayer, named
 from fantadamus.domains.review import Read, Round, player_round
 from fantadamus.domains.season.silver import PlayerSeasonRow
 from fantadamus.lake.decision_log import Decision, LoggedPlayer
 
-FINISHED_AFTER = dt.timedelta(hours=12)
-"""*(start)* How long after a round's last kickoff it counts as finished: the statistics page must update."""
 STARTING = "Starting"
 RATING = "Getting a rating"
 SCORING = "Scoring, if he started"
@@ -244,15 +242,6 @@ def round_frame(fixtures: Sequence[FixtureRow], round: int, as_of: dt.datetime) 
     )
 
 
-def finished_round(fixtures: Sequence[FixtureRow], as_of: dt.datetime) -> int | None:
-    """The newest round that has finished, or None."""
-    last: dict[int, dt.datetime] = {}
-    for row in matches(fixtures, as_of):
-        last[row.round] = max(last.get(row.round, row.kickoff_at), row.kickoff_at)
-    done = [round for round, kickoff in last.items() if as_of >= kickoff + FINISHED_AFTER]
-    return max(done, default=None)
-
-
 def last_told(
     decisions: Iterable[Decision], round: int, kickoff_of: Callable[[int], dt.datetime | None]
 ) -> dict[int, LoggedPlayer]:
@@ -301,16 +290,17 @@ class ClubSheet:
 
 def club_sheet(rows: Iterable[OfficialLineupRow], mates: Sequence[KnownPlayer]) -> ClubSheet:
     """From one club's rows of an official lineup, each name found among his club-mates."""
-    starters, named = set(), set()
+    starters: set[int] = set()
+    placed: set[int] = set()
     unnamed = False
     for row in rows:
         unnamed = unnamed or bool(row.unnamed_starters)
-        player = resolve(row.name, mates).player or same_surname(row.name, mates)
+        player = named(row.name, mates)
         if player is not None:
-            named.add(player.player_id)
+            placed.add(player.player_id)
             if row.status == "starter":
                 starters.add(player.player_id)
-    return ClubSheet(frozenset(starters), frozenset(named), unnamed)
+    return ClubSheet(frozenset(starters), frozenset(placed), unnamed)
 
 
 @dataclass(frozen=True)

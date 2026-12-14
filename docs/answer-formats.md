@@ -237,6 +237,9 @@ Wikipedia, Champions League
   starting is said as a disagreement; his chance of starting stays the outlets'.
 - **Rest days, injuries, bans and a rater's claim are context:** they move no number. A card carries each side's
   rest-days line only, to stay within its size.
+- **Two chances of scoring** (`mvp-app`): the card's `p_scores_in_match` is a player's chance of scoring in the
+  match, starting or coming on, and ranks the likeliest scorers; `p_scores`, in every other answer, is his chance if
+  he starts.
 - **Without league rules** the points are Classic's, and the card says so. A viewer in a live chat gets one at once.
 - **Past the deadline,** a match of that round comes as it stood then, said so.
 

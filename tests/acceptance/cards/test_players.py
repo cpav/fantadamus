@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import pytest
 
+from fantadamus.advice.facts import likeliest
 from fantadamus.domains.cards import (
     card_player,
-    likeliest_scorers,
+    card_scorers,
     rotation_risks,
     scoring_rules,
     takers,
@@ -31,7 +32,9 @@ def test_at5_a_scorer_by_hand() -> None:
     value = part.value
     assert isinstance(value, OutfieldValue)
     found = card_player(part)
-    assert found.p_scores == pytest.approx(0.8 * value.p_scores + value.p_cameo * value.p_scores_cameo)
+    assert found.p_scores_in_match == pytest.approx(
+        0.8 * value.p_scores + value.p_cameo * value.p_scores_cameo
+    )
     assert found.p_scores_if_starts == value.p_scores
     assert found.goal_share == value.goal_share
     assert (found.p_clean_sheet, found.expected_conceded) == (None, None)
@@ -51,13 +54,15 @@ def test_at5_the_likeliest_scorers() -> None:
         valued(listed("Beta Nove", "A", club="beta"), goals=4),
         valued(listed("Beta Due", "D", club="beta"), goals=0),
     ]
-    found = likeliest_scorers(parts)
-    by_chance = sorted(parts[1:], key=lambda part: -(card_player(part).p_scores or 0.0))
+    found = likeliest(
+        card_scorers(parts), lambda scorer: scorer.p_scores_in_match, lambda scorer: scorer.name
+    )
+    by_chance = sorted(parts[1:], key=lambda part: -(card_player(part).p_scores_in_match or 0.0))
     assert [scorer.name for scorer in found] == [part.listed.player.name for part in by_chance[:5]]
     assert "Alfa Tredici" in [scorer.name for scorer in found]
     assert "Alfa Uno" not in [scorer.name for scorer in found]
-    assert [scorer.p_scores for scorer in found] == sorted(
-        (scorer.p_scores for scorer in found), reverse=True
+    assert [scorer.p_scores_in_match for scorer in found] == sorted(
+        (scorer.p_scores_in_match for scorer in found), reverse=True
     )
 
 
@@ -69,9 +74,9 @@ def test_at5_a_keeper() -> None:
     found = card_player(part)
     assert found.p_clean_sheet == value.p_clean_sheet
     assert found.expected_conceded == 1.2
-    assert (found.p_scores, found.p_scores_if_starts, found.goal_share) == (None, None, None)
+    assert (found.p_scores_in_match, found.p_scores_if_starts, found.goal_share) == (None, None, None)
     shown = found.model_dump()  # a card leaves out the fields a keeper doesn't have, to stay within its size
-    assert {"p_scores", "p_scores_if_starts", "goal_share"}.isdisjoint(shown)
+    assert {"p_scores_in_match", "p_scores_if_starts", "goal_share"}.isdisjoint(shown)
     assert {"p_clean_sheet", "expected_conceded", "key"} <= set(shown)
 
 
@@ -161,8 +166,8 @@ def test_at6_a_leagues_own_rules() -> None:
     part = listed("Alfa Nove", "A", (80, 80, 80, 80))
     classic, own = card_player(valued(part, goals=5)), card_player(valued(part, goals=5, rules=league))
     assert own.key > classic.key
-    assert (own.p_start, own.p_scores, own.goal_share) == (
+    assert (own.p_start, own.p_scores_in_match, own.goal_share) == (
         classic.p_start,
-        classic.p_scores,
+        classic.p_scores_in_match,
         classic.goal_share,
     )
