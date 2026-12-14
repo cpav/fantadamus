@@ -152,7 +152,8 @@ median stayed above the budget, on runners that ran the same tests in 151 s or 3
 gate spec next (the report's decision 3, 2026-12-13): `mvp-split-ci`, the tests split across two CI jobs that run at
 once; requirements, design and tasks approved 2026-12-13, with the 5-minute budget kept; built and signed off 2026-12-13, CI's median at 185 s. Then the review's R3 to R7, one
 application with thin adapters, as `mvp-app` (decided again by the owner on 2026-12-13, all five before the
-endpoint); requirements, design and tasks approved 2026-12-13.
+endpoint); requirements, design and tasks approved 2026-12-13; built 2026-12-13 to 2026-12-14, awaiting the owner's
+sign-off. Then the endpoint itself.
 
 Trades, auctions and market valuation stay out of scope.
 

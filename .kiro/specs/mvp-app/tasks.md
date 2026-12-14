@@ -119,14 +119,14 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
 
 - [ ] 6. The measurements, the docs, the report and the sign-off
   - Branch: `docs/ap-6-report` · Depends on: 5 · ADRs: none
-  - [ ] 6.1 Ten CI runs of the last pull request's head and their median; `make test-fast` three times on the owner's
+  - [x] 6.1 Ten CI runs of the last pull request's head and their median; `make test-fast` three times on the owner's
     Mac.
     - _Requirements: R8.3_
     - _Test: **AT-10** the times, in the report_
-  - [ ] 6.2 No package added; `structure.md`, `tech.md`, the README and `product.md`.
+  - [x] 6.2 No package added; `structure.md`, `tech.md`, the README and `product.md`.
     - _Requirements: R9.1, R9.3_
     - _Test: **AT-11** `tests/acceptance/app/test_at11_docs.py`_
-  - [ ] 6.3 The report, `docs/reports/spec-mvp-app.md`: what moved, the answers' counts at each task, the tests that
+  - [x] 6.3 The report, `docs/reports/spec-mvp-app.md`: what moved, the answers' counts at each task, the tests that
     changed and why, and what comes next.
     - _Requirements: R8.1, R8.2_
     - _Test: the report_
