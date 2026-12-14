@@ -35,6 +35,7 @@ from fantadamus.domains.recalibration import propose, render_proposal, scoreline
 from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
 from fantadamus.lake.calibration_store import CalibrationStore
+from fantadamus.lake.files import LocalFiles
 from fantadamus.lake.home import DEFAULT_HOME, HomeError, Stores, open_home
 from fantadamus.mcp.http import http_app, serve_http, user_of
 from fantadamus.mcp.keys import Keys, file_hashes
@@ -72,7 +73,8 @@ def _serve(args: argparse.Namespace) -> int:
         )
         server.run("stdio")
         return 0
-    keys = Keys(load=file_hashes(Path(args.keys)), clock=utc_now)
+    where = Path(args.keys)
+    keys = Keys(load=file_hashes(LocalFiles(where.parent), where.name), clock=utc_now)
     server = build_server(
         _stores(args),
         allowed_hosts=load_allowed_hosts(Path(args.sources)),

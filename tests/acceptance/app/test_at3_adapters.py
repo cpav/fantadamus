@@ -29,6 +29,9 @@ def test_at3_mcp_holds_the_server_and_the_tools() -> None:
     assert found == {
         "__init__.py",
         "server.py",
+        "http.py",  # the same server over HTTP, behind the players' keys (mvp-online C4)
+        "keys.py",
+        "endpoint.py",
         "tools/__init__.py",
         *(f"tools/{name}.py" for name in TOOL_MODULES),
     }
