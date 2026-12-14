@@ -1,7 +1,7 @@
 # Implementation Plan: `mvp-online` (Phase 3, fourth spec)
 
-Status: **Draft for the owner's approval** · From the approved [requirements](requirements.md) (2026-12-14) and the
-[design](design.md) (draft)
+Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the end of slice") · From the approved
+[requirements](requirements.md) and [design](design.md) (2026-12-14)
 
 ## How to read and run these tasks
 
