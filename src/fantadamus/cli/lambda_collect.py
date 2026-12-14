@@ -27,13 +27,12 @@ from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import Clock, utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
-from fantadamus.lake.s3_lake import LakeCopy
-from fantadamus.mcp.endpoint import LAKE_COPY, ROOT, sites
-from fantadamus.mcp.server import load_allowed_hosts
+from fantadamus.lake.s3_lake import LAKE_COPY, LakeCopy
 from fantadamus.web.cadence import collect_due
 from fantadamus.web.collector import Collector, CollectReport, load_collector
 from fantadamus.web.fetch import Fetcher, FetchError, Transport, http_transport
 from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.sites import ROOT, load_allowed_hosts, sites
 
 SQUADS = "-squads.json"
 

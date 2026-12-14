@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ from typing import Any
 from botocore.exceptions import ClientError
 
 MARKER = "_written.json"
+LAKE_COPY = Path(tempfile.gettempdir()) / "home" / "lake"
+"""Where a Lambda keeps its copy: on AWS, `/tmp`, its own disk, private to its container."""
 STATE = ".copy.json"
 """Beside the copy: the marker it was made at, and each object's ETag."""
 
