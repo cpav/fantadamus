@@ -7,8 +7,10 @@ The lake and each private file sit in their own folder under the home, as they a
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from fantadamus.lake.alert_log import AlertLog
 from fantadamus.lake.calibration_store import CalibrationStore
@@ -18,12 +20,43 @@ from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.lake.files import Files, LocalFiles
 from fantadamus.lake.migrate import migrate
 from fantadamus.lake.review_log import ReviewLog
+from fantadamus.lake.s3_files import S3Files
+from fantadamus.lake.s3_lake import LakeCopy
 from fantadamus.league.fielded import FieldedStore
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
 
 DEFAULT_HOME = Path("data/local")
 """The git-ignored home of a local installation, relative to the repository, where `uv --directory` runs."""
+S3_CACHE = Path.home() / ".cache" / "fantadamus" / "s3"
+"""Where the owner's commands keep their copy of a lake on S3."""
+LAKE_WRITERS = frozenset({"collect", "rebuild", "serve"})
+"""The commands that write the lake: the lake on S3 has one writer, the collector (mvp-online design C3)."""
+
+
+class HomeError(Exception):
+    """A home that can't be used as asked."""
+
+
+@dataclass(frozen=True)
+class S3Home:
+    """A home on S3, `s3://<bucket>/<prefix>`; the prefix is `home` when none is given."""
+
+    bucket: str
+    prefix: str
+
+    @classmethod
+    def parse(cls, text: str) -> S3Home | None:
+        if not text.startswith("s3://"):
+            return None
+        bucket, _, prefix = text.removeprefix("s3://").partition("/")
+        return cls(bucket, prefix.strip("/") or "home")
+
+
+def _s3_client() -> Any:
+    import boto3  # here, not at the top: only an S3 home needs it, and it is slow to import
+
+    return boto3.client("s3")
 
 
 @dataclass(frozen=True)
@@ -60,3 +93,47 @@ class Stores:
             alerts=AlertLog(home / "alerts"),
             calibration=CalibrationStore(home / "calibration"),
         )
+
+    @classmethod
+    def online(cls, client: Any, bucket: str, prefix: str, lake_copy: Path) -> Stores:
+        """Every store of a home on S3 (mvp-online design C3): each private folder an `S3Files` under the
+        prefix, and the lake the local copy `LakeCopy` keeps, which DuckDB reads. The copy is already in the
+        current layout: the owner's home was moved before it was brought up."""
+
+        def at(folder: str) -> S3Files:
+            return S3Files(client, bucket, f"{prefix.strip('/')}/{folder}")
+
+        league = at("league")
+        here = Path("online")  # the stores' own roots, for their messages; their files are on S3
+        return cls(
+            home=lake_copy.parent,
+            lake=LakeStore(lake_copy),
+            rules=RulesStore(here / "league", league),
+            squads=SquadStore(here / "league", league),
+            fielded=FieldedStore(here / "league", league),
+            decisions=DecisionLog(here / "decisions", at("decisions")),
+            collect_log=CollectLog(here / "collect", at("collect")),
+            robots=at("collect/robots"),
+            reviews=ReviewLog(here / "reviews", at("reviews")),
+            alerts=AlertLog(here / "alerts", at("alerts")),
+            calibration=CalibrationStore(here / "calibration", at("calibration")),
+        )
+
+
+def open_home(text: str, command: str, client: Callable[[], Any] = _s3_client) -> Stores:
+    """The stores of `--home`: a folder on disk, or `s3://<bucket>/<prefix>` with its lake copied here
+    first."""
+    online = S3Home.parse(text)
+    if online is None:
+        return Stores.at(Path(text))
+    if command in LAKE_WRITERS:
+        raise HomeError(
+            f"`{command}` writes the lake, and the lake on S3 is written by the collector only"
+            " (mvp-online design C3): run it on a local home"
+        )
+    s3 = client()
+    copy = LakeCopy(
+        s3, online.bucket, f"{online.prefix}/lake", S3_CACHE / online.bucket / online.prefix / "lake"
+    )
+    copy.refresh()
+    return Stores.online(s3, online.bucket, online.prefix, copy.local)

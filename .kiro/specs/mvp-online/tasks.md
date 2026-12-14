@@ -66,17 +66,19 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Requirements: R2.4_
     - _Test: `terraform output` shows the state bucket, the role and the budget; noted in the report_
 
-- [ ] 4. The home on S3
+- [x] 4. The home on S3
   - Branch: `feat/on-4-s3-home` · Depends on: 1 · ADRs: ADR-0003
-  - [ ] 4.1 `S3Files` with conditional writes and `ConflictError`; the stores that write whole files merge and retry.
+  - [x] 4.1 `S3Files` with conditional writes and `ConflictError`; the stores that write whole files merge and retry.
     - _Requirements: R3.1, R3.2_
     - _Test: **P1** `tests/property/online/test_s3_files.py`; **AT-3** `tests/integration/online/test_s3_files.py`_
-  - [ ] 4.2 The lake copy, refreshed by `lake/_written.json`; `Stores.online`; `--home s3://…` for the owner's commands.
+  - [x] 4.2 The lake copy, refreshed by `lake/_written.json`; `Stores.online`; `--home s3://…` for the owner's commands.
     - _Requirements: R3.3, R3.5_
     - _Test: **P4** `tests/property/online/test_lake_copy.py`; `tests/unit/online/test_home.py`_
-  - [ ] 4.3 `make upload-home`, which copies the owner's home byte for byte and reports counts.
+  - [x] 4.3 `make upload-home`, which copies the owner's home byte for byte and reports counts.
     - _Requirements: R3.5_
     - _Test: `tests/integration/online/test_upload_home.py` (`moto`)_
+    - 2026-12-14: P1 and AT-3 fail when the write's condition is dropped; P4 found that publishing an empty lake
+      crashed, fixed. `boto3`, `moto` and the boto3 stubs added; the audit stays clean.
 
 - [ ] 5. The endpoint and its keys
   - Branch: `feat/on-5-endpoint` · Depends on: 4 · ADRs: ADR-0009

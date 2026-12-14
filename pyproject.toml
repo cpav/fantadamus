@@ -5,6 +5,7 @@ description = "A Fantacalcio advisor: data products, a decision engine and MCP t
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "boto3>=1.44,<2",
     "duckdb>=2.0,<3",
     "mcp>=2.3,<3",
     "pydantic>=2.14,<3",
@@ -24,8 +25,11 @@ mutation = [
     "mutmut>=3.7,<3.8",
 ]
 dev = [
+    "boto3-stubs[lambda,s3,sns,ssm]>=1.44,<2",
+    "botocore-stubs>=1.43,<2",
     "conventional-pre-commit>=4.4,<5",
     "hypothesis>=6.170,<7",
+    "moto[s3,sns,ssm]>=5.2,<6",
     "mypy>=2.4,<3",
     "pip-audit>=2.10,<3",
     "pre-commit>=4.7,<5",
