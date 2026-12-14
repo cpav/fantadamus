@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from fantadamus.advice.advisor import DEFAULT_READING_LIST, load_reading_list
 from fantadamus.advice.alerts import check_alerts
@@ -35,9 +36,12 @@ from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
 from fantadamus.lake.calibration_store import CalibrationStore
 from fantadamus.lake.home import DEFAULT_HOME, HomeError, Stores, open_home
+from fantadamus.mcp.http import http_app, user_of
+from fantadamus.mcp.keys import Keys, file_hashes
 from fantadamus.mcp.server import (
     DEFAULT_SOURCES,
     build_advisor,
+    build_server,
     load_allowed_hosts,
     load_instructions,
 )
@@ -49,18 +53,39 @@ DEFAULT_CLUBS = Path("config/clubs.toml")
 HOME_HELP = f"the folder with the lake and every private file (default: {DEFAULT_HOME})"
 
 
+def _uvicorn_run(app: Any, *, host: str, port: int, log_level: str) -> None:
+    """Serve `app` until stopped (`serve --http`)."""
+    import uvicorn  # here, not at the top: only `serve --http` needs it
+
+    uvicorn.run(app, host=host, port=port, log_level=log_level)
+
+
 def _serve(args: argparse.Namespace) -> int:
-    server = build_advisor(
+    if not args.http:
+        server = build_advisor(
+            _stores(args),
+            allowed_hosts=load_allowed_hosts(Path(args.sources)),
+            clubs=_clubs(),
+            reading=load_reading_list(),
+            user=args.user,
+            clock=utc_now,
+            instructions=load_instructions(),
+            collector=load_collector(),
+        )
+        server.run("stdio")
+        return 0
+    keys = Keys(load=file_hashes(Path(args.keys)), clock=utc_now)
+    server = build_server(
         _stores(args),
         allowed_hosts=load_allowed_hosts(Path(args.sources)),
         clubs=_clubs(),
         reading=load_reading_list(),
-        user=args.user,
+        user_of=user_of(keys),
         clock=utc_now,
         instructions=load_instructions(),
         collector=load_collector(),
     )
-    server.run("stdio")
+    _uvicorn_run(http_app(server, keys, public=False), host="127.0.0.1", port=args.port, log_level="warning")
     return 0
 
 
@@ -276,6 +301,15 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("--home", default=str(DEFAULT_HOME), help=HOME_HELP)
     serve.add_argument(
         "--user", default="owner", help="pseudonymous user ID: whose league rules, who submitted"
+    )
+    serve.add_argument(
+        "--http",
+        action="store_true",
+        help="serve over HTTP on 127.0.0.1, behind the players' keys (mvp-online)",
+    )
+    serve.add_argument("--port", type=int, default=8787, help="the HTTP port (with --http)")
+    serve.add_argument(
+        "--keys", default="data/private/keys.json", help="the players' key hashes (with --http)"
     )
     serve.set_defaults(handler=_serve)
 

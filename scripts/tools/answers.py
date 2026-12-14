@@ -16,10 +16,11 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import datetime as dt
 import json
 import sys
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -132,7 +133,7 @@ def _offline() -> None:
     Fetcher.__init__.__kwdefaults__ = defaults
 
 
-def _server(home: Path, user: str, clock: _Clock) -> Any:
+def _server(home: Path, user: str, clock: _Clock, user_of: Any = None) -> Any:
     from fantadamus.advice.advisor import load_reading_list
     from fantadamus.advice.app import Config, build_app
     from fantadamus.cli.__main__ import _clubs
@@ -145,8 +146,36 @@ def _server(home: Path, user: str, clock: _Clock) -> Any:
     config = Config(hosts, _clubs(), load_reading_list(), load_collector())
     server = AdvisorServer(name="fantadamus", instructions=load_instructions())
     app = build_app(Stores.at(home), config, clock, transport=_refuse)
-    register_tools(server, app, lambda _context: user)
+    register_tools(server, app, user_of or (lambda _context: user))
     return server
+
+
+@contextlib.asynccontextmanager
+async def _connected(home: Path, user: str, clock: _Clock, *, http: bool) -> AsyncIterator[Any]:
+    """A client of the tools: in-process as on stdio, or over HTTP behind a key, as the endpoint serves them
+    (mvp-online AT-5)."""
+    from mcp import Client
+
+    if not http:
+        async with Client(_server(home, user, clock)) as client:
+            yield client
+        return
+    import httpx2
+    from mcp.client.streamable_http import streamable_http_client
+
+    from fantadamus.mcp.http import http_app, running, user_of
+    from fantadamus.mcp.keys import Keys, make_key
+
+    key, digest = make_key()
+    keys = Keys(load=lambda: {user: digest}, clock=clock)
+    web = http_app(_server(home, user, clock, user_of(keys)), keys, public=True)
+    async with running(web):
+        transport = httpx2.ASGITransport(app=web)
+        headers = {"Authorization": f"Bearer {key}"}
+        web_client = httpx2.AsyncClient(transport=transport, base_url="http://endpoint", headers=headers)
+        mcp_http = streamable_http_client("http://endpoint/mcp", http_client=web_client)
+        async with web_client, Client(mcp_http) as client:
+            yield client
 
 
 def _fixtures(home: Path, as_of: dt.datetime) -> list[Any]:
@@ -208,7 +237,9 @@ def _content(result: Any) -> Any:
     return [getattr(block, "text", None) for block in result.content]
 
 
-async def _record(home: Path, user: str, rounds: int, now: dt.datetime) -> list[dict[str, Any]]:
+async def _record(
+    home: Path, user: str, rounds: int, now: dt.datetime, *, http: bool = False
+) -> list[dict[str, Any]]:
     from mcp import Client
 
     from fantadamus.lake.home import Stores
@@ -225,7 +256,7 @@ async def _record(home: Path, user: str, rounds: int, now: dt.datetime) -> list[
         result = await client.call_tool(tool, arguments)
         asked.append({"key": f"{tool} {label}", "tool": tool, "answer": _content(result)})
 
-    async with Client(_server(home, user, clock)) as client:
+    async with _connected(home, user, clock, http=http) as client:
         for tool in sorted((await client.list_tools()).tools, key=lambda tool: tool.name):
             asked.append({"key": f"inputs {tool.name}", "tool": "inputs", "answer": tool.input_schema})
         for round, deadline in _deadlines(fixtures, now, rounds):
@@ -277,8 +308,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.add_argument("--user", default="owner")
         parser.add_argument("--rounds", type=int, default=3)
         parser.add_argument("--now", type=dt.datetime.fromisoformat, default=dt.datetime.now(dt.UTC))
+        parser.add_argument(
+            "--http", action="store_true", help="over HTTP behind a key, as the endpoint serves"
+        )
         options = parser.parse_args(args[1:])
-        asked = asyncio.run(_record(options.home, options.user, options.rounds, options.now))
+        asked = asyncio.run(
+            _record(options.home, options.user, options.rounds, options.now, http=options.http)
+        )
         options.out.write_text(json.dumps(asked, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"recorded {len(asked)} answers")
         return 0

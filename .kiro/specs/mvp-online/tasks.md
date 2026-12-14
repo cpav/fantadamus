@@ -80,15 +80,17 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - 2026-12-14: P1 and AT-3 fail when the write's condition is dropped; P4 found that publishing an empty lake
       crashed, fixed. `boto3`, `moto` and the boto3 stubs added; the audit stays clean.
 
-- [ ] 5. The endpoint and its keys
+- [x] 5. The endpoint and its keys
   - Branch: `feat/on-5-endpoint` · Depends on: 4 · ADRs: ADR-0009
-  - [ ] 5.1 The key middleware, the keys from SSM refreshed every five minutes, the endpoint's `user_of`.
+  - [x] 5.1 The key middleware, the keys from SSM refreshed every five minutes, the endpoint's `user_of`.
     - _Requirements: R4.2, R4.3_
     - _Test: **P2** `tests/property/online/test_keys.py`; **AT-4** `tests/acceptance/online/test_at4_keys.py`_
-  - [ ] 5.2 `serve --http` with a local keys file; every tool over HTTP; the answers over HTTP equal those over stdio
+  - [x] 5.2 `serve --http` with a local keys file; every tool over HTTP; the answers over HTTP equal those over stdio
     on a copy of the owner's home.
     - _Requirements: R4.1, R4.4, R4.6, R8.2_
     - _Test: **AT-5** `tests/integration/online/test_at5_http.py` (in-process), and the counts in the pull request_
+    - 2026-12-14: on fresh copies of the owner's home, 152 of 152 answers over HTTP behind a key equal stdio's
+      (`answers record --http`).
 
 - [ ] 6. Collection and alerts on AWS
   - Branch: `feat/on-6-collector` · Depends on: 4 · ADRs: ADR-0003, ADR-0010
