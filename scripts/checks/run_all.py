@@ -61,6 +61,7 @@ STATIC = [
     Check("hook-config", _module("hook_config")),
     Check("identities", _module("identities", "--tree")),
     Check("secrets", _module("secrets", "--history")),
+    Check("infra", _module("infra")),  # mvp-online R7.2
 ]
 # Phase 0's tests of ruff and mypy run in the thorough run instead (mvp-gate R4.3).
 PYTEST = (*UV, "pytest", "-m", "not selftest", "-n", "4", "--dist", "worksteal")
@@ -103,6 +104,7 @@ THOROUGH = [
 
 GROUPS: dict[str, list[Check]] = {
     "static": STATIC,
+    "infra": [check for check in STATIC if check.name == "infra"],
     "tests": TESTS,
     "audit": AUDIT,
     "thorough": THOROUGH,
