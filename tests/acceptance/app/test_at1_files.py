@@ -21,6 +21,7 @@ ALLOWED: dict[str, set[str] | None] = {
     "cli/__main__.py": READS_CONFIG,  # config/clubs.toml
     "cli/notify.py": READS_CONFIG,  # the notification settings
     "mcp/server.py": READS_CONFIG,  # config/sources.toml and the agent prompt
+    "mcp/endpoint.py": READS_CONFIG,  # the same configuration, from the Lambda's zip (mvp-online C4)
     "advice/advisor.py": READS_CONFIG,  # config/reading_list.toml
     "web/collector.py": READS_CONFIG,  # config/reading_list.toml's collector
 }

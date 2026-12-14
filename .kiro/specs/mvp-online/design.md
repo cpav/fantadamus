@@ -156,6 +156,13 @@ The templates render offline with `terraform console` on mock values.
     credentials;
   - CloudWatch logs kept 14 days, holding the request's path, status and duration, never its body or headers.
 
+- *As built in task 5, 2026-12-14:* the key check is ASGI middleware in front of the SDK's app, and the endpoint's
+  `user_of` maps the same `Authorization` header to its player through the same `Keys`, so nothing passes between
+  them. `mcp/endpoint.py` builds the Lambda's app from its environment (`FANTADAMUS_BUCKET`, `FANTADAMUS_ROOT` for
+  the zip's `config/` and `docs/`). Until ADR-0010's result, that app has no collector and no page reader, so
+  `collect` and `read_page` aren't served (R5.1); calibration is the collector's. `scripts/tools/keys.py` makes a
+  key into a local file or SSM; `serve --http` listens on 127.0.0.1 only.
+
 ### C5. Collection on AWS (R5)
 
 - **The collector** `fantadamus-collect` (`cli/lambda_collect.py`): a plain handler, with reserved concurrency 1.

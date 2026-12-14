@@ -12,7 +12,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import Tool
 
 from fantadamus.advice.advisor import ReadingItem
-from fantadamus.advice.app import Config, build_app
+from fantadamus.advice.app import Config, UserOf, build_app
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
@@ -69,6 +69,25 @@ def load_instructions(path: Path = DEFAULT_PROMPT) -> str:
     return path.read_text(encoding="utf-8").split("\n---\n", 1)[1].strip() + "\n"
 
 
+def build_server(
+    stores: Stores,
+    *,
+    allowed_hosts: Sequence[str],
+    clubs: Clubs,
+    reading: dict[str, ReadingItem],
+    user_of: UserOf,
+    clock: Clock,
+    instructions: str,
+    collector: CollectorConfig,
+) -> MCPServer:
+    """The application on one home's stores, built once, and every tool registered on it, each asking
+    `user_of` who it answers (mvp-app design C4; mvp-online design C4)."""
+    app = build_app(stores, Config(tuple(allowed_hosts), clubs, reading, collector), clock)
+    server = AdvisorServer(name="fantadamus", instructions=instructions)
+    register_tools(server, app, user_of)
+    return server
+
+
 def build_advisor(
     stores: Stores,
     *,
@@ -80,9 +99,14 @@ def build_advisor(
     instructions: str,
     collector: CollectorConfig,
 ) -> MCPServer:
-    """The server Claude Desktop runs for `user`: the application on one home's stores, built once, and every
-    tool registered on it (mvp-app design C4)."""
-    app = build_app(stores, Config(tuple(allowed_hosts), clubs, reading, collector), clock)
-    server = AdvisorServer(name="fantadamus", instructions=instructions)
-    register_tools(server, app, lambda _context: user)
-    return server
+    """The server Claude Desktop runs on stdio for `user`."""
+    return build_server(
+        stores,
+        allowed_hosts=allowed_hosts,
+        clubs=clubs,
+        reading=reading,
+        user_of=lambda _context: user,
+        clock=clock,
+        instructions=instructions,
+        collector=collector,
+    )
