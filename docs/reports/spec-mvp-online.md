@@ -48,8 +48,30 @@ Phase 3's exit gate.
 | AT-7: the first deploy and its smoke test | **The owner's step** |
 | AT-8: the probe's result in ADR-0010 | **The owner's step** |
 | AT-9: both players answered from their apps | **The owners' step**, Phase 3's exit gate |
-| AT-10: ten CI runs | TBD |
+| AT-10: ten CI runs | Pass: median 187 s against the 5-minute budget, none failed |
 | AT-11: the docs | Pass |
+
+## The gate
+
+Ten runs, one after another, of [run 49374108174](https://github.com/cpav/fantadamus/actions/runs/49374108174)
+(#233's head): its first attempt and nine re-runs, each from its start to the end of its last job. All ten passed.
+The median is 187 s (186.5), from 162 to 224 s, under the 5-minute budget (R10.3); `mvp-app` ended at 194 s. The
+`static` job now takes about 50 s, twice what it took, because `make check-infra` initialises Terraform and plans
+the stack offline for its snapshot. The tests: 2,188 passed and 10 skipped in `make check` on the spec's last branch,
+19 of 19 checks.
+
+| Run | Wall | `static` | `tests (1)` | `tests (2)` | `check` |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 219 s | 49 s | 206 s | 139 s | 10 s |
+| 2 | 205 s | 59 s | 184 s | 140 s | 12 s |
+| 3 | 164 s | 50 s | 143 s | 121 s | 14 s |
+| 4 | 176 s | 46 s | 153 s | 143 s | 15 s |
+| 5 | 207 s | 56 s | 187 s | 114 s | 12 s |
+| 6 | 181 s | 47 s | 156 s | 139 s | 16 s |
+| 7 | 162 s | 48 s | 133 s | 136 s | 17 s |
+| 8 | 192 s | 61 s | 158 s | 168 s | 15 s |
+| 9 | 178 s | 51 s | 142 s | 147 s | 22 s |
+| 10 | 224 s | 51 s | 193 s | 130 s | 23 s |
 
 ## The owner's steps, in order
 
