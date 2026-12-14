@@ -82,7 +82,7 @@ def check(root: Path = INFRA, run: Run = _default_run) -> CheckResult:
                 break  # a module that doesn't initialise can't be validated
     if problems:
         return CheckResult(NAME, ok=False, message="; ".join(problems))
-    return CheckResult(NAME, ok=True, message=f"{len(found)} modules")
+    return CheckResult(NAME, ok=True, message=f"{len(found)} module{'' if len(found) == 1 else 's'}")
 
 
 def main() -> int:

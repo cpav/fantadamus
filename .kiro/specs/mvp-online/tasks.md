@@ -47,18 +47,20 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
 
 - [ ] 3. The bootstrap, with the budget alarm
   - Branch: `feat/on-3-bootstrap` · Depends on: 2 · ADRs: ADR-0002, ADR-0003
-  - [ ] 3.1 The state bucket, the boundary and the deploy role from their templates, and the assume-only user;
+  - [x] 3.1 The state bucket, the boundary and the deploy role from their templates, and the assume-only user;
     `terraform test` with a mock provider.
     - _Requirements: R2.1, R2.2_
-    - _Test: `infra/bootstrap/tests/bucket.tftest.hcl`, `role.tftest.hcl`; **AT-2**
+    - _Test: `infra/bootstrap/tests/setup.tftest.hcl`; **AT-2**
       `tests/infra/test_deploy_policy.py` (escalation, `gamegusto-*`, its own job, the size limit)_
-  - [ ] 3.2 The budget (amount and e-mail from private configuration, four notifications); `private.example.toml`
+    - 2026-12-14: `terraform test` 4 passed with a mock provider; the evaluator's AT-2 cases and P3 pass; dropping
+      the boundary Deny or widening the home bucket to `*` fails them.
+  - [x] 3.2 The budget (amount and e-mail from private configuration, four notifications); `private.example.toml`
     with placeholders only.
     - _Requirements: R2.1, R9.2_
-    - _Test: `infra/bootstrap/tests/budget.tftest.hcl`; `tests/unit/online/test_private_config.py`_
-  - [ ] 3.3 `make bootstrap`: shows the caller and the plan, applies only after `yes`.
+    - _Test: `infra/bootstrap/tests/setup.tftest.hcl` (the budget run); `tests/unit/online/test_private_config.py`_
+  - [x] 3.3 `make bootstrap`: shows the caller and the plan, applies only after `yes`.
     - _Requirements: R2.4_
-    - _Test: `tests/unit/test_makefile.py::test_bootstrap_shows_identity_and_asks` (stubbed `terraform` and `aws`)_
+    - _Test: `tests/unit/online/test_apply.py` (stubbed `terraform` and `aws`)_
   - [ ] 3.4 **Owner:** activate the `Project` cost-allocation tag; run `make bootstrap` with the admin profile; make the
     access key of `fantadamus-terraform` by hand; configure the `fantadamus-deploy` profile.
     - _Requirements: R2.4_

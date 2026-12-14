@@ -1,0 +1,21 @@
+# The private configuration, with placeholders only (structure.md). Copy it to ~/.config/fantadamus/private.toml,
+# or to the path in FANTADAMUS_PRIVATE_CONFIG, and fill it in there. Never commit the filled-in copy.
+
+[creators]
+# The FantaCreators whose names must never reach the repository (the identities check).
+identities = ["<a creator's name or channel>"]
+
+[alerts]
+# The Mac's notifications (mvp-alerts).
+enabled = true
+
+[aws]
+# mvp-online (ADR-0003). `make bootstrap` runs as the admin profile, once; `make deploy` as the deploy profile.
+admin_profile = "<the AWS profile with admin rights>"
+deploy_profile = "<the profile that assumes fantadamus-deploy>"
+region = "eu-north-1"
+
+[budget]
+# The AWS Budgets alarm (mvp-online R2.1): the monthly amount in USD, and who hears about it.
+amount = 10
+email = "<who the budget's alarms go to>"

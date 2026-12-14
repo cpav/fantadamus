@@ -1,0 +1,10 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "TheHome", "Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:ListBucket"], "Resource": ["arn:aws:s3:::${prefix}-home-${account_id}", "arn:aws:s3:::${prefix}-home-${account_id}/*"]},
+    {"Sid": "TheKeys", "Effect": "Allow", "Action": ["ssm:GetParametersByPath", "ssm:GetParameter"], "Resource": ["arn:aws:ssm:${region}:${account_id}:parameter/${prefix}/keys", "arn:aws:ssm:${region}:${account_id}:parameter/${prefix}/keys/*"]},
+    {"Sid": "TheCollector", "Effect": "Allow", "Action": ["lambda:InvokeFunction"], "Resource": ["arn:aws:lambda:${region}:${account_id}:function:${prefix}-*"]},
+    {"Sid": "TheAlerts", "Effect": "Allow", "Action": ["sns:Publish"], "Resource": ["arn:aws:sns:${region}:${account_id}:${prefix}-*"]},
+    {"Sid": "TheLogs", "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": ["arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/${prefix}-*:*"]}
+  ]
+}
