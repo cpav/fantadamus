@@ -28,15 +28,20 @@ docs/
   data-products/       (later) catalog: one page per gold data product (owner, contract, freshness)
   source-registry.md   terms of use and access route per source, and the MVP reading list
 src/fantadamus/
-  core/                shared, I/O-free helpers (hashing, clock, time zones, ids)
+  core/                shared, I/O-free helpers (hashing, clock, Rome's time and the month names, roles, ids)
   contracts/<domain>/  versioned pydantic models (bronze payloads, silver tables, gold products), one folder per
                        domain (`mvp-app`), with its CHANGELOG.md
   domains/<domain>/    bronze.py, silver.py, gold.py: one module set per data domain
+  domains/registry.py  every fact, page and submit tool, once: the collector, freshness, cadence and tools
+                       derive theirs from it (`mvp-app`)
   quality/             (later) data-quality rule definitions (defined once, rendered for DuckDB and Glue DQ)
   engine/              the method's arithmetic: odds fit, player models, starting constants (pure)
   league/              each user's league rules and squads (stored privately, under data/local/)
-  lake/                storage adapters: DuckDB/Parquet (MVP, local or S3), S3/Iceberg (v1)
-  mcp/                 the MCP server: read tools, refresh plans and submit tools (ADR-0005)
+  lake/                storage adapters: DuckDB/Parquet (MVP, local or S3), S3/Iceberg (v1); `files.py`, every
+                       private file behind one interface; `home.py`, every store from one home; `migrate.py`,
+                       an old home moved once (`mvp-app`)
+  advice/              the application: the advisor and each answer, built once and asked per user (`mvp-app`)
+  mcp/                 the MCP server: thin adapters that register the tools over `advice/` (ADR-0005)
   web/                 polite fetcher and page readers (ADR-0004, ADR-0006); the search client is v1 only
   cli/                 the `fantadamus` command line
 infra/                 (later, Phase 3) IaC (Terraform proposed, ADR-0002)

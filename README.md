@@ -72,7 +72,10 @@ slice off on 2026-12-04 ([report](docs/reports/slice-mvp-scoreline.md)).
 Phase 3 starts with `mvp-gate`: a faster gate, and `make mutate` working again. It was signed off on 2026-12-13
 ([report](docs/reports/spec-mvp-gate.md)); CI's median stayed above its budget on the slower runners, so next
 `mvp-split-ci` runs the tests in two CI jobs at once, bringing CI's median to 185 s; it was signed off on 2026-12-13
-([report](docs/reports/spec-mvp-split-ci.md)).
+([report](docs/reports/spec-mvp-split-ci.md)). Then `mvp-app`: one application behind thin adapters, private files behind
+one interface and every store from one home, one registry of facts and pages, and each small rule written once, with
+every answer compared before and after each step; built on 2026-12-13 and 14, awaiting sign-off
+([report](docs/reports/spec-mvp-app.md)).
 
 | Phase | Builds | Status |
 |---|---|---|
@@ -105,6 +108,8 @@ stored sets, each checked where it wasn't fitted, and changes nothing until the 
 `uv run fantadamus alerts` prints the alerts sent and the calls kept to compare with; `--test` sends a sample
 notification. `uv run fantadamus rebuild` writes every silver table again from its bronze records, or one with
 `--table`, and reads no page: a store does it by itself when it finds a table out of step.
+Every command takes `--home`, the folder that holds the lake and the private files (`data/local/` by default); a
+home in the layout from before `mvp-app` is moved the first time it's opened, with a copy kept beside it.
 
 ## Use it in Claude Desktop
 

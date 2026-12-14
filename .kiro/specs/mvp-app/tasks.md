@@ -123,7 +123,7 @@ Status: **Approved by the owner, 2026-12-13** ("approve draft tasks and execute 
     Mac.
     - _Requirements: R8.3_
     - _Test: **AT-10** the times, in the report_
-  - [ ] 6.2 No package added; `structure.md`, `tech.md`, the README and `product.md`.
+  - [x] 6.2 No package added; `structure.md`, `tech.md`, the README and `product.md`.
     - _Requirements: R9.1, R9.3_
     - _Test: **AT-11** `tests/acceptance/app/test_at11_docs.py`_
   - [ ] 6.3 The report, `docs/reports/spec-mvp-app.md`: what moved, the answers' counts at each task, the tests that
