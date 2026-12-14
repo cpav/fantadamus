@@ -130,7 +130,7 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
 
 - [ ] 8. Both players online
   - Branch: `docs/on-8-players` · Depends on: 7 · ADRs: none
-  - [ ] 8.1 The setup guide's "Use Fantadamus online"; the README's commands.
+  - [x] 8.1 The setup guide's "Use Fantadamus online"; the README's commands.
     - _Requirements: R8.1, R10.4_
     - _Test: `tests/unit/test_repo_hygiene.py::test_player_setup_covers_online`_
   - [ ] 8.2 **Owner:** `make upload-home`; add the connector; confirm the alerts' e-mail; give the friend their key.

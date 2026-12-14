@@ -1,4 +1,4 @@
-# Set up Fantadamus on your Mac
+# Set up Fantadamus
 
 Fantadamus tells you who to field in Fantacalcio, inside your own Claude Desktop. It reads the round's lineups and
 odds and every player's season figures itself, and Claude reads the few other pages it needs from a short list of
@@ -12,6 +12,26 @@ and the Terminal app (in Applications → Utilities). Windows isn't supported ye
 bench in order and the formation, with the expected score and the chance of reaching each goal threshold. It also
 answers "X or Y?" between two players of the same role, gives one player's outlook ("Will he start? Is he worth
 it?"), shows a match on one screen or the whole round at a glance, and after a round reviews the lineup you fielded.
+
+## Use Fantadamus online: nothing to install
+
+Fantadamus runs online, so you only add it to your Claude app. It takes two minutes, and works in Claude on the web,
+in Claude Desktop and in the mobile app.
+
+1. **Ask the owner for two things:** the connector's address (it ends in `/mcp`) and your own key. Your key is yours
+   alone: don't paste it into a chat, and ask for a new one if it ever leaks. The owner can replace it in a minute.
+2. **In Claude, open Settings → Connectors → Add custom connector.** Name it **Fantadamus** and paste the address.
+3. **Add your key as a request header.** In the connector's advanced settings, add a header named `Authorization`
+   whose value is the word Bearer, a space and your key: `Bearer abc123…`. Save.
+4. **On the Free plan** you can add one custom connector: Fantadamus will be it. Pro and higher plans have no such
+   limit.
+5. **Alerts by e-mail:** when the official lineups change your call, Fantadamus writes to you. The first e-mail
+   (from AWS Notifications, "Subscription Confirmation") asks you to confirm: click its link once.
+6. **Create a Fantadamus project** with the agent prompt and, if you like, your league profile, as in
+   [step 6](#6-create-a-fantadamus-project) below, then ask your first question as in
+   [step 7](#7-ask-your-first-question). Claude asks for your league's rules and your squad the first time.
+
+The rest of this guide is for running Fantadamus on your own Mac instead, as it ran before it went online.
 
 ## 1. Install uv
 
