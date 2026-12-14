@@ -1,0 +1,22 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "WhoAmI", "Effect": "Allow", "Action": ["sts:GetCallerIdentity"], "Resource": "*"},
+    {"Sid": "StackState", "Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetObject", "s3:PutObject", "s3:DeleteObject"], "Resource": ["arn:aws:s3:::${prefix}-tfstate-${account_id}", "arn:aws:s3:::${prefix}-tfstate-${account_id}/stack/*"]},
+    {"Sid": "HomeBucket", "Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::${prefix}-home-${account_id}", "arn:aws:s3:::${prefix}-home-${account_id}/*"]},
+    {"Sid": "Functions", "Effect": "Allow", "Action": ["lambda:*"], "Resource": ["arn:aws:lambda:${region}:${account_id}:function:${prefix}-*"]},
+    {"Sid": "AdapterLayer", "Effect": "Allow", "Action": ["lambda:GetLayerVersion"], "Resource": ["arn:aws:lambda:${region}:${layer_account}:layer:LambdaAdapterLayerArm64:*"]},
+    {"Sid": "LambdaRoles", "Effect": "Allow", "Action": ["iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:UpdateRole", "iam:TagRole", "iam:UntagRole", "iam:ListRoleTags", "iam:PutRolePolicy", "iam:GetRolePolicy", "iam:DeleteRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:PutRolePermissionsBoundary", "iam:UpdateAssumeRolePolicy", "iam:ListInstanceProfilesForRole", "iam:PassRole"], "Resource": ["arn:aws:iam::${account_id}:role/${prefix}-*"]},
+    {"Sid": "KeyParameters", "Effect": "Allow", "Action": ["ssm:PutParameter", "ssm:DeleteParameter", "ssm:AddTagsToResource", "ssm:ListTagsForResource"], "Resource": ["arn:aws:ssm:${region}:${account_id}:parameter/${prefix}/keys/*"]},
+    {"Sid": "Alerts", "Effect": "Allow", "Action": ["sns:*"], "Resource": ["arn:aws:sns:${region}:${account_id}:${prefix}-*"]},
+    {"Sid": "Schedule", "Effect": "Allow", "Action": ["scheduler:*"], "Resource": ["arn:aws:scheduler:${region}:${account_id}:schedule/default/${prefix}-*"]},
+    {"Sid": "LogGroups", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy", "logs:TagResource", "logs:UntagResource", "logs:ListTagsForResource"], "Resource": ["arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/${prefix}-*"]},
+    {"Sid": "DescribeLogGroupsTakesNoArn", "Effect": "Allow", "Action": ["logs:DescribeLogGroups"], "Resource": "*"},
+    {"Sid": "ReadTheBudget", "Effect": "Allow", "Action": ["budgets:ViewBudget"], "Resource": ["arn:aws:budgets::${account_id}:budget/${prefix}-*"]},
+    {"Sid": "NotItsOwnIdentity", "Effect": "Deny", "Action": ["iam:*"], "Resource": ["arn:aws:iam::${account_id}:role/${prefix}-deploy", "arn:aws:iam::${account_id}:policy/${prefix}-deploy", "arn:aws:iam::${account_id}:policy/${prefix}-boundary", "arn:aws:iam::${account_id}:user/${prefix}-terraform"]},
+    {"Sid": "EveryRoleBounded", "Effect": "Deny", "Action": ["iam:CreateRole", "iam:PutRolePermissionsBoundary"], "Resource": "*", "Condition": {"StringNotEquals": {"iam:PermissionsBoundary": "${boundary_arn}"}}},
+    {"Sid": "NoBoundaryRemoved", "Effect": "Deny", "Action": ["iam:DeleteRolePermissionsBoundary"], "Resource": "*"},
+    {"Sid": "PassOnlyToLambdaAndScheduler", "Effect": "Deny", "Action": ["iam:PassRole"], "Resource": "*", "Condition": {"StringNotEquals": {"iam:PassedToService": ["lambda.amazonaws.com", "scheduler.amazonaws.com"]}}},
+    {"Sid": "KeepTheState", "Effect": "Deny", "Action": ["s3:DeleteBucket", "s3:PutBucketPolicy", "s3:DeleteBucketPolicy", "s3:PutBucketVersioning", "s3:PutLifecycleConfiguration"], "Resource": ["arn:aws:s3:::${prefix}-tfstate-${account_id}"]}
+  ]
+}

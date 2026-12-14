@@ -30,6 +30,9 @@ check-shard: ## One part of the tests with its coverage, SHARD=<i>: CI's `tests`
 check-coverage: ## The parts' coverage added up and gated: CI's `check` job (mvp-split-ci C4)
 	@$(UV) python -m scripts.checks.run_all coverage
 
+bootstrap: ## Apply the bootstrap once, as the admin profile: the owner only, after seeing the plan (mvp-online R2.4)
+	@$(UV) python -m scripts.tools.apply bootstrap
+
 check-infra: ## The infrastructure's offline checks: fmt, validate, terraform test, tflint (mvp-online R7.2)
 	@$(UV) python -m scripts.checks.run_all infra
 

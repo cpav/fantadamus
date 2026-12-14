@@ -20,8 +20,10 @@ def run_command(
     timeout: float | None = None,
     stdin_text: str | None = None,
     env: Mapping[str, str] | None = None,
+    capture: bool = True,
 ) -> subprocess.CompletedProcess[str]:
-    """Run a command and capture its output; the default runner for checks and hooks.
+    """Run a command and capture its output; the default runner for checks and hooks. With `capture=False` its
+    output goes to the terminal instead, for the owner's own commands (`scripts/tools/apply.py`).
 
     With a timeout, the command runs in its own process group and the whole group is killed when time runs
     out: killing only the command would leave its children holding the output pipes open, and the wait
@@ -29,7 +31,8 @@ def run_command(
     """
     stdin = subprocess.PIPE if stdin_text is not None else None
     with subprocess.Popen(  # noqa: S603  # reason: fixed argument lists built by the checks, never shell strings
-        list(args), stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=cwd, env=env,
+        list(args), stdin=stdin, stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.PIPE if capture else None, text=True, cwd=cwd, env=env,
         start_new_session=timeout is not None,
     ) as process:  # fmt: skip
         try:
