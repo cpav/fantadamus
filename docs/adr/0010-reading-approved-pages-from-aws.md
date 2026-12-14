@@ -1,6 +1,6 @@
 # ADR-0010: The approved pages, read once from AWS to learn whether the sites accept it
 
-- **Status:** Proposed, 2026-12-14
+- **Status:** Accepted by the owner, 2026-12-14, for the probe (Proposed the same day); reading from AWS follows its Result
 - **Deciders:** the owner
 - **Specs affected:** `mvp-online`; extends [ADR-0006](0006-mvp-fantadamus-collects-round-facts.md)
 

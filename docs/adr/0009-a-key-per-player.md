@@ -1,6 +1,6 @@
 # ADR-0009: Each player signs in with a key of their own, sent as a request header
 
-- **Status:** Proposed, 2026-12-14
+- **Status:** Accepted by the owner, 2026-12-14 (Proposed the same day)
 - **Deciders:** the owner
 - **Specs affected:** `mvp-online`
 
