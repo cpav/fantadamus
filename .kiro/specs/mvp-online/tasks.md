@@ -18,19 +18,20 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
 
 ## Tasks
 
-- [ ] 1. The decisions: ADR-0002, ADR-0003, ADR-0009 and ADR-0010
+- [x] 1. The decisions: ADR-0002, ADR-0003, ADR-0009 and ADR-0010
   - Branch: `docs/on-1-adrs` · Depends on: none · ADRs: none
-  - [ ] 1.1 This spec becomes the current one. ADR-0002 (Terraform ≥ 1.11), with a spike: a scratch module whose policy
+  - [x] 1.1 This spec becomes the current one. ADR-0002 (Terraform ≥ 1.11), with a spike: a scratch module whose policy
     templates render and plan with a mock provider and no credentials, its output recorded.
     - _Requirements: R1.1_
     - _Test: `tests/unit/checks/test_adr_lint.py::test_repo_adrs_pass`; `tests/unit/checks/test_task_check.py`_
-  - [ ] 1.2 ADR-0003 (the account, `eu-north-1` with each service checked there, the deploy identity, the platform,
+  - [x] 1.2 ADR-0003 (the account, `eu-north-1` with each service checked there, the deploy identity, the platform,
     `boto3` and `moto`); ADR-0009 (a key per player); ADR-0010 (the probe's route), status Proposed.
     - _Requirements: R1.1, R1.2, R1.3_
     - _Test: as 1.1_
-  - [ ] 1.3 **Owner:** approve ADR-0002, ADR-0003 and ADR-0009 (status Accepted), and ADR-0010 for the probe.
+  - [x] 1.3 **Owner:** approve ADR-0002, ADR-0003 and ADR-0009 (status Accepted), and ADR-0010 for the probe.
     - _Requirements: R1.1, R1.2, R1.3_
     - _Test: **AT-1**: `Status: Accepted` in each; `tests/acceptance/online/test_at1_adrs.py`_
+    - 2026-12-14: the owner accepted all four ("Accept all four"), and the tool installs of task 2.
 
 - [ ] 2. The toolchain and the infrastructure gate
   - Branch: `chore/on-2-infra-gate` · Depends on: 1 · ADRs: ADR-0002

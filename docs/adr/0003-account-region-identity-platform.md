@@ -1,6 +1,6 @@
 # ADR-0003: gamegusto's account, `eu-north-1`, a deny-first deploy role, and a small serverless platform
 
-- **Status:** Proposed, 2026-12-14
+- **Status:** Accepted by the owner, 2026-12-14 (Proposed the same day)
 - **Deciders:** the owner
 - **Specs affected:** `mvp-online` (Phase 3); `engineering-foundation` (its task 10.2, moved here)
 
