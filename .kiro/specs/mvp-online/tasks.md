@@ -143,7 +143,7 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [ ] 9.1 Ten CI runs of the last pull request's head and their median.
     - _Requirements: R10.3_
     - _Test: **AT-10** the times, in the report_
-  - [ ] 9.2 `tech.md`, `structure.md` (`infra/`, `scripts/smoke/`), the README, `product.md`, and
+  - [x] 9.2 `tech.md`, `structure.md` (`infra/`, `scripts/smoke/`), the README, `product.md`, and
     `engineering-foundation`'s tasks 10 to 12 and 16 ticked as done here; the cost as measured.
     - _Requirements: R9.1, R10.4_
     - _Test: `tests/acceptance/online/test_at11_docs.py`_
