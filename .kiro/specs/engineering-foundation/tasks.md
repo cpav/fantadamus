@@ -217,30 +217,32 @@ and [design](design.md).
     - _Requirements: R20.3, R17.8_
     - _Test: checklist evidence in `docs/reports/gate-selftest-<date>.md`_
 
-- [ ] 10. ADR-0002 (IaC) and ADR-0003 (account, region, deploy identity)
+- [x] 10. ADR-0002 (IaC) and ADR-0003 (account, region, deploy identity)
   - Branch: `docs/ef-10-adr-0002-0003` · Depends on: 4.4 · ADRs: none
-  - **Moved to Phase 3** by the 2026-10-26 re-plan: built with the online server, not now.
-  - [ ] 10.1 ADR-0002: Terraform vs CDK, with a spike in a scratch module proving offline rendering of the
+  - **Moved to Phase 3** by the 2026-10-26 re-plan, and **done in `mvp-online`** (2026-12-14): its tasks 1 to 3
+    and 7, which say how each step was built (checkov left out: ADR-0002's amendment).
+  - [x] 10.1 ADR-0002: Terraform vs CDK, with a spike in a scratch module proving offline rendering of the
     policy templates and a `mock_provider` plan
     - _Requirements: R14.1, R14.10, R18.3_
     - _Test: `tests/unit/checks/test_adr_lint.py::test_repo_adrs_pass`; spike output recorded in the ADR_
-  - [ ] 10.2 ADR-0003: the gamegusto account, `eu-north-1`, and the bootstrap → assume-only user → deploy
+  - [x] 10.2 ADR-0003: the gamegusto account, `eu-north-1`, and the bootstrap → assume-only user → deploy
     role chain
     - _Requirements: R18.3, R19.3_
     - _Test: `tests/unit/checks/test_adr_lint.py::test_repo_adrs_pass`_
-  - [ ] 10.3 **Owner:** approve ADR-0002 and ADR-0003 (status Accepted)
+  - [x] 10.3 **Owner:** approve ADR-0002 and ADR-0003 (status Accepted)
     - _Requirements: R18.4_
     - _Test: `Status: Accepted` in both ADRs_
 
-- [ ] 11. Bootstrap module (written and tested, not applied)
+- [x] 11. Bootstrap module (written and tested, not applied)
   - Branch: `feat/ef-11-bootstrap` · Depends on: 7, 10 · ADRs: ADR-0002, ADR-0003
-  - **Moved to Phase 3** by the 2026-10-26 re-plan: built with the online server, not now.
-  - [ ] 11.1 `versions.tf`, default tags, the state and log buckets (encryption, Block Public Access, TLS
+  - **Moved to Phase 3** by the 2026-10-26 re-plan, and **done in `mvp-online`** (2026-12-14): its tasks 1 to 3
+    and 7, which say how each step was built (checkov left out: ADR-0002's amendment).
+  - [x] 11.1 `versions.tf`, default tags, the state and log buckets (encryption, Block Public Access, TLS
     deny, versioning, lifecycle, logging)
     - _Requirements: R14.3, R14.4, R14.6, R14.12, R14.13, R22.2_
     - _Test: `infra/bootstrap/tests/buckets.tftest.hcl` (runs `state_bucket_secure`, `log_bucket_secure`,
       `tags_present`)_
-  - [ ] 11.2 Policy templates (`boundary.json.tftpl`, `deploy.json.tftpl`), the role, and the group and
+  - [x] 11.2 Policy templates (`boundary.json.tftpl`, `deploy.json.tftpl`), the role, and the group and
     user; the IAM evaluator adapted from gamegusto into `tests/infra/`
     - _Requirements: R22.1, R22.3, R22.4, R22.5, R22.6, R22.7, R22.8, R22.9, R22.10, R22.11, R22.12_
     - _Test: `tests/infra/test_deploy_policy.py` (gamegusto's cases plus `gamegusto-*` blast radius,
@@ -248,35 +250,36 @@ and [design](design.md).
       `tests/property/test_iam_eval.py::test_iam_deny_wins`;
       `tests/unit/test_policy_templates.py::test_no_template_directives`; **AT-18**
       `tests/acceptance/test_at18_deploy_policy.py::test_at18_deploy_policy`_
-  - [ ] 11.3 The budget (USD amount variable, tag filter, four notifications, e-mail from private
+  - [x] 11.3 The budget (USD amount variable, tag filter, four notifications, e-mail from private
     configuration)
     - _Requirements: R15.1, R15.2, R15.3, R15.4, R15.5, R15.6_
     - _Test: `infra/bootstrap/tests/budget.tftest.hcl`; **AT-10**
       `tests/acceptance/test_at10_budget_alarm.py::test_at10_budget_alarm`_
-  - [ ] 11.4 `make bootstrap`: shows the caller identity and the plan, applies only after confirmation
+  - [x] 11.4 `make bootstrap`: shows the caller identity and the plan, applies only after confirmation
     - _Requirements: R19.6_
     - _Test: `tests/unit/test_makefile.py::test_bootstrap_shows_identity_and_requires_confirmation` (stubbed
       terraform and aws)_
 
-- [ ] 12. Stack module, policy checks, deploy and smoke test (written and tested, not applied)
+- [x] 12. Stack module, policy checks, deploy and smoke test (written and tested, not applied)
   - Branch: `feat/ef-12-stack` · Depends on: 11 · ADRs: ADR-0002, ADR-0003
-  - **Moved to Phase 3** by the 2026-10-26 re-plan: built with the online server, not now.
-  - [ ] 12.1 Partial S3 backend; lake bucket with prefixes, versioning, lifecycle and logging; tags
+  - **Moved to Phase 3** by the 2026-10-26 re-plan, and **done in `mvp-online`** (2026-12-14): its tasks 1 to 3
+    and 7, which say how each step was built (checkov left out: ADR-0002's amendment).
+  - [x] 12.1 Partial S3 backend; lake bucket with prefixes, versioning, lifecycle and logging; tags
     - _Requirements: R14.2, R14.3, R14.4, R14.6, R14.12, R14.13_
     - _Test: `infra/stack/tests/lake.tftest.hcl`; **AT-6**
       `tests/acceptance/test_at6_bucket_policy_gate.py::test_at6_bucket_policy_gate`; **AT-20**
       `tests/acceptance/test_at20_tags_required.py::test_at20_tags_required`_
-  - [ ] 12.2 tflint and checkov in `check-infra`; proposed suppressions entered with blank approval dates
+  - [x] 12.2 tflint and checkov in `check-infra`; proposed suppressions entered with blank approval dates
     - _Requirements: R14.10, R14.11_
     - _Test: `make check-infra` green after the **Owner** fills in the approval dates (R6.7 blocks it
       before)_
-  - [ ] 12.3 Plan snapshot `infra/stack/plan.snapshot.json` and its comparison
+  - [x] 12.3 Plan snapshot `infra/stack/plan.snapshot.json` and its comparison
     - _Requirements: R14.8_
     - _Test: `tests/infra/test_plan_snapshot.py::test_snapshot_matches`, `::test_drift_fails`_
-  - [ ] 12.4 `private.example.toml` with placeholders only; configuration loading
+  - [x] 12.4 `private.example.toml` with placeholders only; configuration loading
     - _Requirements: R14.7_
     - _Test: `tests/unit/test_private_config.py::test_example_has_placeholders_only`_
-  - [ ] 12.5 `make deploy` (plan, confirm, apply, smoke) and `scripts/smoke/spec0.py`
+  - [x] 12.5 `make deploy` (plan, confirm, apply, smoke) and `scripts/smoke/spec0.py`
     - _Requirements: R19.1, R19.2, R19.4, R19.5, R15.7_
     - _Test: `tests/integration/test_smoke.py::test_tag_inactive_fails_with_instructions`,
       `::test_reports_failed_assertion` (moto)_
@@ -341,7 +344,7 @@ and [design](design.md).
 
 - [ ] 16. First deploy (owner approval)
   - Branch: `chore/ef-16-first-deploy` · Depends on: 12, 14 · ADRs: ADR-0002, ADR-0003
-  - **Moved to Phase 3** by the 2026-10-26 re-plan: built with the online server, not now.
+  - **Moved to Phase 3**, and **the owner's step in `mvp-online`** (its tasks 3.4 and 7.3), still to run.
   - [ ] 16.1 **Owner:** activate the `Project` cost-allocation tag in Billing; run `make bootstrap` with the
     admin profile; create the access key for `fantadamus-terraform` by hand; configure the
     `fantadamus-deploy` profile

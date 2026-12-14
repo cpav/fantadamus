@@ -44,12 +44,12 @@ src/fantadamus/
   mcp/                 the MCP server: thin adapters that register the tools over `advice/` (ADR-0005)
   web/                 polite fetcher and page readers (ADR-0004, ADR-0006); the search client is v1 only
   cli/                 the `fantadamus` command line
-infra/                 (later, Phase 3) IaC (Terraform proposed, ADR-0002)
+infra/                 IaC, Terraform (ADR-0002; `mvp-online`), checked offline by `make check-infra`
   bootstrap/           applied once by the owner as admin; local state (git-ignored):
                        state bucket, permissions boundary, deploy role, assume-only user, budget
   stack/               applied as fantadamus-deploy; remote state; backend config from private config
 tests/
-  unit/ property/ contract/ integration/ acceptance/   and infra/ (later, Phase 3)
+  unit/ property/ contract/ integration/ acceptance/ infra/ (the IAM evaluator and the plan snapshot)
   fixtures/<source>/   synthetic data, or recorded payloads whose terms permit public redistribution
   golden/              (later) reviewed outputs for golden-file tests (same redistribution rule)
 data/
@@ -62,9 +62,9 @@ config/                thresholds.toml (gate thresholds), sources.toml (submit-t
 scripts/               helpers called by `make`
   checks/              one module per check (suppressions, thresholds, coverage gate, identities, …)
   hooks/               Claude Code hook logic, tested in CI
-  tools/ smoke/ selftest/   tool installer; post-deploy smoke test and gate self-tests (later)
+  tools/ smoke/ selftest/   tool installer and the owner's AWS steps; post-deploy smoke test; gate self-tests (later)
 Makefile               `make check`, `make test-fast`, `make setup`, `make mutate`, `make task-check`; and
-                       `make bootstrap`, `make deploy` (later, Phase 3)
+                       `make bootstrap`, `make package`, `make deploy`, `make key`, `make probe` (`mvp-online`)
 tool-versions.toml     pinned versions and checksums of the non-Python tools
 bin/                   project-local tools installed by `make setup` (git-ignored)
 .claude/settings.json  Claude Code project hooks (thin wrappers over scripts/hooks/)

@@ -25,20 +25,19 @@ depend on a pending decision (research gate, `quality.md`).
   decision, 2026-10-17; recorded in ADR-0003). The AWS Budgets alarm filters on `Project=fantadamus`.
   Projects are isolated by the `fantadamus-` name prefix, a permissions boundary and a scoped
   deploy role (see "Deploy identity" below).
-- Region: **pending ADR-0003.** Proposal: `eu-north-1` (Stockholm), where the account already runs
-  gamegusto, if S3 Tables, Glue Data Quality, Lake Formation and Iceberg materialized views are available
-  there; otherwise `eu-west-1`.
+- Region: **`eu-north-1` (Stockholm), where the account already runs gamegusto** ([ADR-0003](../../docs/adr/0003-account-region-identity-platform.md),
+  accepted 2026-12-14).
 
 ## MVP: collector mode
 
 | Concern | MVP choice | Notes |
 |---|---|---|
-| Interface | **MCP server** exposing the Fantadamus tools to each user's Claude app | stdio on the owner's Mac first; then a remote endpoint (AWS Lambda) for the second user. Auth for the remote endpoint is decided in Phase 3's design |
+| Interface | **MCP server** exposing the Fantadamus tools to each user's Claude app | stdio on the owner's Mac; online, the same tools over Streamable HTTP from a Lambda behind a function URL, added to each player's Claude as a custom connector, each player with a key of their own sent as a request header ([ADR-0009](../../docs/adr/0009-a-key-per-player.md); `mvp-online`) |
 | Collection | **Fantadamus's collector** fetches the approved pages (robots.txt honoured, one request a second per host, an identifying user agent) when an answer needs a fact and on a schedule; **the user's Claude app** collects only what the collector couldn't, guided by the refresh plan | Pages, readers and cadences are in the `mvp-collect` spec and the slices that added pages (`mvp-roles`, `mvp-lineup`, `mvp-cards`, `mvp-sources`); stdlib-only fetching unless its design's ADR says otherwise |
 | Submission | MCP **submit tools** whose input schemas are the pydantic contracts | Validated for contract, allowed source host, name resolution and quality rules; a rejection returns its reason |
 | Bronze | The submitted payload with its source URL, the source's publication time, `received_at` and a content hash | No page text is stored ([ADR-0005](../../docs/adr/0005-mvp-claude-collects-tools-decide.md), guardrail 4) |
 | Freshness | Per data product, for example probable lineups a few hours, fixtures a week; a refresh by one user serves both | Targets are set in `engine/constants.py` (`mvp-collect`); the refresh plan lists whatever is past its target |
-| Storage | **DuckDB over Parquet**, same medallion layout and contracts as v1 | Local `data/local/` first; the same layout on a private S3 prefix once the endpoint is remote. Bronze is a file for each submission. Silver is a file for each month of each table, written once and named by the table's `_table.json`: a store adds its rows to their month, and a table out of step with bronze is rebuilt from it (`fantadamus rebuild`). An answer reads each page's newest submission of the tables that grow with every read. Gold is computed when asked (`mvp-store`). Every private file (league rules, squads, the logs, the calibration sets, the robots cache) goes through one interface, `lake/files.py`'s `Files`, and every store is built from one home (`--home`, `data/local/` by default), so the S3 prefix is one more `Files` (`mvp-app`) |
+| Storage | **DuckDB over Parquet**, same medallion layout and contracts as v1 | Local `data/local/` first; the same layout on a private S3 prefix once the endpoint is remote. Bronze is a file for each submission. Silver is a file for each month of each table, written once and named by the table's `_table.json`: a store adds its rows to their month, and a table out of step with bronze is rebuilt from it (`fantadamus rebuild`). An answer reads each page's newest submission of the tables that grow with every read. Gold is computed when asked (`mvp-store`). Every private file (league rules, squads, the logs, the calibration sets, the robots cache) goes through one interface, `lake/files.py`'s `Files`, and every store is built from one home (`--home`, `data/local/` by default), so the S3 prefix is one more `Files` (`mvp-app`) Online, the home is a private S3 bucket: private files through `S3Files` with conditional writes, the lake copied to each Lambda's disk and written only by the collection Lambda (`mvp-online`) |
 | Approved for v1, unused in the MVP | Brave Search, The Odds API, API-Football (registry D-S6, D-T1); search-driven fetching (ADR-0004) | They return when v1 automates collection; ADR-0006 brings only fetching of the approved fixed pages forward |
 
 The MVP doesn't use Iceberg, Glue, Athena or Step Functions. **Phase 3's platform** (the owner, 2026-11-24, from the
@@ -71,8 +70,9 @@ Data mesh solves an *organisational* scaling problem (many teams, many domains).
 
 ## Infrastructure as code
 
-**CDK or Terraform, pending ADR-0002**, decided in Phase 3 when the AWS work is built (moved from
-`engineering-foundation` by the 2026-10-26 re-plan). Leaning: **Terraform (≥ 1.11)**. The owner already
+**Terraform (≥ 1.11)** ([ADR-0002](../../docs/adr/0002-iac-terraform.md), accepted 2026-12-14), in `infra/bootstrap/`
+and `infra/stack/`, checked offline in CI by `make check-infra` (checkov is left out for now: ADR-0002's
+amendment). The owner already
 runs Terraform in the same AWS account (gamegusto), with a reviewed least-privilege bootstrap, a deploy
 role, a permissions boundary and a policy evaluator that we reuse rather than rebuild in CDK. The
 toolchain is `terraform fmt`, `validate`, `tflint`, `checkov`, and `terraform test` with `override_data`

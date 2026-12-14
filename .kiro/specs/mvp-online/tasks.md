@@ -140,14 +140,14 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
 
 - [ ] 9. The measurements, the docs, the report and the sign-off
   - Branch: `docs/on-9-report` · Depends on: 8 · ADRs: none
-  - [ ] 9.1 Ten CI runs of the last pull request's head and their median.
+  - [x] 9.1 Ten CI runs of the last pull request's head and their median.
     - _Requirements: R10.3_
     - _Test: **AT-10** the times, in the report_
-  - [ ] 9.2 `tech.md`, `structure.md` (`infra/`, `scripts/smoke/`), the README, `product.md`, and
+  - [x] 9.2 `tech.md`, `structure.md` (`infra/`, `scripts/smoke/`), the README, `product.md`, and
     `engineering-foundation`'s tasks 10 to 12 and 16 ticked as done here; the cost as measured.
     - _Requirements: R9.1, R10.4_
     - _Test: `tests/acceptance/online/test_at11_docs.py`_
-  - [ ] 9.3 The report, `docs/reports/spec-mvp-online.md`, and Phase 3's report.
+  - [x] 9.3 The report, `docs/reports/spec-mvp-online.md`, and Phase 3's report.
     - _Requirements: R8.3, R9.1, R10.4_
     - _Test: the reports_
   - [ ] 9.4 **Owner:** sign the spec and Phase 3 off.
