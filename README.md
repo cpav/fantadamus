@@ -111,6 +111,13 @@ notification. `uv run fantadamus rebuild` writes every silver table again from i
 Every command takes `--home`, the folder that holds the lake and the private files (`data/local/` by default); a
 home in the layout from before `mvp-app` is moved the first time it's opened, with a copy kept beside it.
 
+Online (`mvp-online`), the owner's steps, each showing what it will do and asking before it changes anything:
+`make bootstrap` sets up the AWS account once, as admin, with the budget alarm; `make deploy` builds the zip, shows the
+plan, applies it as `fantadamus-deploy` and runs the smoke test; `make key USER=<player>` makes a player's key and
+prints it once; `make probe` reads each approved page once from AWS, storing nothing (ADR-0010); `make upload-home`
+copies this Mac's home to the bucket once. `uv run fantadamus serve --http` serves the same tools over HTTP on this Mac,
+behind the keys in `data/private/keys.json`, and `--home s3://<bucket>/home` points a command at the home online.
+
 ## Use it in Claude Desktop
 
 1. Run `make setup` once, as above.

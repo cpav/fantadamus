@@ -430,3 +430,21 @@ def test_the_readme_names_every_command() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "rebuild" in commands
     assert [command for command in commands if f"fantadamus {command}" not in readme] == []
+
+
+def test_player_setup_covers_online() -> None:
+    """mvp-online R8.1 (design C8): a player adds the custom connector with their key as a request header,
+    knows what the Free plan allows, and confirms the alerts' e-mail; the Mac install stays as the
+    alternative."""
+    guide = " ".join((ROOT / "docs" / "player-setup.md").read_text(encoding="utf-8").split())
+    online = guide.split("## Use Fantadamus online", 1)[1].split("## 1. Install uv", 1)[0]
+    for needed in (
+        "Add custom connector",
+        "`/mcp`",
+        "`Authorization`",
+        "`Bearer abc123",
+        "one custom connector",
+    ):
+        assert needed in online, needed
+    assert "Subscription Confirmation" in online
+    assert guide.index("## Use Fantadamus online") < guide.index("## 1. Install uv")
