@@ -88,7 +88,7 @@ from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.rules import RulesStore, SetupStep, StoredRules, left_out, scoring_for, setup_step
 from fantadamus.league.squads import SquadStore
 from fantadamus.web.cadence import may_read
-from fantadamus.web.collector import PAGE_FACTS, Collector, CollectReport
+from fantadamus.web.collector import PAGE_FACTS, CollectReport, Collects
 
 _LOG = logging.getLogger(__name__)
 DEFAULT_READING_LIST = Path("config/reading_list.toml")
@@ -622,7 +622,7 @@ class Advisor:
     reading: dict[str, ReadingItem]
     user: str
     clock: Clock
-    collector: Collector | None = None
+    collector: Collects | None = None
     """Reads the round page when its facts are missing or stale (mvp-collect C11)."""
     collect_log: CollectLog | None = None
     """The collector's runs: each is logged, and a read that found a page unchanged keeps its facts fresh."""

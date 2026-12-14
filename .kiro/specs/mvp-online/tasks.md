@@ -92,18 +92,18 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - 2026-12-14: on fresh copies of the owner's home, 152 of 152 answers over HTTP behind a key equal stdio's
       (`answers record --http`).
 
-- [ ] 6. Collection and alerts on AWS
+- [x] 6. Collection and alerts on AWS
   - Branch: `feat/on-6-collector` · Depends on: 4 · ADRs: ADR-0003, ADR-0010
-  - [ ] 6.1 The collector's handler: `due`, `facts` and `probe`; reads off until ADR-0010 lists a site; the lake
+  - [x] 6.1 The collector's handler: `due`, `facts` and `probe`; reads off until ADR-0010 lists a site; the lake
     uploaded and `_written.json` moved after each run.
     - _Requirements: R5.1, R5.2, R5.4_
     - _Test: `tests/integration/online/test_collector.py` (`moto`, a fake fetcher)_
-  - [ ] 6.2 The endpoint invokes the collector when facts are stale, and answers from what's stored when it's busy.
+  - [x] 6.2 The endpoint invokes the collector when facts are stale, and answers from what's stored when it's busy.
     - _Requirements: R5.2_
     - _Test: `tests/integration/online/test_on_demand.py`_
-  - [ ] 6.3 The alerts on SNS, each sent once, per player.
+  - [x] 6.3 The alerts on SNS, each sent once, per player.
     - _Requirements: R6.1, R6.2_
-    - _Test: `tests/integration/online/test_alerts_sns.py` (`moto`)_
+    - _Test: `tests/integration/online/test_collector.py::test_an_alert_goes_to_its_player_by_sns`_
 
 - [ ] 7. The stack, the deploy and the smoke test
   - Branch: `feat/on-7-stack` · Depends on: 3, 5, 6 · ADRs: ADR-0002, ADR-0003

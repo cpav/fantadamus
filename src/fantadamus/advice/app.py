@@ -20,7 +20,7 @@ from fantadamus.core.clubs import Clubs
 from fantadamus.engine.constants import SIMULATIONS
 from fantadamus.lake.collect_log import CollectLog
 from fantadamus.lake.home import Stores
-from fantadamus.web.collector import Collector, CollectorConfig
+from fantadamus.web.collector import Collector, CollectorConfig, Collects
 from fantadamus.web.fetch import Fetcher, Transport, http_transport
 
 UserOf = Callable[[Any], str]
@@ -55,7 +55,7 @@ class App:
     stores: Stores
     config: Config
     clock: Clock
-    collector: Collector | None
+    collector: Collects | None
     """Reads the approved pages when an answer needs them; None offline."""
     collect_log: CollectLog | None
     calibrator: Calibrator
@@ -89,7 +89,7 @@ def build_app(
     clock: Clock,
     *,
     transport: Transport | None = http_transport,
-    collector: Collector | _Built | None = BUILT,
+    collector: Collects | _Built | None = BUILT,
     collect_log: CollectLog | _Built | None = BUILT,
     pages: PageReader | _Built | None = BUILT,
     calibrating: bool = True,
@@ -143,7 +143,7 @@ def build_app(
         log=stores.decisions,
         store=stores.calibration,
         clock=clock,
-        collector=collector,
+        collector=collector if isinstance(collector, Collector) else None,  # scoring reads pages itself
         collect_log=collect_log,
     )
     return App(stores, config, clock, collector, collect_log, calibrator, pages, calibrating)

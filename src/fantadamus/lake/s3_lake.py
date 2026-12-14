@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,8 @@ from typing import Any
 from botocore.exceptions import ClientError
 
 MARKER = "_written.json"
+LAKE_COPY = Path(tempfile.gettempdir()) / "home" / "lake"
+"""Where a Lambda keeps its copy: on AWS, `/tmp`, its own disk, private to its container."""
 STATE = ".copy.json"
 """Beside the copy: the marker it was made at, and each object's ETag."""
 
@@ -106,8 +109,11 @@ class LakeCopy:
             if had.get(relative) != now[relative]:
                 self.client.put_object(Bucket=self.bucket, Key=self._key(relative), Body=data)
                 sent += 1
-        for relative in had.keys() - now.keys():
+        gone = had.keys() - now.keys()
+        for relative in gone:
             self.client.delete_object(Bucket=self.bucket, Key=self._key(relative))
+        if not sent and not gone and state.get("marker") is not None:
+            return 0  # nothing written: the marker stays, and no reader copies anything
         previous = json.loads(self._marker() or '{"written": 0}')
         marker = json.dumps({"written": int(previous.get("written", 0)) + 1, "at": at.isoformat()})
         self.client.put_object(Bucket=self.bucket, Key=self._key(MARKER), Body=marker.encode("utf-8"))

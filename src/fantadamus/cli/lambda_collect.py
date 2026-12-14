@@ -1,0 +1,166 @@
+"""The collection Lambda, `fantadamus-collect`: the lake's one writer (mvp-online design C5, C6, C9).
+
+- **The schedule** invokes it with `{"due": true}`. It reads the pages whose facts are due, as `collect --due`
+does on the Mac, scores a finished round, publishes what it wrote, and checks each player's alerts, sent by
+e-mail through SNS. - **The endpoint** invokes it with `{"facts": [...]}` when an answer needs fresher facts.
+It reads those, publishes what it wrote and returns the run's report, which the endpoint logs. - **The owner**
+invokes it with `{"probe": true}` (`make probe`, ADR-0010). It reads each approved page once, under ADR-0004's
+rules, stores nothing, and reports what each site answered.
+
+Until ADR-0010's result names a site in `FANTADAMUS_READ_FROM_AWS`, the fetcher's allowlist is empty: no page
+is requested from AWS (R5.1)."""
+
+from __future__ import annotations
+
+import os
+import time
+from collections.abc import Callable, Mapping
+from pathlib import Path
+from typing import Any
+
+from botocore.exceptions import ClientError
+
+from fantadamus.advice.advisor import load_reading_list
+from fantadamus.advice.alerts import Notify, check_alerts
+from fantadamus.advice.app import Config, build_app
+from fantadamus.advice.calibrate import Calibrator
+from fantadamus.core.clock import Clock, utc_now
+from fantadamus.core.clubs import Clubs
+from fantadamus.lake.home import Stores
+from fantadamus.lake.s3_lake import LAKE_COPY, LakeCopy
+from fantadamus.web.cadence import collect_due
+from fantadamus.web.collector import Collector, CollectReport, load_collector
+from fantadamus.web.fetch import Fetcher, FetchError, Transport, http_transport
+from fantadamus.web.readers import UnreadablePageError
+from fantadamus.web.sites import ROOT, load_allowed_hosts, sites
+
+SQUADS = "-squads.json"
+
+
+def sns_notify(sns: Any, topic: str, user: str) -> Notify:
+    """An alert for `user`, by e-mail through the topic: the subscription's filter on `user` picks the
+    address."""
+
+    def send(title: str, subtitle: str, text: str) -> str | None:
+        try:
+            sns.publish(
+                TopicArn=topic,
+                Subject=title[:100],
+                Message=f"{subtitle}\n\n{text}",
+                MessageAttributes={"user": {"DataType": "String", "StringValue": user}},
+            )
+        except ClientError as error:
+            return f"SNS refused it: {error.response['Error']['Code']}"
+        return None
+
+    return send
+
+
+def probe(collector: Collector, fetcher: Fetcher, clock: Clock) -> list[dict[str, Any]]:
+    """Each page the collector reads, read once: what the site answered, and whether the reader knew the
+    page."""
+    found: list[dict[str, Any]] = []
+    for kind, url, read in collector.addresses():
+        started = clock()
+        entry: dict[str, Any] = {"page": kind, "url": url}
+        try:
+            page = fetcher.fetch(url)
+        except FetchError as error:
+            found.append(entry | {"outcome": type(error).__name__, "said": str(error)})
+            continue
+        try:
+            read(page.text)
+            recognised = True
+        except UnreadablePageError:
+            recognised = False
+        seconds = (clock() - started).total_seconds()
+        bytes_read = len(page.text.encode("utf-8"))
+        found.append(
+            entry | {"status": page.status, "bytes": bytes_read, "seconds": seconds, "recognised": recognised}
+        )
+    return found
+
+
+def _players(stores: Stores) -> list[str]:
+    return sorted(name.removesuffix(SQUADS) for name in stores.squads.files.list("") if name.endswith(SQUADS))
+
+
+def run(
+    event: Mapping[str, Any],
+    env: Mapping[str, str],
+    s3: Any,
+    sns: Any,
+    *,
+    clock: Clock = utc_now,
+    transport: Transport = http_transport,
+    sleep: Callable[[float], None] = time.sleep,
+    monotonic: Callable[[], float] = time.monotonic,
+) -> dict[str, Any]:
+    bucket, prefix = env["FANTADAMUS_BUCKET"], env.get("FANTADAMUS_PREFIX", "home")
+    root = Path(env.get("FANTADAMUS_ROOT", str(ROOT)))
+    copy = LakeCopy(s3, bucket, f"{prefix}/lake", Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY))))
+    copy.refresh()
+    stores = Stores.online(s3, bucket, prefix, copy.local)
+    approved = load_allowed_hosts(root / "config" / "sources.toml")
+    clubs = Clubs.from_toml((root / "config" / "clubs.toml").read_text(encoding="utf-8"))
+    reading = root / "config" / "reading_list.toml"
+    config = load_collector(reading)
+
+    def collector(hosts: tuple[str, ...]) -> Collector:
+        def fetcher() -> Fetcher:
+            return Fetcher(
+                allowed_hosts=hosts,
+                clock=clock,
+                monotonic=monotonic,
+                sleep=sleep,
+                transport=transport,
+                robots_cache=stores.robots,
+            )
+
+        return Collector(
+            fetcher=fetcher, lake=stores.lake, clubs=clubs, config=config, allowed_hosts=hosts, clock=clock
+        )
+
+    if event.get("probe"):  # ADR-0010's one read of each approved page; nothing stored
+        reader = collector(approved)
+        return {"probe": probe(reader, reader.fetcher(), clock)}
+    reads = collector(sites(env, approved))
+    if "facts" in event:
+        report: CollectReport = reads.collect(event.get("round"), list(event["facts"]) or None)
+        copy.publish(clock())
+        answered: dict[str, Any] = report.model_dump(mode="json")
+        return answered
+    due = collect_due(reads, stores.collect_log)
+    calibrator = Calibrator(
+        lake=stores.lake,
+        log=stores.decisions,
+        store=stores.calibration,
+        clock=clock,
+        collector=reads,
+        collect_log=stores.collect_log,
+    )
+    scored = calibrator.if_due(clock())
+    published = copy.publish(clock())
+    alerts: dict[str, str] = {}
+    topic = env.get("FANTADAMUS_ALERTS_TOPIC")
+    if due is not None and topic and sns is not None:
+        settings = Config(approved, clubs, load_reading_list(reading), config)
+        app = build_app(
+            stores, settings, clock, transport=None, collector=None, pages=None, calibrating=False
+        )
+        for user in _players(stores):
+            checked = check_alerts(app.advisor(user), stores.alerts, due, sns_notify(sns, topic, user))
+            alerts[user] = checked.message
+    return {
+        "due": due.due if due is not None else [],
+        "published": published,
+        "scored": scored.round if scored is not None else None,
+        "alerts": alerts,
+    }
+
+
+def handler(event: Mapping[str, Any], context: Any) -> dict[str, Any]:
+    """The Lambda's entry point."""
+    import boto3
+
+    return run(event, os.environ, boto3.client("s3"), boto3.client("sns"))

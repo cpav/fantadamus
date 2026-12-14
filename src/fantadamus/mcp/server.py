@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import re
-import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -20,21 +18,10 @@ from fantadamus.mcp.tools import (
     register_tools,
 )
 from fantadamus.web.collector import CollectorConfig
+from fantadamus.web.sites import DEFAULT_SOURCES as DEFAULT_SOURCES  # where the CLI reads it
+from fantadamus.web.sites import load_allowed_hosts as load_allowed_hosts
 
-DEFAULT_SOURCES = Path("config/sources.toml")
 DEFAULT_PROMPT = Path("docs/agent-prompt.md")
-_HOST = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+")
-
-
-def load_allowed_hosts(path: Path = DEFAULT_SOURCES) -> tuple[str, ...]:
-    """The allowlist from `config/sources.toml`: a non-empty list of lower-case host names."""
-    hosts = tomllib.loads(path.read_text(encoding="utf-8")).get("allowed_hosts")
-    if not isinstance(hosts, list) or not hosts:
-        raise ValueError(f"{path}: allowed_hosts must be a non-empty list")
-    bad = [host for host in hosts if not isinstance(host, str) or not _HOST.fullmatch(host)]
-    if bad:
-        raise ValueError(f"{path}: allowed_hosts entries must be lower-case host names, got {bad}")
-    return tuple(hosts)
 
 
 def inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
