@@ -1,0 +1,144 @@
+# Implementation Plan: `mvp-online` (Phase 3, fourth spec)
+
+Status: **Draft for the owner's approval** · From the approved [requirements](requirements.md) (2026-12-14) and the
+[design](design.md) (draft)
+
+## How to read and run these tasks
+
+- **One top-level task = one branch = one pull request**, named `<type>/on-<n>-<slug>`. Sub-tasks are the steps inside
+  it, each with its own test, written first and seen failing (red → green).
+- **Before a task**, run `make task-check TASK=<n> SPEC=mvp-online`. Task 1's branch makes this spec the default.
+- **Work in a worktree, never in `~/Documents/fantadamus`:** the owner's schedule runs from that folder on `main`.
+- **Tests for this spec** live in an `online/` folder in each test layer they need, and in `tests/infra/` and
+  `infra/*/tests/`. No test reaches AWS: `moto` and Terraform's mock providers stand in.
+- **Steps marked Owner** are the owner's alone: approving an ADR, applying the bootstrap, deploying, making keys,
+  probing, adding a connector. The agent prepares each and stops; it never applies, deploys or reads a page from AWS.
+- **Every task that touches the application compares the answers** (`mvp-app`'s answers tool) on a fresh copy of the
+  owner's home; the pull request gives the counts.
+
+## Tasks
+
+- [ ] 1. The decisions: ADR-0002, ADR-0003, ADR-0009 and ADR-0010
+  - Branch: `docs/on-1-adrs` · Depends on: none · ADRs: none
+  - [ ] 1.1 This spec becomes the current one. ADR-0002 (Terraform ≥ 1.11), with a spike: a scratch module whose policy
+    templates render and plan with a mock provider and no credentials, its output recorded.
+    - _Requirements: R1.1_
+    - _Test: `tests/unit/checks/test_adr_lint.py::test_repo_adrs_pass`; `tests/unit/checks/test_task_check.py`_
+  - [ ] 1.2 ADR-0003 (the account, `eu-north-1` with each service checked there, the deploy identity, the platform,
+    `boto3` and `moto`); ADR-0009 (a key per player); ADR-0010 (the probe's route), status Proposed.
+    - _Requirements: R1.1, R1.2, R1.3_
+    - _Test: as 1.1_
+  - [ ] 1.3 **Owner:** approve ADR-0002, ADR-0003 and ADR-0009 (status Accepted), and ADR-0010 for the probe.
+    - _Requirements: R1.1, R1.2, R1.3_
+    - _Test: **AT-1**: `Status: Accepted` in each; `tests/acceptance/online/test_at1_adrs.py`_
+
+- [ ] 2. The toolchain and the infrastructure gate
+  - Branch: `chore/on-2-infra-gate` · Depends on: 1 · ADRs: ADR-0002
+  - [ ] 2.1 Terraform, tflint and checkov pinned with checksums in `tool-versions.toml`, installed by `make setup`;
+    `make check-infra` in `make check` and CI's quick job; an empty `infra/` that passes it.
+    - _Requirements: R7.2, R10.3_
+    - _Test: `tests/unit/checks/test_tool_versions.py`, `tests/unit/test_makefile.py::test_check_infra_runs_each_tool`_
+  - [ ] 2.2 The evaluator from gamegusto's `verify_policy.py` as `tests/infra/iam_eval.py`, with its cases.
+    - _Requirements: R2.3_
+    - _Test: **P3** `tests/property/online/test_iam_eval.py`; `tests/infra/test_iam_eval.py`_
+
+- [ ] 3. The bootstrap, with the budget alarm
+  - Branch: `feat/on-3-bootstrap` · Depends on: 2 · ADRs: ADR-0002, ADR-0003
+  - [ ] 3.1 The state bucket, the boundary and the deploy role from their templates, and the assume-only user;
+    `terraform test` with a mock provider.
+    - _Requirements: R2.1, R2.2_
+    - _Test: `infra/bootstrap/tests/bucket.tftest.hcl`, `role.tftest.hcl`; **AT-2**
+      `tests/infra/test_deploy_policy.py` (escalation, `gamegusto-*`, its own job, the size limit)_
+  - [ ] 3.2 The budget (amount and e-mail from private configuration, four notifications); `private.example.toml`
+    with placeholders only.
+    - _Requirements: R2.1, R9.2_
+    - _Test: `infra/bootstrap/tests/budget.tftest.hcl`; `tests/unit/online/test_private_config.py`_
+  - [ ] 3.3 `make bootstrap`: shows the caller and the plan, applies only after `yes`.
+    - _Requirements: R2.4_
+    - _Test: `tests/unit/test_makefile.py::test_bootstrap_shows_identity_and_asks` (stubbed `terraform` and `aws`)_
+  - [ ] 3.4 **Owner:** activate the `Project` cost-allocation tag; run `make bootstrap` with the admin profile; make the
+    access key of `fantadamus-terraform` by hand; configure the `fantadamus-deploy` profile.
+    - _Requirements: R2.4_
+    - _Test: `terraform output` shows the state bucket, the role and the budget; noted in the report_
+
+- [ ] 4. The home on S3
+  - Branch: `feat/on-4-s3-home` · Depends on: 1 · ADRs: ADR-0003
+  - [ ] 4.1 `S3Files` with conditional writes and `ConflictError`; the stores that write whole files merge and retry.
+    - _Requirements: R3.1, R3.2_
+    - _Test: **P1** `tests/property/online/test_s3_files.py`; **AT-3** `tests/integration/online/test_s3_files.py`_
+  - [ ] 4.2 The lake copy, refreshed by `lake/_written.json`; `Stores.online`; `--home s3://…` for the owner's commands.
+    - _Requirements: R3.3, R3.5_
+    - _Test: **P4** `tests/property/online/test_lake_copy.py`; `tests/unit/online/test_home.py`_
+  - [ ] 4.3 `make upload-home`, which copies the owner's home byte for byte and reports counts.
+    - _Requirements: R3.5_
+    - _Test: `tests/integration/online/test_upload_home.py` (`moto`)_
+
+- [ ] 5. The endpoint and its keys
+  - Branch: `feat/on-5-endpoint` · Depends on: 4 · ADRs: ADR-0009
+  - [ ] 5.1 The key middleware, the keys from SSM refreshed every five minutes, the endpoint's `user_of`.
+    - _Requirements: R4.2, R4.3_
+    - _Test: **P2** `tests/property/online/test_keys.py`; **AT-4** `tests/acceptance/online/test_at4_keys.py`_
+  - [ ] 5.2 `serve --http` with a local keys file; every tool over HTTP; the answers over HTTP equal those over stdio
+    on a copy of the owner's home.
+    - _Requirements: R4.1, R4.4, R4.6, R8.2_
+    - _Test: **AT-5** `tests/integration/online/test_at5_http.py` (in-process), and the counts in the pull request_
+
+- [ ] 6. Collection and alerts on AWS
+  - Branch: `feat/on-6-collector` · Depends on: 4 · ADRs: ADR-0003, ADR-0010
+  - [ ] 6.1 The collector's handler: `due`, `facts` and `probe`; reads off until ADR-0010 lists a site; the lake
+    uploaded and `_written.json` moved after each run.
+    - _Requirements: R5.1, R5.2, R5.4_
+    - _Test: `tests/integration/online/test_collector.py` (`moto`, a fake fetcher)_
+  - [ ] 6.2 The endpoint invokes the collector when facts are stale, and answers from what's stored when it's busy.
+    - _Requirements: R5.2_
+    - _Test: `tests/integration/online/test_on_demand.py`_
+  - [ ] 6.3 The alerts on SNS, each sent once, per player.
+    - _Requirements: R6.1, R6.2_
+    - _Test: `tests/integration/online/test_alerts_sns.py` (`moto`)_
+
+- [ ] 7. The stack, the deploy and the smoke test
+  - Branch: `feat/on-7-stack` · Depends on: 3, 5, 6 · ADRs: ADR-0002, ADR-0003
+  - [ ] 7.1 The bucket, the two Lambdas and their roles, the function URL, the schedule, the topic, the log groups;
+    `terraform test`; every resource tagged and prefixed; the plan snapshot.
+    - _Requirements: R3.4, R4.5, R7.2, R7.4_
+    - _Test: `infra/stack/tests/*.tftest.hcl`; **AT-6** `tests/infra/test_plan_snapshot.py`,
+      `tests/infra/test_tags.py`_
+  - [ ] 7.2 `make package`, `make deploy` (the caller checked, the plan, `yes`), `make key`, `make probe`, and the
+    smoke test.
+    - _Requirements: R4.3, R7.1, R7.3_
+    - _Test: `tests/unit/test_makefile.py` (stubbed tools); `tests/integration/online/test_smoke.py` (`moto`, an
+      in-process endpoint)_
+  - [ ] 7.3 **Owner:** `make deploy`; `make key` for the smoke key and each player; `make probe`. The agent adds the
+    probe's result to ADR-0010, and sets the sites read from AWS.
+    - _Requirements: R1.3, R5.2, R5.3, R7.1, R7.3_
+    - _Test: **AT-7** the smoke test's output; **AT-8** ADR-0010 with the result; both noted in the report_
+  - [ ] 7.4 Only if the probe leaves a site to the Mac: the inbox (`collect --to`), its IAM user, and the collector
+    storing it.
+    - _Requirements: R5.3_
+    - _Test: `tests/integration/online/test_inbox.py` (`moto`)_
+
+- [ ] 8. Both players online
+  - Branch: `docs/on-8-players` · Depends on: 7 · ADRs: none
+  - [ ] 8.1 The setup guide's "Use Fantadamus online"; the README's commands.
+    - _Requirements: R8.1, R10.4_
+    - _Test: `tests/unit/test_repo_hygiene.py::test_player_setup_covers_online`_
+  - [ ] 8.2 **Owner:** `make upload-home`; add the connector; confirm the alerts' e-mail; give the friend their key.
+    The friend adds the connector and sets their rules and squad.
+    - _Requirements: R3.5, R6.1, R8.3_
+    - _Test: **AT-9** both players answered from their own Claude apps, noted in the report_
+
+- [ ] 9. The measurements, the docs, the report and the sign-off
+  - Branch: `docs/on-9-report` · Depends on: 8 · ADRs: none
+  - [ ] 9.1 Ten CI runs of the last pull request's head and their median.
+    - _Requirements: R10.3_
+    - _Test: **AT-10** the times, in the report_
+  - [ ] 9.2 `tech.md`, `structure.md` (`infra/`, `scripts/smoke/`), the README, `product.md`, and
+    `engineering-foundation`'s tasks 10 to 12 and 16 ticked as done here; the cost as measured.
+    - _Requirements: R9.1, R10.4_
+    - _Test: `tests/acceptance/online/test_at11_docs.py`_
+  - [ ] 9.3 The report, `docs/reports/spec-mvp-online.md`, and Phase 3's report.
+    - _Requirements: R8.3, R9.1, R10.4_
+    - _Test: the reports_
+  - [ ] 9.4 **Owner:** sign the spec and Phase 3 off.
+    - _Requirements: all_
+    - _Test: the reports_
