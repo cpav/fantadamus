@@ -23,3 +23,11 @@ email = "<who the budget's alarms go to>"
 [online]
 # mvp-online: the home's bucket, as `make deploy` names it.
 bucket = "<the home bucket, from make deploy's output>"
+# The sites ADR-0010's result lets Fantadamus read from AWS, comma-separated: empty until the probe's result.
+read_from_aws = ""
+# The smoke test's key, from `make key USER=smoke`.
+smoke_key = "<the smoke key>"
+
+[players]
+# Each player's address for the alerts, by their user (mvp-online C6). A player confirms the first e-mail once.
+owner = "<the owner's e-mail for alerts>"

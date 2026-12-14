@@ -12,7 +12,7 @@ import pytest
 from scripts.tools import private_config
 
 EXAMPLE = Path(__file__).resolve().parents[3] / "private.example.toml"
-KEPT = {"eu-north-1", True, 10}
+KEPT = {"eu-north-1", True, 10, ""}
 """The values the example may hold as they are: defaults, not secrets."""
 
 

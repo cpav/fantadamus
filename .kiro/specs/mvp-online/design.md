@@ -238,6 +238,14 @@ The gate:
   - it checks the bucket's encryption, versioning and public access block, and that the budget exists;
   - a failure prints what failed and what to do.
 
+- *As built in task 7, 2026-12-14:* the zip goes to the home's bucket under `deploy/` (by its hash; kept 30 days)
+  and both functions read it from there: built for `aarch64-manylinux_2_28` (DuckDB 2.0 has no older arm64
+  wheel), it is 49.7 MB zipped, at Lambda's 50 MB limit for a direct upload. The plan snapshot is a real
+  `terraform plan` of a copy of the module with a local backend, offline (`offline = true`: no credentials
+  validated, no account looked up); `terraform test` checks the stack against a mock provider. The public URL
+  carries both permissions AWS asks of one now, `InvokeFunctionUrl` and `InvokeFunction` with
+  `invoked_via_function_url`. The players' e-mails reach Terraform through `TF_VAR_alert_emails`.
+
 ### C8. A player installs nothing (R8)
 
 - **`docs/player-setup.md`** gains "Use Fantadamus online", the default from now on:
