@@ -58,7 +58,10 @@ def test_at7_nothing_under_src_changed() -> None:
 
 
 def test_at7_no_check_left_the_gate_and_no_threshold_moved() -> None:
-    assert [check.name for check in run_all.GROUPS["all"]] == GATE
+    """Every check of the gate at the approval is still in it, in order; a later spec may add one
+    (mvp-online's `infra`)."""
+    names = [check.name for check in run_all.GROUPS["all"]]
+    assert [name for name in names if name in GATE] == GATE
     assert _git("diff", "--stat", APPROVED, SIGNED_OFF, "--", "config/thresholds.toml") == ""
 
 

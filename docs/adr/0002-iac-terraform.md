@@ -50,6 +50,15 @@ passed. Result: `1 passed, 0 failed`.
 - The pull-request gate gains the infrastructure checks; its median must stay under 5 minutes (`mvp-online` R10.3).
 - Moving to OpenTofu later is a drop-in if the licence ever matters.
 
+## Amendments
+
+- **2026-12-14, task 2 (the agent's decision, for the owner to confirm at the spec's end):** checkov is left out of
+  the gate for now. Added to the lock, its dependencies brought 20 advisories into the dependency audit, some with no
+  fix yet (`ecdsa`, `orjson`), which only the owner could allowlist. The checks it would make on this spec's few
+  resources (encryption, versioning, public access, TLS only, log retention, the concurrency caps, the URL's
+  authentication) are written as `terraform test` assertions instead. It returns when its dependencies are clean.
+  Terraform 1.17.3 and tflint 0.66.0 are pinned.
+
 ## Sources
 
 - [Terraform tests](https://developer.hashicorp.com/terraform/language/tests), and

@@ -210,6 +210,9 @@ The gate:
   plan snapshot `infra/stack/plan.snapshot.json` (normalised: no account, no times) compared with a fresh plan, and a
   check that every resource is tagged and prefixed (R7.4).
 
+  *As built in task 2, 2026-12-14:* checkov is left out for now (ADR-0002's amendment): its dependencies brought
+  advisories with no fix into the audit. Its checks on these resources are `terraform test` assertions.
+
   Terraform, tflint and checkov are pinned with their checksums in `tool-versions.toml`, installed by `make setup`
   into `bin/`. checkov's findings are fixed; any that must stay is a suppression with a reason and a blank approval
   date for the owner.

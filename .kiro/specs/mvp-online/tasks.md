@@ -33,13 +33,15 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Test: **AT-1**: `Status: Accepted` in each; `tests/acceptance/online/test_at1_adrs.py`_
     - 2026-12-14: the owner accepted all four ("Accept all four"), and the tool installs of task 2.
 
-- [ ] 2. The toolchain and the infrastructure gate
+- [x] 2. The toolchain and the infrastructure gate
   - Branch: `chore/on-2-infra-gate` · Depends on: 1 · ADRs: ADR-0002
-  - [ ] 2.1 Terraform, tflint and checkov pinned with checksums in `tool-versions.toml`, installed by `make setup`;
+  - [x] 2.1 Terraform and tflint pinned with checksums in `tool-versions.toml`, installed by `make setup` (checkov
+    left out, ADR-0002's amendment);
     `make check-infra` in `make check` and CI's quick job; an empty `infra/` that passes it.
     - _Requirements: R7.2, R10.3_
-    - _Test: `tests/unit/checks/test_tool_versions.py`, `tests/unit/test_makefile.py::test_check_infra_runs_each_tool`_
-  - [ ] 2.2 The evaluator from gamegusto's `verify_policy.py` as `tests/infra/iam_eval.py`, with its cases.
+    - _Test: `tests/unit/checks/test_tool_versions.py`; `tests/unit/checks/test_infra.py` (each module's steps, no
+      AWS credentials, a failure named, the make target)_
+  - [x] 2.2 The evaluator from gamegusto's `verify_policy.py` as `tests/infra/iam_eval.py`, with its cases.
     - _Requirements: R2.3_
     - _Test: **P3** `tests/property/online/test_iam_eval.py`; `tests/infra/test_iam_eval.py`_
 
