@@ -33,6 +33,9 @@ check-coverage: ## The parts' coverage added up and gated: CI's `check` job (mvp
 bootstrap: ## Apply the bootstrap once, as the admin profile: the owner only, after seeing the plan (mvp-online R2.4)
 	@$(UV) python -m scripts.tools.apply bootstrap
 
+upload-home: ## Copy data/local to the home on S3, once, as the deploy profile: the owner only (mvp-online R3.5)
+	@$(UV) python -m scripts.tools.upload_home
+
 check-infra: ## The infrastructure's offline checks: fmt, validate, terraform test, tflint (mvp-online R7.2)
 	@$(UV) python -m scripts.checks.run_all infra
 

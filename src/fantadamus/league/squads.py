@@ -18,7 +18,7 @@ from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.core.clubs import Clubs, UnknownClubError
 from fantadamus.core.names import name_key
 from fantadamus.domains.players.resolve import KnownPlayer, resolve_all
-from fantadamus.lake.files import Files, LocalFiles
+from fantadamus.lake.files import Files, LocalFiles, update
 from fantadamus.league.rules import user_file
 
 MINE = "mine"
@@ -65,10 +65,14 @@ class SquadStore:
 
     def set(self, user: str, team: str, players: Sequence[SquadPlayer], *, at: dt.datetime) -> StoredSquad:
         """Store the team's squad, replacing the one it had; the user's other squads stay."""
-        squads = self._read(user)
         stored = StoredSquad(team=team, saved_at=at, players=list(players))
-        squads.teams[_team_key(team)] = stored
-        self.files.write(user_file(user, "-squads.json"), squads.model_dump_json(indent=2) + "\n")
+
+        def change(text: str | None) -> str:
+            squads = _Squads() if text is None else _Squads.model_validate_json(text)
+            squads.teams[_team_key(team)] = stored
+            return squads.model_dump_json(indent=2) + "\n"
+
+        update(self.files, user_file(user, "-squads.json"), change)  # another writer's change kept (R3.2)
         return stored
 
 

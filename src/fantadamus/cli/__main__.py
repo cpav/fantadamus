@@ -34,7 +34,7 @@ from fantadamus.domains.recalibration import propose, render_proposal, scoreline
 from fantadamus.domains.season.silver import SEASON_STATS, TEAM_SEASONS
 from fantadamus.domains.tables import BY_TABLE, DOMAINS
 from fantadamus.lake.calibration_store import CalibrationStore
-from fantadamus.lake.home import DEFAULT_HOME, Stores
+from fantadamus.lake.home import DEFAULT_HOME, HomeError, Stores, open_home
 from fantadamus.mcp.server import (
     DEFAULT_SOURCES,
     build_advisor,
@@ -83,8 +83,11 @@ def _run_lines(report: CollectReport) -> list[str]:
 
 
 def _stores(args: argparse.Namespace) -> Stores:
-    """Every store of the home the command was given (mvp-app C2)."""
-    return Stores.at(Path(args.home))
+    """Every store of the home the command was given: a folder, or one on S3 (mvp-app C2; mvp-online C3)."""
+    try:
+        return open_home(args.home, args.command)
+    except HomeError as error:
+        raise SystemExit(str(error)) from error
 
 
 def _collector(args: argparse.Namespace, stores: Stores) -> Collector:

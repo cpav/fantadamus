@@ -19,3 +19,7 @@ region = "eu-north-1"
 # The AWS Budgets alarm (mvp-online R2.1): the monthly amount in USD, and who hears about it.
 amount = 10
 email = "<who the budget's alarms go to>"
+
+[online]
+# mvp-online: the home's bucket, as `make deploy` names it.
+bucket = "<the home bucket, from make deploy's output>"

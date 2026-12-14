@@ -19,6 +19,14 @@ from fantadamus.core.files import temporary_beside
 from fantadamus.lake.jsonl import read_lines
 
 
+class ConflictError(RuntimeError):
+    """Another writer changed the file since it was read: read it again and redo the change (mvp-online
+    R3.2)."""
+
+
+UPDATE_TRIES = 5
+
+
 class Files(Protocol):
     def read(self, path: str) -> str | None:
         """The file's text, or None when it isn't there."""
@@ -74,6 +82,20 @@ class LocalFiles:
             return []
         names = (item.name for item in where.iterdir() if item.is_file())
         return sorted(name for name in names if not name.startswith("."))
+
+
+def update(files: Files, path: str, change: Callable[[str | None], str]) -> str:
+    """Read the file, change it and write it back; if another writer got there first, read it again and redo
+    the change, up to five times (mvp-online R3.2). On disk a write never conflicts."""
+    for attempt in range(UPDATE_TRIES):
+        new = change(files.read(path))
+        try:
+            files.write(path, new)
+            return new
+        except ConflictError:
+            if attempt == UPDATE_TRIES - 1:
+                raise
+    raise AssertionError("unreachable")  # the loop returns or raises
 
 
 def files_at(where: Path | Files) -> Files:

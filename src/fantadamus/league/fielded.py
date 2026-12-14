@@ -17,7 +17,7 @@ from fantadamus.contracts.types import UtcDatetime
 from fantadamus.core.names import name_key
 from fantadamus.domains.players.resolve import KnownPlayer, resolve_all
 from fantadamus.domains.review import Advice, Picked, formation_of
-from fantadamus.lake.files import Files, LocalFiles
+from fantadamus.lake.files import Files, LocalFiles, update
 from fantadamus.league.rules import user_file
 from fantadamus.league.squads import StoredSquad
 
@@ -71,9 +71,13 @@ class FieldedStore:
 
     def set(self, user: str, lineup: FieldedLineup) -> FieldedLineup:
         """Store it, replacing what the user said before for the same team and round."""
-        fielded = self._read(user)
-        fielded.lineups[_key(lineup.team, lineup.round)] = lineup
-        self.files.write(user_file(user, "-fielded.json"), fielded.model_dump_json(indent=2) + "\n")
+
+        def change(text: str | None) -> str:
+            fielded = _Fielded() if text is None else _Fielded.model_validate_json(text)
+            fielded.lineups[_key(lineup.team, lineup.round)] = lineup
+            return fielded.model_dump_json(indent=2) + "\n"
+
+        update(self.files, user_file(user, "-fielded.json"), change)  # another writer's change kept (R3.2)
         return lineup
 
 

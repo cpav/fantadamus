@@ -25,7 +25,7 @@ from fantadamus.contracts.types import Role, UtcDatetime
 from fantadamus.core.roles import ROLES
 from fantadamus.engine.constants import DECISIVE_GOAL_SHARE, SET_PIECE_ASSIST_SHARE
 from fantadamus.engine.rank import Scoring
-from fantadamus.lake.files import Files, LocalFiles
+from fantadamus.lake.files import Files, LocalFiles, update
 
 _USER = re.compile(r"[a-z0-9][a-z0-9_-]{0,39}")
 
@@ -277,11 +277,13 @@ class RulesStore:
 
     def set(self, user: str, rules: LeagueRules, *, at: dt.datetime) -> StoredRules:
         """Store the user's rules, keeping the ones they replace under their time."""
-        name = user_file(user, ".json")
-        previous = self.files.read(name)
-        if previous is not None:
-            saved_at = StoredRules.model_validate_json(previous).saved_at
-            self.files.write(f"{user}.{saved_at:%Y%m%dT%H%M%S%fZ}.json", previous)
         stored = StoredRules(user=user, saved_at=at, rules=rules)
-        self.files.write(name, stored.model_dump_json(indent=2) + "\n")
+
+        def change(previous: str | None) -> str:
+            if previous is not None:
+                saved_at = StoredRules.model_validate_json(previous).saved_at
+                self.files.write(f"{user}.{saved_at:%Y%m%dT%H%M%S%fZ}.json", previous)
+            return stored.model_dump_json(indent=2) + "\n"
+
+        update(self.files, user_file(user, ".json"), change)  # another writer's change kept (R3.2)
         return stored
