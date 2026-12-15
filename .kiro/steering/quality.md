@@ -172,7 +172,7 @@ keep Kiro's file layout (`.kiro/steering/`, `.kiro/specs/`) because it works wel
   |---|---|
   | Format and lint an edited `*.py` file | `PostToolUse` on Edit/Write |
   | Run `make test-fast` (2-minute limit) when the turn changed tracked files, otherwise report that no check was needed; a failure goes back to the agent. The full `make check` runs before each task report | `Stop` |
-  | Block deploys (`make deploy`, `make bootstrap`, `terraform apply`) and writes to private configuration; before the remote go-ahead every push and `gh repo create`, afterwards force-pushes and pushes to `main`, unless approved | `PreToolUse` on Bash/Write |
+  | Block raw deploys (`terraform apply`, `destroy`) and writes to private configuration (`make deploy` and `make bootstrap` run after the owner approves their plan in chat, 2026-12-15); before the remote go-ahead every push and `gh repo create`, afterwards force-pushes and pushes to `main`, unless approved | `PreToolUse` on Bash/Write |
 
 - Hooks fire only on the agent's own actions. **Pre-commit and CI are the gates of record**; hooks are
   the fast loop. Claude Code blocks with exit code 2 and the reason on stderr (ADR-0001).

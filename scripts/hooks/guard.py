@@ -3,8 +3,9 @@
 - **Before the remote go-ahead** (no `origin` remote): every `git push`, `git remote add` and
   `gh repo create`.
 - **After it:** force-pushes, and pushes to `main` (by refspec, `--all`, `--mirror`, or from `main` itself).
-- **Always:** deploys (`terraform apply` or `destroy`, `make deploy`, `make bootstrap`) and writes to the
-  private configuration.
+- **Always:** raw deploys (`terraform apply` or `destroy`) and writes to the private configuration.
+  `make deploy` and `make bootstrap` aren't blocked (the owner, 2026-12-15): each shows its caller and its
+  plan and applies only on `yes`, which the agent gives only after the owner approves that plan in chat.
 
 Shell commands are split into simple commands on `;`, `&&`, `||`, `|`, `&`, newlines, subshells and
 backticks, with quoting respected and heredoc bodies skipped. `bash -c` and `eval` are read recursively.
@@ -48,7 +49,6 @@ WRITERS = {
 }
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env"}
 PUSH_VALUE_OPTIONS = {"--repo", "-o", "--push-option", "--receive-pack", "--exec"}
-MAKE_VALUE_OPTIONS = {"-C", "-f", "--file", "--directory", "-I", "-o", "-W", "-l"}
 MAX_DEPTH = 5
 
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*")
@@ -212,20 +212,6 @@ def _deploy_problem(name: str, args: Sequence[str]) -> str | None:
         sub, _ = _subcommand(args, set())
         if sub in {"apply", "destroy"}:
             return f"`{name} {sub}` is a deploy, which only the owner runs after seeing the plan"
-    if name in {"make", "gmake"}:
-        targets: list[str] = []
-        index = 0
-        while index < len(args):
-            word = args[index]
-            if word in MAKE_VALUE_OPTIONS:
-                index += 2
-                continue
-            if not word.startswith("-") and not _ASSIGNMENT.fullmatch(word):
-                targets.append(word)
-            index += 1
-        for target in ("deploy", "bootstrap"):
-            if target in targets:
-                return f"`make {target}` is a deploy, which only the owner runs after seeing the plan"
     return None
 
 

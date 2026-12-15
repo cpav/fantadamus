@@ -70,7 +70,7 @@ def test_at8_agent_hooks(tmp_path: Path) -> None:
     assert _run_guard(_fixture("pre_tool_use_bash_harmless"), shapes).returncode == 0
     assert '"event": "PreToolUse"' in shapes.read_text(encoding="utf-8")  # each distinct shape is kept once
     state = guard.current_state(ROOT, os.environ, str(ROOT))
-    for payload in (_bash("terraform apply"), _bash("make deploy"), _bash("make bootstrap"), private):
+    for payload in (_bash("terraform apply"), private):
         result = guard.handle(HookEvent.model_validate(payload), state)
         assert result.code == 2, payload
         assert "Blocked by the project guard" in result.stderr

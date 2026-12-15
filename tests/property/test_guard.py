@@ -78,9 +78,6 @@ def risky(draw: st.DrawFn, kind: str) -> str:
             [
                 "terraform apply",
                 "terraform -chdir=infra/stack apply -auto-approve",
-                "make deploy",
-                "make bootstrap",
-                "make -C . deploy",
                 "terraform destroy",
             ]
         )
