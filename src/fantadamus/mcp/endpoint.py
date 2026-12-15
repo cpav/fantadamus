@@ -31,7 +31,7 @@ from fantadamus.advice.pages import PageReader
 from fantadamus.core.clock import Clock, utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
-from fantadamus.lake.s3_lake import LAKE_COPY, LakeCopy
+from fantadamus.lake.s3_lake import LAKE_COPY, S3_POOL, LakeCopy
 from fantadamus.mcp.http import ASGIApp, Receive, Scope, Send, http_app, user_of
 from fantadamus.mcp.keys import PATH, Keys, ssm_hashes
 from fantadamus.mcp.server import AdvisorServer, load_instructions
@@ -140,4 +140,6 @@ def app() -> ASGIApp:
     """The Lambda's app, as `uvicorn --factory` asks for it."""
     import boto3
 
-    return build(os.environ, boto3.client("s3"), boto3.client("ssm"), lambdas=boto3.client("lambda"))
+    return build(
+        os.environ, boto3.client("s3", config=S3_POOL), boto3.client("ssm"), lambdas=boto3.client("lambda")
+    )

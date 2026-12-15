@@ -145,6 +145,10 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
       stack's outputs without the deploy profile, so the smoke test had no address. Both fixed
       (`fix/on-7.3-package-metadata`). _Test: `tests/unit/online/test_package.py::test_the_zip_carries_fantadamus_s_own_metadata`;
       `tests/unit/online/test_deploy.py::test_the_outputs_are_read_as_the_deploy_profile`_
+    - 2026-12-15, the third deploy: the endpoint never became ready within its 60 seconds: at start-up it copied
+      the lake's 2,170 objects one at a time. A refresh now fetches 32 at a time, with an S3 connection for each
+      (2,169 files in 6.6 s from the Mac, against about 7 s for every 100 one at a time; `fix/on-7.3-lake-copy`).
+      _Test: `tests/unit/online/test_lake_copy_parallel.py`_
   - [ ] 7.4 Only if the probe leaves a site to the Mac: the inbox (`collect --to`), its IAM user, and the collector
     storing it.
     - _Requirements: R5.3_

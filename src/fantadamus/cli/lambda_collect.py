@@ -27,7 +27,7 @@ from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import Clock, utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
-from fantadamus.lake.s3_lake import LAKE_COPY, LakeCopy
+from fantadamus.lake.s3_lake import LAKE_COPY, S3_POOL, LakeCopy
 from fantadamus.web.cadence import collect_due
 from fantadamus.web.collector import Collector, CollectReport, load_collector
 from fantadamus.web.fetch import Fetcher, FetchError, Transport, http_transport
@@ -163,4 +163,4 @@ def handler(event: Mapping[str, Any], context: Any) -> dict[str, Any]:
     """The Lambda's entry point."""
     import boto3
 
-    return run(event, os.environ, boto3.client("s3"), boto3.client("sns"))
+    return run(event, os.environ, boto3.client("s3", config=S3_POOL), boto3.client("sns"))

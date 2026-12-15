@@ -56,7 +56,9 @@ class S3Home:
 def _s3_client() -> Any:
     import boto3  # here, not at the top: only an S3 home needs it, and it is slow to import
 
-    return boto3.client("s3")
+    from fantadamus.lake.s3_lake import S3_POOL
+
+    return boto3.client("s3", config=S3_POOL)
 
 
 @dataclass(frozen=True)
