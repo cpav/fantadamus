@@ -26,6 +26,18 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: build
+  # checkov's own lock (ADR-0002's amendment): its advisories are allowlisted until a release fixes them.
+  - package-ecosystem: uv
+    directory: /scripts/tools/checkov
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      all:
+        patterns: ["*"]
+    commit-message:
+      prefix: build
   - package-ecosystem: github-actions
     directory: /
     schedule:

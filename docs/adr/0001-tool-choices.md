@@ -106,7 +106,8 @@ the owner's review with task 3:
 
 - **checkov runs isolated** through `uvx --from checkov==3.3.30 checkov`, pinned in `tool-versions.toml`
   rather than `uv.lock`, because checkov pins `boto3==1.35.49`, which conflicts with current boto3 and
-  moto.
+  moto. *Changed 2026-12-15:* isolated in a lock of its own, `scripts/tools/checkov/`, installed into `bin/checkov`
+  (ADR-0002's amendment), so that its dependencies are pinned with their hashes and audited.
 - **mutmut 3.7** instead of 3.8, with `libcst<1.9`: mutmut 3.8 needs libcst 1.9, which ships no macOS
   x86_64 wheel for Python 3.12, so installing it on the owner's Intel Mac would need a Rust toolchain.
   *Removed 2026-10-26 (clean-up):* mutmut and the libcst pin left the project until mutation testing starts

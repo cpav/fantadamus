@@ -58,6 +58,18 @@ passed. Result: `1 passed, 0 failed`.
   resources (encryption, versioning, public access, TLS only, log retention, the concurrency caps, the URL's
   authentication) are written as `terraform test` assertions instead. It returns when its dependencies are clean.
   Terraform 1.17.3 and tflint 0.66.0 are pinned.
+- **2026-12-15, the owner: checkov is in the gate** ("Add it, I'll allowlist"), replacing the amendment above.
+  It can't share the project's lock any more: every checkov 3.4 pins `boto3==1.35.49`, and the project's boto3 is
+  newer. So it has a lock of its own, `scripts/tools/checkov/` (checkov 3.4.13, the newest older than Dependabot's
+  14 days), installed by `make setup` into `bin/checkov`, as ADR-0001's amendment first proposed; the lock and
+  audit checks read that lock too, and Dependabot watches it. asteval is raised from checkov's 1.0.6 to 1.0.9,
+  which fixes its two advisories. Five others have no fix (ecdsa, and four in orjson through checkov's IAM data):
+  they are allowlisted to 2027-03-15, since checkov runs only in the gate, on our own Terraform. `make
+  check-infra` runs it once over both modules with no download and no update check, in about 9 s. Its first run
+  found 30 findings: one is fixed (the state bucket aborts incomplete uploads), and 29 are skipped where they
+  stand, each with its reason; most would add a KMS key, a VPC or a second region, against the stack's cost of
+  under 1 USD a month, and two are the public function URL that ADR-0009 chose. The suppression lint now reads
+  `#checkov:skip`, and each skip and allowlist entry has a register row for the owner to approve.
 
 ## Sources
 

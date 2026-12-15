@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import subprocess
 from collections.abc import Sequence
+from pathlib import Path
 
 from scripts.checks import audit
 
@@ -91,3 +92,20 @@ def test_entry_without_expiry_fails() -> None:
 def test_repository_allowlist_entries_are_complete() -> None:
     entries = audit.parse_allowlist(audit.ALLOWLIST.read_text(encoding="utf-8"))
     assert all(entry.reason and entry.expires for entry in entries)
+
+
+def test_checkovs_own_lock_is_audited_too() -> None:
+    exported: list[tuple[str, ...]] = []
+    clean = json.dumps({"dependencies": []})
+
+    def run(args: Sequence[str]) -> subprocess.CompletedProcess[str]:
+        if args[0] == "uv":
+            exported.append(tuple(args))
+            return subprocess.CompletedProcess(list(args), 0, stdout=f"{len(exported)}\n", stderr="")
+        second = "2" in Path(args[args.index("-r") + 1]).read_text(encoding="utf-8")
+        return subprocess.CompletedProcess(list(args), 1 if second else 0, REPORT if second else clean, "")
+
+    result = audit.check([], run=run, today=TODAY)
+    assert exported == [audit.EXPORT, (*audit.EXPORT, "--project", str(audit.CHECKOV_PROJECT))]
+    assert not result.ok
+    assert result.message == "cryptography 48.0.1: PYSEC-2026-11 (fixed in 49.0.0)"

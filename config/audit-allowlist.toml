@@ -24,3 +24,31 @@ expires = 2027-01-26
 id = "PYSEC-2026-3554"
 reason = "Intel-Mac dev environment only; X.509 name-constraint verification, which Fantadamus never calls"
 expires = 2027-01-26
+
+# The five below come with checkov, which runs from its own lock (scripts/tools/checkov) and only in the gate, on
+# this repository's own Terraform: never in the Lambdas, never on input from outside. None has a fix released yet
+# (ADR-0002's amendment, 2026-12-15); Dependabot watches that lock, and each entry is reviewed every three months.
+[[ignore]]
+id = "PYSEC-2026-1325"
+reason = "ecdsa, through checkov: a timing attack on signing; checkov only verifies external checks' signatures, and loads none"
+expires = 2027-03-15
+
+[[ignore]]
+id = "PYSEC-2026-4403"
+reason = "orjson, through checkov's IAM data (policy_sentry): colliding keys in untrusted JSON; it reads only its bundled data"
+expires = 2027-03-15
+
+[[ignore]]
+id = "PYSEC-2026-4404"
+reason = "orjson, through checkov's IAM data (policy_sentry): overflow on serialising untrusted lists; it handles none"
+expires = 2027-03-15
+
+[[ignore]]
+id = "PYSEC-2026-4405"
+reason = "orjson, through checkov's IAM data (policy_sentry): a released memoryview passed to loads; it passes none"
+expires = 2027-03-15
+
+[[ignore]]
+id = "PYSEC-2026-4406"
+reason = "orjson, through checkov's IAM data (policy_sentry): overflow on serialising untrusted nested arrays; it handles none"
+expires = 2027-03-15

@@ -71,7 +71,7 @@ Data mesh solves an *organisational* scaling problem (many teams, many domains).
 ## Infrastructure as code
 
 **Terraform (≥ 1.11)** ([ADR-0002](../../docs/adr/0002-iac-terraform.md), accepted 2026-12-14), in `infra/bootstrap/`
-and `infra/stack/`, checked offline in CI by `make check-infra` (checkov is left out for now: ADR-0002's
+and `infra/stack/`, checked offline in CI by `make check-infra` (checkov from a lock of its own: ADR-0002's
 amendment). The owner already
 runs Terraform in the same AWS account (gamegusto), with a reviewed least-privilege bootstrap, a deploy
 role, a permissions boundary and a policy evaluator that we reuse rather than rebuild in CDK. The

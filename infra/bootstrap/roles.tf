@@ -11,10 +11,12 @@ resource "aws_iam_policy" "deploy" {
 }
 
 resource "aws_iam_user" "terraform" {
+  #checkov:skip=CKV_AWS_273:tech.md's deploy identity: an assume-only user whose key the owner makes by hand; SSO would be a new service for two players
   name = "${var.prefix}-terraform"
 }
 
 resource "aws_iam_user_policy" "assume_only" {
+  #checkov:skip=CKV_AWS_40:its one statement allows only sts:AssumeRole on the deploy role; a group would be one more IAM resource to guard
   name = "${var.prefix}-assume-deploy"
   user = aws_iam_user.terraform.name
   policy = jsonencode({

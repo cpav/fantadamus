@@ -1,9 +1,13 @@
 resource "aws_cloudwatch_log_group" "mcp" {
+  #checkov:skip=CKV_AWS_338:14 days by design: enough to look into a round, without keeping who asked what for a year
+  #checkov:skip=CKV_AWS_158:CloudWatch encrypts logs at rest by default; a customer key costs 1 USD a month
   name              = "/aws/lambda/${local.mcp}"
   retention_in_days = 14
 }
 
 resource "aws_cloudwatch_log_group" "collect" {
+  #checkov:skip=CKV_AWS_338:14 days by design: enough to look into a round, without keeping who asked what for a year
+  #checkov:skip=CKV_AWS_158:CloudWatch encrypts logs at rest by default; a customer key costs 1 USD a month
   name              = "/aws/lambda/${local.collect}"
   retention_in_days = 14
 }
@@ -24,6 +28,11 @@ locals {
 }
 
 resource "aws_lambda_function" "mcp" {
+  #checkov:skip=CKV_AWS_50:one function per request, nothing to trace across; tracing would need X-Ray rights in the role and the boundary
+  #checkov:skip=CKV_AWS_117:no private resource to reach; inside a VPC it would need a NAT gateway, about 35 USD a month, to reach AWS and the sites
+  #checkov:skip=CKV_AWS_173:its variables hold names and addresses, no secret (the keys' hashes are in SSM); Lambda encrypts them at rest with its own key
+  #checkov:skip=CKV_AWS_272:only the owner's `make deploy` uploads the zip, built from the lock; signing would need AWS Signer
+  #checkov:skip=CKV_AWS_116:called synchronously through its URL: a failure goes back to the caller, never to a queue
   function_name                  = local.mcp
   role                           = aws_iam_role.mcp.arn
   s3_bucket                      = aws_s3_object.package.bucket
@@ -48,6 +57,11 @@ resource "aws_lambda_function" "mcp" {
 }
 
 resource "aws_lambda_function" "collect" {
+  #checkov:skip=CKV_AWS_50:one function per request, nothing to trace across; tracing would need X-Ray rights in the role and the boundary
+  #checkov:skip=CKV_AWS_117:no private resource to reach; inside a VPC it would need a NAT gateway, about 35 USD a month, to reach AWS and the sites
+  #checkov:skip=CKV_AWS_173:its variables hold names and addresses, no secret (the keys' hashes are in SSM); Lambda encrypts them at rest with its own key
+  #checkov:skip=CKV_AWS_272:only the owner's `make deploy` uploads the zip, built from the lock; signing would need AWS Signer
+  #checkov:skip=CKV_AWS_116:the schedule calls it every 15 minutes, with no retry: the next run reads what's due anyway
   function_name                  = local.collect
   role                           = aws_iam_role.collect.arn
   s3_bucket                      = aws_s3_object.package.bucket
@@ -68,12 +82,14 @@ resource "aws_lambda_function" "collect" {
 # Public on purpose: Claude connects from Anthropic's cloud and can't sign a request; the app checks each
 # player's key before any tool runs (ADR-0009).
 resource "aws_lambda_function_url" "mcp" {
+  #checkov:skip=CKV_AWS_258:Claude's custom connectors can't sign AWS requests: each request carries a player's key, which the function checks (ADR-0009)
   function_name      = aws_lambda_function.mcp.function_name
   authorization_type = "NONE"
   invoke_mode        = "BUFFERED"
 }
 
 resource "aws_lambda_permission" "url" {
+  #checkov:skip=CKV_AWS_301:the function URL is public by design; every request needs a player's key (ADR-0009)
   statement_id           = "FunctionUrl"
   action                 = "lambda:InvokeFunctionUrl"
   function_name          = aws_lambda_function.mcp.function_name
@@ -82,6 +98,7 @@ resource "aws_lambda_permission" "url" {
 }
 
 resource "aws_lambda_permission" "url_invoke" {
+  #checkov:skip=CKV_AWS_301:the function URL is public by design; every request needs a player's key (ADR-0009)
   statement_id             = "FunctionUrlInvoke"
   action                   = "lambda:InvokeFunction"
   function_name            = aws_lambda_function.mcp.function_name

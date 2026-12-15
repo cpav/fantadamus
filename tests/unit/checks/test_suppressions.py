@@ -133,3 +133,43 @@ def test_check_scans_a_repository(tmp_path: Path) -> None:
     result = sup.check(tmp_path, register)
     assert not result.ok
     assert "pkg/new.py:1: suppression of E501 gives no reason" in result.message
+
+
+def _terraform_problems(source: str, register: str, path: str = "infra/stack/bucket.tf") -> list[str]:
+    return sup.problems(sup.find_in_terraform(path, source), sup.parse_register(register))
+
+
+BUCKET = 'resource "aws_s3_bucket" "home" {\n  #checkov:skip=CKV_AWS_144:{reason}\n  bucket = "b"\n}\n'
+
+
+def test_checkov_skip_without_reason_fails() -> None:
+    register = _register(("infra/stack/bucket.tf", "CKV_AWS_144", "one region", "2026-12-15"))
+    source = BUCKET.replace(":{reason}", "")
+    assert _terraform_problems(source, register) == [
+        "infra/stack/bucket.tf:2: suppression of CKV_AWS_144 gives no reason (R6.2)"
+    ]
+
+
+def test_checkov_skip_with_reason_needs_an_approved_row() -> None:
+    source = BUCKET.replace("{reason}", "one region is enough for a private MVP")
+    unapproved = _register(("infra/stack/bucket.tf", "CKV_AWS_144", "one region", ""))
+    assert any("no approval date" in p for p in _terraform_problems(source, unapproved))
+    approved = _register(("infra/stack/bucket.tf", "CKV_AWS_144", "one region", "2026-12-15"))
+    assert _terraform_problems(source, approved) == []
+    assert _terraform_problems(source.replace("#checkov", "// checkov"), approved) == []
+
+
+def test_checkov_skip_without_a_check_names_no_rule() -> None:
+    found = sup.find_in_terraform("infra/main.tf", "#checkov:skip=:no check named\n")
+    assert found == [sup.Suppression("infra/main.tf", 1, None, "no check named")]
+
+
+def test_check_scans_terraform(tmp_path: Path) -> None:
+    assert run_command(["git", "-C", str(tmp_path), "init", "-q"]).returncode == 0
+    (tmp_path / "infra").mkdir()
+    (tmp_path / "infra" / "bucket.tf").write_text(BUCKET.replace("{reason}", "one region"), encoding="utf-8")
+    register = tmp_path / "register.md"
+    register.write_text(_register(), encoding="utf-8")
+    result = sup.check(tmp_path, register)
+    assert not result.ok
+    assert "infra/bucket.tf:2: CKV_AWS_144 has no register row" in result.message

@@ -77,26 +77,32 @@ the stack offline for its snapshot. The tests: 2,188 passed and 10 skipped in `m
 
 Each shows what it will do and asks before it changes anything. The agent runs none of them.
 
-1. **Private configuration.** Add to `~/.config/fantadamus/private.toml` what `private.example.toml` now lists:
+1. **checkov's rows:** the approval dates in the register (decision 1 below), then `make setup` once, which installs
+   checkov into `bin/checkov`.
+2. **Private configuration.** Add to `~/.config/fantadamus/private.toml` what `private.example.toml` now lists:
    `[aws]` (the admin and deploy profiles, `eu-north-1`), `[budget]` (10 and your address), `[online]`, `[players]`.
-2. **Billing:** activate the `Project` cost-allocation tag, so the budget can count this project's costs.
-3. **`make bootstrap`**, with the admin profile: review the plan, type `yes`.
-4. **The deploy identity:** make the access key of `fantadamus-terraform` by hand, and a profile that assumes
+3. **Billing:** activate the `Project` cost-allocation tag, so the budget can count this project's costs.
+4. **`make bootstrap`**, with the admin profile: review the plan, type `yes`.
+5. **The deploy identity:** make the access key of `fantadamus-terraform` by hand, and a profile that assumes
    `fantadamus-deploy` with it; name that profile as `deploy_profile`.
-5. **`make key USER=smoke`**, and put the printed key in `[online] smoke_key`.
-6. **`make deploy`:** review the plan, type `yes`. It prints the connector's address and runs the smoke test.
-7. **`make key USER=owner`** and **`make key USER=<your friend>`**: hand each key over privately.
-8. **`make upload-home`:** your home, once, byte for byte (set `[online] bucket` from step 6 first).
-9. **`make probe`:** each approved page read once from AWS. Send the agent the lines it prints (counts by site,
+6. **`make key USER=smoke`**, and put the printed key in `[online] smoke_key`.
+7. **`make deploy`:** review the plan, type `yes`. It prints the connector's address and runs the smoke test.
+8. **`make key USER=owner`** and **`make key USER=<your friend>`**: hand each key over privately.
+9. **`make upload-home`:** your home, once, byte for byte (set `[online] bucket` from step 6 first).
+10. **`make probe`:** each approved page read once from AWS. Send the agent the lines it prints (counts by site,
    no content); ADR-0010 gets the result, and the sites that answered go into `[online] read_from_aws`, with one
    more `make deploy`.
-10. **Both players add the connector** (the setup guide's first section) and confirm the alerts' e-mail.
+11. **Both players add the connector** (the setup guide's first section) and confirm the alerts' e-mail.
 
 ## Decisions taken in the spec
 
-- **checkov left out of the gate for now** (ADR-0002's amendment). Its dependencies brought 20 advisories into the
-  audit, some with no fix, which only the owner could allowlist; its checks on these resources are `terraform
-  test` assertions.
+- **checkov is in the gate, from a lock of its own** (the owner, 2026-12-15; ADR-0002's second amendment). It pins a
+  boto3 the project can't share, so `make setup` installs it into `bin/checkov` from `scripts/tools/checkov/`, and
+  the audit reads that lock too. A newer asteval clears two of its advisories; the other five have no fix and are
+  allowlisted to 2027-03-15. Of its 30 findings, one is fixed (the state bucket aborts incomplete uploads) and 29
+  are skipped in place with a reason: customer KMS keys, a VPC, a second region, X-Ray, code signing and year-long
+  logs, each against a stack that costs under 1 USD a month, and the public function URL that ADR-0009 chose. It
+  adds about 9 s to the `static` job, which runs beside the longer test jobs.
 - **The zip is built for `manylinux_2_28` and deployed from the bucket** (ADR-0003's amendment): DuckDB 2.0 has no
   older arm64 wheel, and at 49.7 MB the zip is at Lambda's limit for a direct upload.
 - **What both Lambdas share lives outside `mcp/`** (`web/sites.py`, the lake copy's place in the lake), so
@@ -123,7 +129,9 @@ Estimated under 1 USD a month at two players (design), against the 10 USD alarm;
 
 ## Decisions for the owner
 
-1. **Leave checkov out until its dependencies are clean?** Recommended: yes.
+1. **Approve the register's rows S-016 to S-041** (`docs/quality/suppressions.md`): the five advisories and the
+   checkov skips. Until each has its date, the suppression check fails, so the pull request waits on it.
+   *Approved by the owner on 2026-12-15: "Approve all 26".*
 2. **The deploy is yours, with the steps above, when you're ready.**
 3. **After the probe, read from AWS every site that answered?** Recommended: yes, and keep the Mac's schedule only
    for a site that didn't.

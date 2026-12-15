@@ -10,6 +10,7 @@ Suppressions found:
 - Configuration: ruff's `per-file-ignores` in pyproject.toml; their reason is the register row.
 - File allowlists: `.gitleaks.toml` entries need a `description`; `config/audit-allowlist.toml`
   entries need a `reason`.
+- Terraform: `#checkov:skip=CHECK:reason` (or with `//`), the reason after the check's id.
 
 Each one needs a row in docs/quality/suppressions.md with the same path and rule and an approval date,
 and every row must still match a suppression.
@@ -34,6 +35,7 @@ _NOQA = re.compile(r"^noqa\b(?::\s*(?P<codes>[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)
 _TYPE_IGNORE = re.compile(r"^type:\s*ignore\b(?:\[(?P<codes>[a-z0-9-]+(?:\s*,\s*[a-z0-9-]+)*)\])?")
 _REASON = re.compile(r"^reason:\s*(?P<text>\S.*)$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_CHECKOV = re.compile(r"(?:#|//)\s*checkov:skip=(?P<rule>[A-Za-z0-9_]*)(?::(?P<reason>.*))?")
 _SKIPS = {("mark", "skip"), ("mark", "skipif"), ("mark", "xfail"), ("pytest", "skip"), ("pytest", "xfail")}
 
 
@@ -94,6 +96,17 @@ def find_in_python(path: str, source: str) -> list[Suppression]:
                 rules: list[str | None] = [c.strip() for c in codes.split(",")] if codes else [None]
                 found.extend(Suppression(path, line, rule, reason) for rule in rules)
     found.extend(_find_skips(path, source))
+    return found
+
+
+def find_in_terraform(path: str, source: str) -> list[Suppression]:
+    """Find checkov's skips in Terraform, each with its check and the reason after it."""
+    found: list[Suppression] = []
+    for number, line in enumerate(source.splitlines(), start=1):
+        match = _CHECKOV.search(line)
+        if match:
+            reason = (match.group("reason") or "").strip()
+            found.append(Suppression(path, number, match.group("rule") or None, reason or None))
     return found
 
 
@@ -221,6 +234,8 @@ def check(root: Path = ROOT, register: Path | None = None) -> CheckResult:
             continue
         if name.endswith(".py"):
             found.extend(find_in_python(name, path.read_text(encoding="utf-8")))
+        elif name.endswith(".tf"):
+            found.extend(find_in_terraform(name, path.read_text(encoding="utf-8")))
         elif name == "pyproject.toml":
             found.extend(find_per_file_ignores(path.read_text(encoding="utf-8")))
         elif name in (".gitleaks.toml", "config/audit-allowlist.toml"):

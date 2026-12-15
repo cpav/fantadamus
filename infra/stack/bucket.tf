@@ -1,4 +1,8 @@
 resource "aws_s3_bucket" "home" {
+  #checkov:skip=CKV2_AWS_62:nothing acts on a change to the home: the endpoint reads the collector's marker
+  #checkov:skip=CKV_AWS_18:versioning keeps 30 days of old versions; access logs would need a bucket of their own
+  #checkov:skip=CKV_AWS_144:one region: the home is versioned, and the round's facts can be collected again
+  #checkov:skip=CKV_AWS_145:SSE-S3 encrypts it at rest; a customer key costs 1 USD a month, and the roles and the boundary would need KMS rights
   bucket = local.home
 }
 
