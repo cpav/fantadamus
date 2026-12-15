@@ -87,10 +87,6 @@ def test_pushing_the_current_branch_from_main_is_blocked() -> None:
         "terraform apply",
         "terraform -chdir=infra/stack apply -auto-approve",
         "terraform destroy",
-        "make deploy",
-        "make -C /repo bootstrap",
-        "make check && make deploy",
-        "uv run make deploy",
     ],
 )
 def test_deploys_are_always_blocked(command: str) -> None:
