@@ -45,9 +45,9 @@ Phase 3's exit gate.
 | AT-4: the keys | Pass |
 | AT-5: the same answers over HTTP | Pass: 152 of 152 on the owner's home |
 | AT-6: the stack's checks, snapshot, tags and prefix | Pass |
-| AT-7: the first deploy and its smoke test | **The owner's step** |
-| AT-8: the probe's result in ADR-0010 | **The owner's step** |
-| AT-9: both players answered from their apps | **The owners' step**, Phase 3's exit gate |
+| AT-7: the first deploy and its smoke test | Pass, 2026-12-15, after three fixes the first deploy found (#238, #239) |
+| AT-8: the probe's result in ADR-0010 | Pass, 2026-12-15: 11 of 11 pages answered from AWS, on 3 sites |
+| AT-9: both players answered from their apps | Connected 2026-12-15; the first answers are the owners' step, Phase 3's exit gate |
 | AT-10: ten CI runs | Pass: median 187 s against the 5-minute budget, none failed |
 | AT-11: the docs | Pass |
 
@@ -72,6 +72,30 @@ the stack offline for its snapshot. The tests: 2,188 passed and 10 skipped in `m
 | 8 | 192 s | 61 s | 158 s | 168 s | 15 s |
 | 9 | 178 s | 51 s | 142 s | 147 s | 22 s |
 | 10 | 224 s | 51 s | 193 s | 130 s | 23 s |
+
+## The deploy, 2026-12-15
+
+The owner changed the deploy gate first (#235, engineering-foundation R17.5 amended): the agent runs `make bootstrap`
+and `make deploy` after the owner approves their plan in chat. Each apply went ahead only if its fresh plan matched
+the approved one. The owner made the access key and filled in the private configuration; the agent ran the rest.
+
+- **The cost tag:** `Project` was inactive in the account, so a budget filtered on it saw nothing; activated.
+- **The bootstrap:** 14 resources, as planned.
+- **The first deploy stopped:** the account's Lambda quota is 10 concurrent executions, and AWS keeps all 10
+  unreserved, so it refused the reservations. The owner requested a quota of 1,000 (pending) and chose to deploy
+  meanwhile without them (#237, R4.5 amended): both functions unreserved, and only the schedule runs the collector.
+- **The home was uploaded before the schedule existed** (2,203 files, each checked), so that no collector run could
+  write first and make `make upload-home` refuse.
+- **Three faults, each fixed with a test that failed first:** the zip lacked Fantadamus's metadata, so both functions
+  stopped at start-up (#238); `make deploy` read the stack's outputs without the deploy profile, so the smoke test had
+  no address (#238); the endpoint's start-up copied the lake's 2,170 objects one at a time and outlasted its 60
+  seconds (#239, now 32 at a time).
+- **The smoke test passed** on the third deploy, and again after the sites were turned on.
+- **The probe:** every page answered from AWS (ADR-0010's result); all three sites are read from AWS since.
+- **The collector's first run with the sites on** (19:45 UTC) ended without an error and stored nothing, as
+  designed: nothing was due, since the Mac had collected at 17:33 UTC. The first fact falls due online at about
+  04:25 UTC on 16 December (injuries, suspensions), the lineups and the rest later that day. The deploy role
+  can't read the functions' logs or metrics, so this was read as admin, read-only, with the owner's approval.
 
 ## The owner's steps, in order
 
@@ -121,10 +145,12 @@ Estimated under 1 USD a month at two players (design), against the 10 USD alarm;
 
 ## Open risks
 
-- **Lambda's concurrency quota.** A newer account may allow only 10 concurrent executions, too few to reserve 4
-  and 1; `make deploy` would fail at apply, and `endpoint_concurrency` (or a quota increase) fixes it.
-- **Between the deploy and the probe's result**, the online facts are those `make upload-home` copied: the probe
-  should follow the deploy closely. A site that refuses AWS needs task 7.4, the Mac's inbox, built then.
+- **The Lambda quota is still 10** until AWS accepts the request. Meanwhile the endpoint has no cap of its own (the
+  account's 10, shared with gamegusto, bounds a flood), and an answer can't fetch fresher facts: they are at most
+  15 minutes old. Once AWS accepts, `reserve_concurrency = true` and one `make deploy` restore both.
+- **The Mac's schedule still runs** and keeps its own copy of the home, which the online answers no longer use.
+- **A site may later refuse AWS:** its reads then fail as pages with no answer, the collection log shows it, and
+  ADR-0010 is revisited (task 7.4, the Mac's inbox, would then be built).
 - **The web adapter's layer in `eu-north-1`:** `make deploy` checks it before applying.
 
 ## Decisions for the owner
@@ -132,6 +158,7 @@ Estimated under 1 USD a month at two players (design), against the 10 USD alarm;
 1. **Approve the register's rows S-016 to S-041** (`docs/quality/suppressions.md`): the five advisories and the
    checkov skips. Until each has its date, the suppression check fails, so the pull request waits on it.
    *Approved by the owner on 2026-12-15: "Approve all 26".*
-2. **The deploy is yours, with the steps above, when you're ready.**
+2. **The deploy is yours, with the steps above, when you're ready.** *Done on 2026-12-15, with the agent running
+   the commands after the owner's approval of each plan.*
 3. **After the probe, read from AWS every site that answered?** Recommended: yes, and keep the Mac's schedule only
-   for a site that didn't.
+   for a site that didn't. *The owner, 2026-12-15: "Yes, all three".*
