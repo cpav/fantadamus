@@ -120,7 +120,7 @@ answers as on the Mac.
   player is named by their pseudonymous user.
 - **R4.4** On a copy of the owner's home, THE endpoint's answers SHALL equal the local server's, read tool by read tool,
   at fixed as-of times (the answers tool of `mvp-app`).
-- **R4.5** THE endpoint's concurrency SHALL be capped, so that a flood of requests costs at most the cap.
+- **R4.5** THE endpoint's concurrency SHALL be capped, so that a flood of requests costs at most the cap. *Amended 2026-12-15 by the owner:* while the account's Lambda quota is 10, AWS allows no reserved concurrency, so the cap is the account's own limit of 10 until AWS raises the quota (requested the same day); then the reservation returns, with no code change (`[online] reserve_concurrency`).
 - **R4.6** `fantadamus serve` on stdio SHALL keep working, for development and as the fallback.
 
 ### Requirement 5: Where pages are read

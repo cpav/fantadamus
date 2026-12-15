@@ -44,13 +44,13 @@ resource "aws_lambda_function" "mcp" {
   layers                         = [local.adapter]
   memory_size                    = 1024
   timeout                        = 60
-  reserved_concurrent_executions = var.endpoint_concurrency
+  reserved_concurrent_executions = var.reserve_concurrency ? var.endpoint_concurrency : -1
   environment {
     variables = merge(local.shared, {
       AWS_LAMBDA_EXEC_WRAPPER = "/opt/bootstrap"
       AWS_LWA_PORT            = "8080"
       PYTHONPATH              = "/var/task"
-      FANTADAMUS_COLLECTOR    = local.collect
+      FANTADAMUS_COLLECTOR    = var.reserve_concurrency ? local.collect : "" # unreserved: only the schedule collects
     })
   }
   depends_on = [aws_cloudwatch_log_group.mcp]
@@ -72,7 +72,7 @@ resource "aws_lambda_function" "collect" {
   handler                        = "fantadamus.cli.lambda_collect.handler"
   memory_size                    = 1024
   timeout                        = 300
-  reserved_concurrent_executions = 1 # the lake's one writer (design C3)
+  reserved_concurrent_executions = var.reserve_concurrency ? 1 : -1 # the lake's one writer (design C3)
   environment {
     variables = merge(local.shared, { FANTADAMUS_ALERTS_TOPIC = aws_sns_topic.alerts.arn })
   }

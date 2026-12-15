@@ -25,6 +25,9 @@ email = "<who the budget's alarms go to>"
 bucket = "<the home bucket, from make deploy's output>"
 # The sites ADR-0010's result lets Fantadamus read from AWS, comma-separated: empty until the probe's result.
 read_from_aws = ""
+# false while the account's Lambda quota is 10, which allows no reserved concurrency; true (the default) once
+# AWS raises it.
+reserve_concurrency = true
 # The smoke test's key, from `make key USER=smoke`.
 smoke_key = "<the smoke key>"
 

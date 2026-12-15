@@ -54,6 +54,9 @@ here.
 - The shared account's safety rests on the deploy policy: the evaluator's tests (escalation, `gamegusto-*`, the
   deploy's own job, the size limit) run in CI on every change to it.
 - Moving to the v1 lakehouse, or to another account, is a later ADR, when a measurement asks for it.
+- *Amended 2026-12-15, the first deploy:* the account's Lambda quota is 10 concurrent executions, which allows no
+  reserved concurrency. The owner requested 1,000 and deployed meanwhile without reservations (`[online]
+  reserve_concurrency = false`; the design's as-deployed note on C3); both return when AWS raises the quota.
 
 ## Sources
 

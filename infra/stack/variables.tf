@@ -49,6 +49,16 @@ variable "endpoint_concurrency" {
   default     = 4
 }
 
+variable "reserve_concurrency" {
+  description = <<-EOT
+    Reserve the endpoint's cap and the collector's one-at-a-time (R4.5, design C3). An account whose Lambda quota is
+    10 allows no reservation: then both run unreserved, the account's limit bounds a flood, and the endpoint never
+    invokes the collector, so only the schedule writes the lake (the owner, 2026-12-15).
+  EOT
+  type        = bool
+  default     = true
+}
+
 variable "account_id" {
   description = "Set only for the offline plan snapshot; otherwise the caller's account."
   type        = string

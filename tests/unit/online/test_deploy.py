@@ -136,3 +136,18 @@ def test_the_probe_keeps_its_result_private_and_reports_counts(
     said = capsys.readouterr().out
     assert "www.fantacalcio-online.com: 1 page, 1 answered, 1 recognised" in said
     assert "www.fantacalcio.it: 1 page, 0 answered (BlockedError)" in said
+
+
+@pytest.mark.parametrize(("online", "reserve"), [({}, "true"), ({"reserve_concurrency": False}, "false")])
+def test_the_concurrency_caps_follow_the_private_configuration(online: dict[str, Any], reserve: str) -> None:
+    steps = Steps()
+    config = {**CONFIG, "online": {**CONFIG["online"], **online}}
+    apply.deploy(
+        config,
+        run=steps,
+        ask=lambda _prompt: "no",
+        session=lambda _profile, _region: Session(Client()),
+        build=lambda out: out / "fantadamus-lambda.zip",
+    )
+    plan_env = next(env for args, env in steps.ran if "plan" in args)
+    assert plan_env["TF_VAR_reserve_concurrency"] == reserve

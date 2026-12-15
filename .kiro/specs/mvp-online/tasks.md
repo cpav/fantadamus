@@ -135,6 +135,11 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     probe's result to ADR-0010, and sets the sites read from AWS.
     - _Requirements: R1.3, R5.2, R5.3, R7.1, R7.3_
     - _Test: **AT-7** the smoke test's output; **AT-8** ADR-0010 with the result; both noted in the report_
+    - 2026-12-15: the bootstrap applied (14 resources); the first `make deploy` stopped at the reserved concurrency,
+      which an account with a Lambda quota of 10 refuses. The owner requested 1,000 and chose to deploy meanwhile
+      without reservations: `[online] reserve_concurrency` (`fix/on-7.3-uncapped`; R4.5 amended).
+      _Test: `infra/stack/tests/stack.tftest.hcl` (the unreserved run); `tests/unit/online/test_deploy.py`
+      (the switch reaches Terraform)_
   - [ ] 7.4 Only if the probe leaves a site to the Mac: the inbox (`collect --to`), its IAM user, and the collector
     storing it.
     - _Requirements: R5.3_
