@@ -117,7 +117,8 @@ The templates render offline with `terraform console` on mock values.
 - **The lake.** DuckDB reads a local folder; the endpoint keeps a copy of the lake in `/tmp/home/lake`.
   - After each run, the collector writes `lake/_written.json`, holding a counter and the run's time.
   - Each request reads that object first: one `GetObject`. When the counter has moved, the endpoint copies the
-    objects whose ETags changed.
+    objects whose ETags changed, 32 at a time (*as deployed, 2026-12-15:* one at a time, a cold copy of the lake's
+    2,170 objects outlasted the endpoint's 60 seconds).
   - Nothing else is downloaded at run time: no DuckDB extension, no `httpfs` (R3.3).
 
   The lake is about 10 MB; the Lambda's `/tmp` holds 512 MB by default.
