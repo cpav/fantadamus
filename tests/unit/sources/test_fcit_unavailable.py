@@ -124,6 +124,13 @@ def test_the_kind_and_the_body_part(sentence: str, kind: str, part: str | None) 
         ("Stop di circa due settimane dal 20 settembre.", None, None, False),  # passed: the page's own guess
         ("Tempi di recupero da valutare.", None, None, True),
         ("Out dal 20 settembre per una lesione al ginocchio.", None, None, False),  # a since, not a return
+        (  # the season is over: back next season, in July (2026-12-15, a page said so of an ACL tear)
+            "Operato il 3 dicembre a Lione, il suo campionato si è chiuso anzitempo.",
+            D(2027, 7, 1),
+            D(2027, 7, 31),
+            False,
+        ),
+        ("Stagione finita per il centrocampista.", D(2027, 7, 1), D(2027, 7, 31), False),
     ],
 )
 def test_the_return_window(sentence: str, back_from: D | None, back_until: D | None, assess: bool) -> None:

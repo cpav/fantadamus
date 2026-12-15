@@ -63,6 +63,8 @@ def back_said(row: InjuryRow) -> str | None:
     start, end = row.back_from, row.back_until
     if start is None or end is None:
         return "return to be assessed" if row.to_be_assessed else None
+    if start.month in (6, 7):  # Serie A ends in May: a return in June or July is next season's
+        return "out for the season"
     month = MONTHS[start.month - 1]
     if start == end:
         return f"back around {start.day} {month}"

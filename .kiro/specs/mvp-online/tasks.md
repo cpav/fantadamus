@@ -183,3 +183,24 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [ ] 9.4 **Owner:** sign the spec and Phase 3 off.
     - _Requirements: all_
     - _Test: the reports_
+
+- [ ] 10. Small follow-ups after the first deploy (the owner, 2026-12-15: "let's close all the small tasks")
+  - Branch: `fix/on-10-small-follow-ups` · Depends on: 7 · ADRs: none
+  - [ ] 10.1 The caps back: AWS raised the Lambda quota to 1,000 the same day, so `[online] reserve_concurrency =
+    true` and one `make deploy` restore the endpoint's cap of 4, the collector's one at a time and the on-demand
+    collect.
+    - _Requirements: R4.5_
+    - _Test: `infra/stack/tests/stack.tftest.hcl` (the default runs); the deploy's plan and smoke test_
+  - [ ] 10.2 The deploy role reads its own functions' logs and metrics and the account's Lambda limits, read-only,
+    so that a check after a deploy needs no admin; one `make bootstrap`.
+    - _Requirements: R2.2, R2.3_
+    - _Test: **AT-2** `tests/infra/test_deploy_policy.py` (its own logs, metrics and limits allowed; gamegusto's
+      logs refused; the size limit)_
+  - [ ] 10.3 An injury the page says ends his season reads "out for the season": the return is next season's first
+    month, July, and any return in June or July is said so (`mvp-sources` R3.1's rules, extended).
+    - _Requirements: mvp-sources#R3.1_
+    - _Test: `tests/unit/sources/test_fcit_unavailable.py::test_the_return_window`;
+      `tests/unit/sources/test_news.py::test_when_he_s_back`_
+  - [ ] 10.4 **Owner's Mac:** its schedule switched off, now that every site is read from AWS (ADR-0010's result).
+    - _Requirements: R5.2_
+    - _Test: `launchctl print` no longer finds the job_

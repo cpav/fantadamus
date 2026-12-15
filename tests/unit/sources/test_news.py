@@ -82,6 +82,8 @@ def test_the_reason(kind: str, part: str | None, said: str) -> None:
         (dt.date(2027, 2, 1), dt.date(2027, 2, 28), False, "back from February"),
         (dt.date(2026, 12, 7), dt.date(2026, 12, 7), False, "back around 7 December"),
         (dt.date(2026, 12, 5), dt.date(2026, 12, 12), False, "back from 5 December"),
+        (dt.date(2027, 7, 1), dt.date(2027, 7, 31), False, "out for the season"),  # no round is played
+        (dt.date(2027, 6, 1), dt.date(2027, 6, 10), False, "out for the season"),
         (None, None, True, "return to be assessed"),
         (None, None, False, None),
     ],
