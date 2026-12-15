@@ -1,4 +1,5 @@
 resource "aws_scheduler_schedule" "collect" {
+  #checkov:skip=CKV_AWS_297:its input is a fixed {due = true}, no secret; a customer key costs 1 USD a month
   name                = local.collect
   schedule_expression = var.schedule
   flexible_time_window {

@@ -2,9 +2,10 @@
 
 For every Terraform module under `infra/` (a folder holding `.tf` files): `terraform fmt -check` over all of
 them, then for each `init` without a backend, `validate`, `test` (with the mock providers the tests declare)
-and `tflint` with its bundled rules. No AWS credentials are read: the configuration and credentials files are
-`/dev/null`, and no AWS variable is passed on. `terraform init` installs the providers the lock file pins,
-from the plugin cache when it has them.
+and `tflint` with its bundled rules; then `checkov` once over all of them, from its own environment in
+`bin/checkov`, with no download and no update check. No AWS credentials are read: the configuration and
+credentials files are `/dev/null`, and no AWS variable is passed on. `terraform init` installs the providers
+the lock file pins, from the plugin cache when it has them.
 
 Usage: python -m scripts.checks.infra"""
 
@@ -27,6 +28,9 @@ ROOT = Path(__file__).resolve().parents[2]
 INFRA = ROOT / "infra"
 TERRAFORM = str(ROOT / "bin" / "terraform")
 TFLINT = str(ROOT / "bin" / "tflint")
+CHECKOV = str(ROOT / "bin" / "checkov" / "bin" / "checkov")
+CHECKOV_ENV = {"SKIP_PACKAGE_UPDATE_CHECK": "True", "BC_SKIP_MAPPING": "TRUE"}
+"""No look at PyPI for a newer checkov, and no download of the platform's check mapping."""
 PLUGIN_CACHE = Path.home() / ".cache" / "fantadamus" / "terraform-plugins"
 
 Run = Callable[..., subprocess.CompletedProcess[str]]
@@ -117,6 +121,29 @@ def _snapshot(module: Path, run: Run, *, write: bool) -> str | None:
     return None
 
 
+def _checkov(root: Path, run: Run, env: Mapping[str, str]) -> str | None:
+    """checkov's findings over every module: each check and resource, or why it failed, or None."""
+    args = [CHECKOV, "--directory", str(root), "--framework", "terraform", "--skip-download", "--quiet"]
+    done = run([*args, "--compact", "--output", "json"], env={**env, **CHECKOV_ENV})
+    if done.returncode == 0:
+        return None
+    try:
+        said: Any = json.loads(done.stdout)
+    except json.JSONDecodeError:
+        said = []
+    reports = said if isinstance(said, list) else [said]
+    findings = [
+        f"{item['check_id']} on {item['resource']} ({str(item['file_path']).lstrip('/')})"
+        for one in reports
+        if isinstance(one, dict)
+        for item in one.get("results", {}).get("failed_checks", [])
+    ]
+    if findings:
+        return ", ".join(findings)
+    lines = (done.stderr or done.stdout).strip().splitlines()
+    return lines[-1] if lines else "failed"
+
+
 def check(root: Path = INFRA, run: Run = _default_run, *, write: bool = False) -> CheckResult:
     found = modules(root)
     if not found:
@@ -148,6 +175,9 @@ def check(root: Path = INFRA, run: Run = _default_run, *, write: bool = False) -
                 differs = _snapshot(module, run, write=write)
                 if differs is not None:
                     problems.append(f"{name}: {differs}")
+    found_by_checkov = _checkov(root, run, env)
+    if found_by_checkov is not None:
+        problems.append(f"infra: checkov: {found_by_checkov}")
     if problems:
         return CheckResult(NAME, ok=False, message="; ".join(problems))
     return CheckResult(NAME, ok=True, message=f"{len(found)} module{'' if len(found) == 1 else 's'}")

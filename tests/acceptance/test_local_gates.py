@@ -193,11 +193,11 @@ def test_at16_threshold_ratchet() -> None:
 
 
 def test_at17_dependency_audit() -> None:
-    """The real pip-audit, on a lockfile export replaced by one old, vulnerable pin. Needs the network."""
+    """The real pip-audit, on each lock's export replaced by one old, vulnerable pin. Needs the network."""
     audited: list[subprocess.CompletedProcess[str]] = []
 
     def run(args: Sequence[str]) -> subprocess.CompletedProcess[str]:
-        if tuple(args) == audit.EXPORT:
+        if tuple(args[: len(audit.EXPORT)]) == audit.EXPORT:  # the project's lock, and checkov's
             return subprocess.CompletedProcess(list(args), 0, stdout="jinja2==2.10\n", stderr="")
         if not audited:
             audited.append(run_command(args))

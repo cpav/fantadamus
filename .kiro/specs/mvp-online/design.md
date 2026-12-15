@@ -225,6 +225,11 @@ The gate:
 
   *As built in task 2, 2026-12-14:* checkov is left out for now (ADR-0002's amendment): its dependencies brought
   advisories with no fix into the audit. Its checks on these resources are `terraform test` assertions.
+  *Changed 2026-12-15 by the owner* (ADR-0002's second amendment): checkov runs once over both modules, from a lock
+  of its own (`scripts/tools/checkov/`, installed into `bin/checkov`), since it pins a boto3 the project can't
+  share; the lock and audit checks read that lock too. Its advisories with no fix are allowlisted, and its findings
+  are fixed or skipped in place with a reason (`#checkov:skip=CHECK:reason`, read by the suppression lint), each
+  with a register row for the owner.
 
   Terraform, tflint and checkov are pinned with their checksums in `tool-versions.toml`, installed by `make setup`
   into `bin/`. checkov's findings are fixed; any that must stay is a suppression with a reason and a blank approval

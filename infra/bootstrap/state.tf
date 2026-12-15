@@ -1,4 +1,8 @@
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV2_AWS_62:nothing acts on a change to the state: Terraform reads it on each run
+  #checkov:skip=CKV_AWS_18:only Terraform reads it, and versioning keeps every state; access logs would need a bucket of their own
+  #checkov:skip=CKV_AWS_144:one region: the state is versioned, and the stack can be imported again
+  #checkov:skip=CKV_AWS_145:SSE-S3 encrypts it at rest; a customer key costs 1 USD a month, and the roles and the boundary would need KMS rights
   bucket = "${var.prefix}-tfstate-${local.account_id}"
 }
 
@@ -41,6 +45,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "state" {
     filter {}
     noncurrent_version_expiration {
       noncurrent_days = 90
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
     }
   }
 }

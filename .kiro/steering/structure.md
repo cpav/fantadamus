@@ -62,7 +62,8 @@ config/                thresholds.toml (gate thresholds), sources.toml (submit-t
 scripts/               helpers called by `make`
   checks/              one module per check (suppressions, thresholds, coverage gate, identities, …)
   hooks/               Claude Code hook logic, tested in CI
-  tools/ smoke/ selftest/   tool installer and the owner's AWS steps; post-deploy smoke test; gate self-tests (later)
+  tools/ smoke/ selftest/   tool installer, checkov's own lock and the owner's AWS steps; post-deploy smoke test;
+                       gate self-tests (later)
 Makefile               `make check`, `make test-fast`, `make setup`, `make mutate`, `make task-check`; and
                        `make bootstrap`, `make package`, `make deploy`, `make key`, `make probe` (`mvp-online`)
 tool-versions.toml     pinned versions and checksums of the non-Python tools

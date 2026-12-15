@@ -15,6 +15,7 @@ help: ## List the targets
 
 setup: ## Install the locked environment, the pinned tools and the git hooks (R1.5)
 	uv sync --locked
+	UV_PROJECT_ENVIRONMENT=$(CURDIR)/bin/checkov uv sync --locked --project scripts/tools/checkov
 	$(UV) python -m scripts.tools.install
 	$(UV) pre-commit install
 
@@ -48,7 +49,7 @@ key: ## Make USER's key and store its hash in SSM, as the deploy profile: the ow
 probe: ## Read each approved page once from AWS, storing nothing: the owner only, after ADR-0010 (mvp-online C9)
 	@$(UV) python -m scripts.tools.apply probe
 
-check-infra: ## The infrastructure's offline checks: fmt, validate, terraform test, tflint (mvp-online R7.2)
+check-infra: ## The infrastructure's offline checks: fmt, validate, terraform test, tflint, checkov (mvp-online R7.2)
 	@$(UV) python -m scripts.checks.run_all infra
 
 check-audit: ## Dependency vulnerability audit against the allowlist

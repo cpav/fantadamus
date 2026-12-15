@@ -1,4 +1,5 @@
 resource "aws_sns_topic" "alerts" {
+  #checkov:skip=CKV_AWS_26:an alert says only that a call changed, no secret; a KMS key would need KMS rights in the collector's role and the boundary
   name = "${var.prefix}-alerts"
 }
 

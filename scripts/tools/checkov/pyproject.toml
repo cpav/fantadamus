@@ -1,0 +1,14 @@
+# checkov in an environment of its own (ADR-0001's amendment, ADR-0002's): it pins boto3 1.35.49, which the
+# project's boto3 can't share. `make setup` installs it into bin/checkov from this lock; the dependency audit
+# reads this lock as well as the project's.
+[project]
+name = "fantadamus-checkov"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = ["checkov==3.4.13"]
+
+[tool.uv]
+package = false
+# checkov pins asteval 1.0.6, which has two advisories that 1.0.9 fixes; checkov's own tests aren't run here, but the
+# infra check runs it on both modules.
+override-dependencies = ["asteval==1.0.9"]

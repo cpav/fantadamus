@@ -44,6 +44,17 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [x] 2.2 The evaluator from gamegusto's `verify_policy.py` as `tests/infra/iam_eval.py`, with its cases.
     - _Requirements: R2.3_
     - _Test: **P3** `tests/property/online/test_iam_eval.py`; `tests/infra/test_iam_eval.py`_
+  - [x] 2.3 checkov in `make check-infra` from its own lock, installed by `make setup`; the lock and audit checks
+    read that lock; the suppression lint reads `#checkov:skip`; one finding fixed, the others skipped with a reason
+    (the owner, 2026-12-15: "Add it, I'll allowlist"). Branch `chore/on-2.3-checkov`.
+    - _Requirements: R7.2_
+    - _Test: `tests/unit/checks/test_infra.py` (checkov once, offline; a finding named; the setup line);
+      `tests/unit/checks/test_suppressions.py` (`#checkov:skip` needs a reason and an approved row);
+      `tests/unit/checks/test_audit_allowlist.py` and `test_lockfile.py` (checkov's lock read too)_
+  - [ ] 2.4 **Owner:** approve the register's rows S-016 to S-041 (the date in each) and the allowlist's five
+    entries, then `make setup` once on the Mac.
+    - _Requirements: R7.2_
+    - _Test: the suppression check passes in `make check` and CI_
 
 - [ ] 3. The bootstrap, with the budget alarm
   - Branch: `feat/on-3-bootstrap` · Depends on: 2 · ADRs: ADR-0002, ADR-0003

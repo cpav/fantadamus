@@ -12,6 +12,10 @@ from pathlib import Path
 
 Runner = Callable[[Sequence[str]], subprocess.CompletedProcess[str]]
 
+CHECKOV_PROJECT = Path(__file__).resolve().parents[1] / "tools" / "checkov"
+"""checkov's own locked environment, apart from the project's (ADR-0002's amendment): the lock and audit
+checks read its lock too."""
+
 
 def run_command(
     args: Sequence[str],

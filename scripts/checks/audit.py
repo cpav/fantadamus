@@ -1,6 +1,7 @@
 """Audit the locked dependencies for known vulnerabilities (R11.1 to R11.3).
 
-A vulnerability fails the audit unless config/audit-allowlist.toml has an entry for its ID (or an alias)
+Both locks are audited: the project's and checkov's own (ADR-0002's amendment). A vulnerability
+fails the audit unless config/audit-allowlist.toml has an entry for its ID (or an alias)
 with a reason and an expiry date that hasn't passed. An expired entry fails on its own, and an audit that
 can't run (for example offline) fails rather than passes.
 """
@@ -17,9 +18,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from scripts.checks._common import CheckResult, Runner, report, run_command
+from scripts.checks._common import CHECKOV_PROJECT, CheckResult, Runner, report, run_command
 
-__all__ = ["AllowEntry", "Runner", "check", "parse_allowlist"]
+__all__ = ["CHECKOV_PROJECT", "EXPORT", "AllowEntry", "Runner", "check", "parse_allowlist"]
 
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWLIST = ROOT / "config" / "audit-allowlist.toml"
@@ -69,7 +70,17 @@ def _allowlist_issues(allow: Sequence[AllowEntry], today: dt.date) -> list[str]:
 
 
 def _audit(run: Runner) -> tuple[list[dict[str, Any]] | None, str]:
-    exported = run(list(EXPORT))
+    found: list[dict[str, Any]] = []
+    for export in (EXPORT, (*EXPORT, "--project", str(CHECKOV_PROJECT))):
+        dependencies, error = _audit_lock(run, export)
+        if dependencies is None:
+            return None, error
+        found.extend(dependencies)
+    return found, ""
+
+
+def _audit_lock(run: Runner, export: Sequence[str]) -> tuple[list[dict[str, Any]] | None, str]:
+    exported = run(list(export))
     if exported.returncode != 0:
         return None, exported.stderr.strip() or "uv export failed"
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as handle:
