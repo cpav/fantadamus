@@ -131,6 +131,7 @@ Estimated under 1 USD a month at two players (design), against the 10 USD alarm;
 
 1. **Approve the register's rows S-016 to S-041** (`docs/quality/suppressions.md`): the five advisories and the
    checkov skips. Until each has its date, the suppression check fails, so the pull request waits on it.
+   *Approved by the owner on 2026-12-15: "Approve all 26".*
 2. **The deploy is yours, with the steps above, when you're ready.**
 3. **After the probe, read from AWS every site that answered?** Recommended: yes, and keep the Mac's schedule only
    for a site that didn't.

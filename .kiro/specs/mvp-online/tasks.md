@@ -51,10 +51,11 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Test: `tests/unit/checks/test_infra.py` (checkov once, offline; a finding named; the setup line);
       `tests/unit/checks/test_suppressions.py` (`#checkov:skip` needs a reason and an approved row);
       `tests/unit/checks/test_audit_allowlist.py` and `test_lockfile.py` (checkov's lock read too)_
-  - [ ] 2.4 **Owner:** approve the register's rows S-016 to S-041 (the date in each) and the allowlist's five
+  - [x] 2.4 **Owner:** approve the register's rows S-016 to S-041 (the date in each) and the allowlist's five
     entries, then `make setup` once on the Mac.
     - _Requirements: R7.2_
     - _Test: the suppression check passes in `make check` and CI_
+    - 2026-12-15: the owner approved all 26 in chat ("Approve all 26"); `make setup` run after the merge.
 
 - [ ] 3. The bootstrap, with the budget alarm
   - Branch: `feat/on-3-bootstrap` · Depends on: 2 · ADRs: ADR-0002, ADR-0003
