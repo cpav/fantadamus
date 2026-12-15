@@ -5,7 +5,9 @@ bytes."""
 from __future__ import annotations
 
 import hashlib
+import importlib.metadata
 import stat
+import tomllib
 import zipfile
 from collections.abc import Sequence
 from pathlib import Path
@@ -57,3 +59,17 @@ def test_two_builds_are_the_same_bytes(tmp_path: Path) -> None:
     first = package.build(tmp_path / "one", run=_fake_install)
     second = package.build(tmp_path / "two", run=_fake_install)
     assert hashlib.sha256(first.read_bytes()).digest() == hashlib.sha256(second.read_bytes()).digest()
+
+
+def test_the_zip_carries_fantadamus_s_own_metadata(tmp_path: Path) -> None:
+    """The code reads its version from its metadata (`web/fetch.py`'s user agent): without it, both Lambdas
+    stopped at start-up on the first deploy, 2026-12-15."""
+    built = package.build(tmp_path / "dist", run=_fake_install)
+    with zipfile.ZipFile(built) as archive:
+        archive.extractall(tmp_path / "lambda")
+    found = {
+        dist.metadata["Name"]: dist.version
+        for dist in importlib.metadata.distributions(path=[str(tmp_path / "lambda")])
+    }
+    project = tomllib.loads((package.ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert found == {"fantadamus": project["version"]}

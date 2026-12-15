@@ -82,8 +82,9 @@ def _session(profile: str, region: str) -> Any:
     return boto3.Session(profile_name=profile, region_name=region)
 
 
-def _output(name: str) -> str:
-    return run_command([TERRAFORM, STACK, "output", "-raw", name], cwd=ROOT).stdout.strip()
+def _output(name: str, env: Mapping[str, str]) -> str:
+    """One of the stack's outputs, read as the deploy profile: no other identity can read its state."""
+    return run_command([TERRAFORM, STACK, "output", "-raw", name], cwd=ROOT, env=env).stdout.strip()
 
 
 def deploy(
@@ -92,7 +93,7 @@ def deploy(
     ask: Ask = input,
     session: Callable[[str, str], Any] = _session,
     build: Callable[[Path], Path] = package.build,
-    output: Callable[[str], str] = _output,
+    output: Callable[[str, Mapping[str, str]], str] = _output,
     smoke: Callable[[str, str, Any, str, str], list[str]] = online.smoke,
 ) -> int:
     profile = str(private_config.value(config, "aws", "deploy_profile"))
@@ -135,10 +136,10 @@ def deploy(
         return 1
     if run([TERRAFORM, STACK, "apply", "-input=false", "stack.tfplan"], env) != 0:
         return 1
-    url = output("endpoint_url")
+    url = output("endpoint_url", env)
     print(f"The connector's address: {url.rstrip('/')}/mcp")
     problems = smoke(
-        url, str(private_config.value(config, "online", "smoke_key")), aws, account, output("bucket")
+        url, str(private_config.value(config, "online", "smoke_key")), aws, account, output("bucket", env)
     )
     for problem in problems:
         print(f"Smoke test: {problem}", file=sys.stderr)

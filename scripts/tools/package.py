@@ -1,9 +1,10 @@
 """`make package`: the Lambdas' zip (mvp-online design C7; ADR-0003).
 
 The runtime dependencies are those the lock pins, installed as wheels built for Linux on arm64, so no compiler
-is needed. Beside them, the `fantadamus` package, `config/`, the agent prompt and `run.sh`, the endpoint's
-start script. The entries are sorted and dated alike, so two builds of the same tree are the same bytes, and
-Terraform redeploys only what changed. Nothing private goes in: no `data/`, no environment, no tests.
+is needed. Beside them, the `fantadamus` package with its metadata (the code reads its own version),
+`config/`, the agent prompt and `run.sh`, the endpoint's start script. The entries are sorted and dated alike,
+so two builds of the same tree are the same bytes, and Terraform redeploys only what changed. Nothing private
+goes in: no `data/`, no environment, no tests.
 
 Usage: python -m scripts.tools.package [--out dist]"""
 
@@ -13,6 +14,7 @@ import argparse
 import shutil
 import sys
 import tempfile
+import tomllib
 import zipfile
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -39,6 +41,15 @@ def _files(base: Path) -> list[Path]:
     return sorted(path for path in kept if "__pycache__" not in path.parts and path.suffix != ".pyc")
 
 
+def _metadata(staging: Path) -> None:
+    """Fantadamus's own `dist-info`, as an install writes it: `importlib.metadata` finds its version there."""
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+    info = staging / f"fantadamus-{version}.dist-info"
+    info.mkdir()
+    metadata = f"Metadata-Version: 2.1\nName: fantadamus\nVersion: {version}\n"
+    (info / "METADATA").write_text(metadata, encoding="utf-8")
+
+
 def build(out: Path, run: Run = _uv) -> Path:
     """The zip, in `out`: its path."""
     with tempfile.TemporaryDirectory() as folder:
@@ -59,6 +70,7 @@ def build(out: Path, run: Run = _uv) -> Path:
         if run(install) != 0:
             raise RuntimeError("uv pip install failed")
         shutil.copytree(ROOT / "src" / "fantadamus", staging / "fantadamus", dirs_exist_ok=True)
+        _metadata(staging)
         for name in CONFIG:
             (staging / "config").mkdir(exist_ok=True)
             shutil.copy2(ROOT / "config" / name, staging / "config" / name)
