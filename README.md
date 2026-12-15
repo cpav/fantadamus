@@ -4,7 +4,8 @@ A Fantacalcio advisor (Serie A fantasy football, Classic rules). It answers "who
 with a verdict and its reasons, one player's outlook, the best eleven and bench under a league's own rules,
 and the formation call. It also puts a match on one screen and the round at a glance, and after a round reviews
 the lineup you fielded. You ask in your own Claude app; Fantadamus's MCP tools hold the data and do the arithmetic.
-On a Mac, a schedule keeps the facts fresh and a notification says when the news changes your lineup.
+It runs online on AWS: a player adds it to their Claude app as a connector, with their own key, and installs
+nothing. A schedule keeps the facts fresh, and an e-mail says when the news changes your lineup. It also runs on a Mac.
 
 - **For players:** what it answers, how it decides and what it costs, in
   [`docs/presentation/product.html`](docs/presentation/product.html).
@@ -56,8 +57,13 @@ answers today:
 Behind them: the starting values recalibrated on the rounds scored so far (`mvp-recalibrate`, `mvp-cameos`), a
 notification on the Mac when the news changes a lineup (`mvp-alerts`), storing and reading that keep their speed all
 season (`mvp-store`), and a schedule that finds each round by itself (`mvp-next-round`).
-The answers' shapes are in [docs/answer-formats.md](docs/answer-formats.md). A second player installs it from the
-[setup guide](docs/player-setup.md).
+The answers' shapes are in [docs/answer-formats.md](docs/answer-formats.md). A player connects to it, or installs it
+on a Mac, with the [setup guide](docs/player-setup.md).
+
+**Phase 3, online** (`mvp-online`): deployed on 15 December 2026 in `eu-north-1`. The endpoint and the collector are
+two Lambdas, the home is a private S3 bucket, each player has a key, the three approved sites are read from AWS
+(ADR-0010), and alerts go by e-mail. The deploy and its fixes are in the
+[spec's report](docs/reports/spec-mvp-online.md).
 
 **Now:** Phase 3, online and easy to install. Phase 2 was signed off on 2026-11-24
 ([report](docs/reports/phase-2-report.md)), after round 12 (21 to 23 November 2026) ran end to end with the schedule
@@ -119,6 +125,10 @@ copies this Mac's home to the bucket once. `uv run fantadamus serve --http` serv
 behind the keys in `data/private/keys.json`, and `--home s3://<bucket>/home` points a command at the home online.
 
 ## Use it in Claude Desktop
+
+This runs Fantadamus from this checkout, on the Mac. To use the online one, add the connector as in the
+[setup guide's first section](docs/player-setup.md#use-fantadamus-online-nothing-to-install) instead: keep one of the
+two, or Claude sees every tool twice.
 
 1. Run `make setup` once, as above.
 2. Find uv's full path with `which uv`: Claude Desktop doesn't read your shell's `PATH`.
