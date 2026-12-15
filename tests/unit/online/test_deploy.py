@@ -60,7 +60,13 @@ class Steps:
         return [args[2] for args, _ in self.ran]
 
 
-def _deploy(session: Session, answer: str, steps: Steps, smoked: list[str]) -> int:
+def _deploy(
+    session: Session, answer: str, steps: Steps, smoked: list[str], read: list[dict[str, str]] | None = None
+) -> int:
+    def output(_name: str, env: Mapping[str, str]) -> str:
+        (read if read is not None else []).append(dict(env))
+        return "https://abc.lambda-url.eu-north-1.on.aws/"
+
     def smoke(url: str, key: str, _session: object, _account: str, _bucket: str) -> list[str]:
         smoked.append(url)
         return []
@@ -71,7 +77,7 @@ def _deploy(session: Session, answer: str, steps: Steps, smoked: list[str]) -> i
         ask=lambda _prompt: answer,
         session=lambda _profile, _region: session,
         build=lambda out: out / "fantadamus-lambda.zip",
-        output=lambda _name: "https://abc.lambda-url.eu-north-1.on.aws/",
+        output=output,
         smoke=smoke,
     )
 
@@ -151,3 +157,12 @@ def test_the_concurrency_caps_follow_the_private_configuration(online: dict[str,
     )
     plan_env = next(env for args, env in steps.ran if "plan" in args)
     assert plan_env["TF_VAR_reserve_concurrency"] == reserve
+
+
+def test_the_outputs_are_read_as_the_deploy_profile() -> None:
+    """The first deploy read them with the default profile, which can't read the state: the address came back
+    empty and the smoke test had nothing to call (2026-12-15)."""
+    read: list[dict[str, str]] = []
+    assert _deploy(Session(Client()), "yes", Steps(), [], read) == 0
+    assert read
+    assert all(env["AWS_PROFILE"] == "deploy" for env in read)

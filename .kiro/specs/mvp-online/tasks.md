@@ -140,6 +140,11 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
       without reservations: `[online] reserve_concurrency` (`fix/on-7.3-uncapped`; R4.5 amended).
       _Test: `infra/stack/tests/stack.tftest.hcl` (the unreserved run); `tests/unit/online/test_deploy.py`
       (the switch reaches Terraform)_
+    - 2026-12-15, the second deploy: applied (8 added, 2 replaced), but both Lambdas stopped at start-up: the zip
+      lacked Fantadamus's own metadata, which `web/fetch.py` reads for its version; and `make deploy` read the
+      stack's outputs without the deploy profile, so the smoke test had no address. Both fixed
+      (`fix/on-7.3-package-metadata`). _Test: `tests/unit/online/test_package.py::test_the_zip_carries_fantadamus_s_own_metadata`;
+      `tests/unit/online/test_deploy.py::test_the_outputs_are_read_as_the_deploy_profile`_
   - [ ] 7.4 Only if the probe leaves a site to the Mac: the inbox (`collect --to`), its IAM user, and the collector
     storing it.
     - _Requirements: R5.3_
