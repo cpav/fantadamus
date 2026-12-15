@@ -248,17 +248,17 @@
       Fantadamus is a set of tools inside each player's Claude app. It reads the round's pages from approved
       sites itself, and Claude fills any gaps; Fantadamus checks every fact, keeps them in a small lakehouse and
       does all the arithmetic. This page
-      describes the version for two players, built and running on the owner's Mac, and marks what already runs.
+      describes the version for two players, online on AWS since 15 December 2026, and marks what already runs.
     </p>
-    <div class="glance" aria-label="At a glance, 1 December 2026">
-      <span>Phase <b>2</b> of 4 done</span>
-      <span><b>15</b> specs built</span>
+    <div class="glance" aria-label="At a glance, 15 December 2026">
+      <span>Phase <b>3</b> of 4 deployed</span>
+      <span><b>20</b> specs built</span>
       <span><b>19</b> checks in <code>make check</code></span>
-      <span><b>1,782</b> tests</span>
-      <span><b>99%</b> line coverage</span>
+      <span><b>2,210</b> tests</span>
+      <span><b>97%</b> line coverage</span>
       <span><b>15</b> versioned contracts</span>
       <span><b>13</b> approved sites</span>
-      <span><b>0</b> AWS resources yet</span>
+      <span><b>39</b> AWS resources</span>
     </div>
     <ol class="toc">
       <li><a href="#shape">The shape</a></li>
@@ -456,8 +456,8 @@
       </div>
       <div class="note">
         <h3>Why DuckDB and Parquet</h3>
-        <p>Tests run in seconds with no AWS account. The same files and layout move to S3 when the server
-          goes online.</p>
+        <p>Tests run in seconds with no AWS account. Online, the same files and layout live on S3, and each
+          Lambda reads a copy of the lake on its own disk.</p>
       </div>
     </div>
   </section>
@@ -530,8 +530,8 @@ E[goals] = team xG × goal share × minutes share      <span class="c"># team xG
     <span class="label">Gates</span>
     <h2>Nothing moves on a red check</h2>
     <div class="stats">
-      <div class="stat"><b>1,782</b><span>tests, written before the code they test</span></div>
-      <div class="stat"><b>98.8%</b><span>of lines covered (96.1% of branches); the floor is 90% and only goes up</span></div>
+      <div class="stat"><b>2,210</b><span>tests, written before the code they test</span></div>
+      <div class="stat"><b>96.7%</b><span>of lines covered (93.1% of branches); the floor is 90% and only goes up</span></div>
       <div class="stat"><b>500</b><span>generated examples per property test in <code>make check</code></span></div>
       <div class="stat"><b>0</b><span>errors from <code>mypy --strict</code></span></div>
     </div>
@@ -560,20 +560,20 @@ E[goals] = team xG × goal share × minutes share      <span class="c"># team xG
   <!-- ═════════ hosting ═════════ -->
   <section class="sec" id="hosting">
     <span class="label">Hosting</span>
-    <h2>On one Mac first, then AWS</h2>
+    <h2>One Mac first, now AWS</h2>
     <div class="stages">
-      <div class="stage now">
+      <div class="stage">
         <span class="label">MVP · first</span>
         <h3>The owner's Mac</h3>
-        <p>The MCP server runs locally over stdio for the owner's Claude app. A launchd schedule reads the pages
-          every 15 minutes and sends alerts as macOS notifications. The lake lives in a git-ignored folder. No
-          cloud needed.</p>
+        <p>The MCP server ran locally over stdio for the owner's Claude app, with a launchd schedule reading the
+          pages and alerts as macOS notifications. It still runs there, as the way to use it without AWS.</p>
       </div>
-      <div class="stage">
-        <span class="label">MVP · Phase 3</span>
+      <div class="stage now">
+        <span class="label">MVP · Phase 3 · since 15 December</span>
         <h3>Online, nothing to install</h3>
-        <p>The same server as an AWS Lambda endpoint that Claude apps connect to, so a player installs nothing, with
-          the lake on a private S3 prefix. How players sign in is decided in Phase 3.</p>
+        <p>A player adds Fantadamus to their Claude app as a custom connector, with their own key in a request
+          header (ADR-0009). Two arm64 Lambdas: the endpoint behind a function URL, and the collector, the lake's
+          one writer, on a 15-minute schedule. The home lives in a private S3 bucket; alerts go by e-mail.</p>
       </div>
       <div class="stage">
         <span class="label">v1 · later</span>
@@ -590,13 +590,15 @@ E[goals] = team xG × goal share × minutes share      <span class="c"># team xG
       </div>
       <div class="note">
         <h3>A budget alarm comes first</h3>
-        <p>The first module applied creates a €20 monthly budget alarm. The planned resources cost under
-          $0.10 a month; the alarm is there to catch mistakes.</p>
+        <p>The first module applied created a 10 USD monthly budget alarm, counting the costs tagged
+          <code>Project=fantadamus</code>. The stack is expected to cost under 1 USD a month; the alarm is there
+          to catch mistakes.</p>
       </div>
       <div class="note">
         <h3>The owner deploys</h3>
-        <p>Nothing reaches AWS until the owner has seen the plan and approved it; CI never deploys on its
-          own. Terraform and the region (eu-north-1) are proposals awaiting their decision records.</p>
+        <p>Nothing reaches AWS until the owner has seen the plan and approved it: <code>make deploy</code> shows
+          the caller and the plan, and applies only that plan, on a yes. CI checks the Terraform offline and never
+          deploys. Terraform (ADR-0002) in eu-north-1 (ADR-0003).</p>
       </div>
     </div>
   </section>
@@ -612,14 +614,14 @@ E[goals] = team xG × goal share × minutes share      <span class="c"># team xG
           <tr><th scope="row">0 · Foundation</th><td>Repository, gates, CI and storage.</td><td>Its acceptance tests pass, including those proving each gate blocks a bad change.</td><td>Done</td></tr>
           <tr><th scope="row">1 · First answers</th><td>"X or Y?" for two forwards, from data to answer.</td><td>One real round answered in the owner's Claude app.</td><td>Done</td></tr>
           <tr><th scope="row">2 · Every feature</th><td>Collection, every role, the full lineup and calibration; then custom league rules, recalibration, the review after a round, match cards, new sources, alerts and more.</td><td>Each slice's tests pass, and each ends with its own report.</td><td>Done, signed off on 24 November</td></tr>
-          <tr><th scope="row">3 · Online</th><td>The endpoint on AWS, so that a player installs nothing.</td><td>Both players answered from their own Claude apps.</td><td>Next</td></tr>
+          <tr><th scope="row">3 · Online</th><td>The endpoint on AWS, so that a player installs nothing.</td><td>Both players answered from their own Claude apps.</td><td>Deployed 15 December; both players connected</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <div class="foot">
-    <p class="fineprint">Figures measured against the code on 1 December 2026 (main at b9b64eb). Update them when the system changes.</p>
+    <p class="fineprint">Figures measured against the code on 15 December 2026 (main at bbc97e8). Update them when the system changes.</p>
     <p class="fineprint">Source of truth: .kiro/steering/, ADR-0005, ADR-0006 and docs/method.md.</p>
   </div>
 </div>

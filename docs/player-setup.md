@@ -1,12 +1,13 @@
 # Set up Fantadamus
 
-Fantadamus tells you who to field in Fantacalcio, inside your own Claude Desktop. It reads the round's lineups and
-odds and every player's season figures itself, and Claude reads the few other pages it needs from a short list of
-approved sites; Fantadamus checks every fact, stores it on your Mac and does the arithmetic. This guide takes about
-15 minutes.
+Fantadamus tells you who to field in Fantacalcio, inside your own Claude app. It reads the round's lineups and
+odds and every player's season figures itself from a short list of approved sites, checks every fact, keeps it and
+does the arithmetic. It runs online: you add it to your Claude app in two minutes, below. The rest of the guide, for
+running it on your own Mac instead, takes about 15 minutes.
 
-**You need:** a Mac, [Claude Desktop](https://claude.ai/download) signed in to a Claude plan with web search,
-and the Terminal app (in Applications → Utilities). Windows isn't supported yet.
+**You need:** online, a Claude account on any plan. On your own Mac instead: a Mac,
+[Claude Desktop](https://claude.ai/download) signed in to a Claude plan with web search, and the Terminal app (in
+Applications → Utilities). Windows isn't supported for the Mac install.
 
 **What it does:** for the next round, the full lineup for your squad under your league's rules: the eleven, the
 bench in order and the formation, with the expected score and the chance of reaching each goal threshold. It also
@@ -30,6 +31,17 @@ in Claude Desktop and in the mobile app.
 6. **Create a Fantadamus project** with the agent prompt and, if you like, your league profile, as in
    [step 6](#6-create-a-fantadamus-project) below, then ask your first question as in
    [step 7](#7-ask-your-first-question). Claude asks for your league's rules and your squad the first time.
+
+**If you ran Fantadamus on your Mac before,** move to the online one this way:
+
+1. **Add the connector** as above, with your key.
+2. **Remove the local entry.** In Claude Desktop, open Settings → Developer → Edit Config, delete the `fantadamus`
+   entry under `mcpServers`, save, and restart Claude Desktop. With both, Claude sees every tool twice and may use the
+   Mac's copy, which the online answers don't share.
+3. **Keep your Project as it is:** the agent prompt and your league profile stay. Your rules and squad were copied
+   online when it went live (the owner's), or Claude asks for them once (anyone else).
+4. **The Mac's schedule** (step 8) keeps filling the Mac's own copy. Switch it off once you no longer use the Mac
+   install, as step 8 says: `launchctl bootout gui/$(id -u)/com.github.cpav.fantadamus.collect`.
 
 The rest of this guide is for running Fantadamus on your own Mac instead, as it ran before it went online.
 
