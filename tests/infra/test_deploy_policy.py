@@ -83,6 +83,7 @@ def test_at2_escalation_is_refused(action: str, resource: str, context: dict[str
             f"arn:aws:scheduler:{REGION}:{ACCOUNT}:schedule/default/gamegusto-nightly",
         ),
         ("logs:DeleteLogGroup", f"arn:aws:logs:{REGION}:{ACCOUNT}:log-group:/aws/lambda/gamegusto-api"),
+        ("logs:FilterLogEvents", f"arn:aws:logs:{REGION}:{ACCOUNT}:log-group:/aws/lambda/gamegusto-api:*"),
         ("budgets:ModifyBudget", f"arn:aws:budgets::{ACCOUNT}:budget/fantadamus-monthly"),
     ],
 )
@@ -130,6 +131,15 @@ def test_at2_nothing_outside_fantadamus(action: str, resource: str) -> None:
             {},
         ),  # probe
         ("s3:PutObject", f"{STATE}/stack/terraform.tfstate.tflock", {}),  # the state's lock file
+        # reading its own functions' logs and metrics, and the account's Lambda limits (2026-12-15)
+        (
+            "logs:FilterLogEvents",
+            f"arn:aws:logs:{REGION}:{ACCOUNT}:log-group:/aws/lambda/fantadamus-collect:*",
+            {},
+        ),
+        ("logs:GetLogEvents", f"arn:aws:logs:{REGION}:{ACCOUNT}:log-group:/aws/lambda/fantadamus-mcp:*", {}),
+        ("cloudwatch:GetMetricStatistics", "*", {}),
+        ("lambda:GetAccountSettings", "*", {}),
     ],
 )
 def test_at2_the_deploy_still_does_its_job(action: str, resource: str, context: dict[str, str]) -> None:

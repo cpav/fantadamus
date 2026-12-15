@@ -8,7 +8,8 @@ point 1, approved 2026-11-12). The sentence itself is never kept: what the rules
 - **The body part**, the most precise that fits: the hamstring and the adductors before the thigh.
 - **The return**: a month's part (early, mid, the second half, late) or the whole month, after a word for
   coming back ("rientro dalla fine di novembre", "recuperabile da dicembre"); else a stop of about so long,
-  counted from the date the sentence gives or else from the read ("stop di circa sei settimane"); else "to be
+  counted from the date the sentence gives or else from the read ("stop di circa sei settimane"); else, when
+  his season is over ("il suo campionato si è chiuso"), next season's first month, July; else "to be
   assessed" ("da valutare"). A month before the read's is next year's; a stop that has already run its
   course gives no return.
 """
@@ -80,6 +81,9 @@ _STOP = re.compile(
 )
 _DATED = re.compile(rf"\b(?:il|dal|del|dallo)\s+(?P<day>\d{{1,2}})\s+(?P<month>{_MONTH})\b", re.IGNORECASE)
 _ASSESS = re.compile(r"da valutare", re.IGNORECASE)
+_SEASON_OVER = re.compile(
+    r"\b(?:campionato|stagione)\b[^.;]{0,40}?\b(?:chius|finit|conclus|terminat)\w*", re.IGNORECASE
+)
 _ROUND = re.compile(r"\b(\d{1,2})\s*[aª°]\b")
 
 
@@ -117,6 +121,9 @@ def back_of(sentence: str, today: dt.date) -> Back:
         start = _date_before(int(dated["day"]), MONTHS[dated["month"].lower()], today) if dated else today
         back = start + dt.timedelta(days=days) if start is not None else None
         return Back(back, back) if back is not None and back >= today else Back()
+    if _SEASON_OVER.search(sentence):
+        year = today.year + 1 if today.month >= 7 else today.year
+        return Back(dt.date(year, 7, 1), dt.date(year, 7, 31))
     return Back(to_be_assessed=bool(_ASSESS.search(sentence)))
 
 

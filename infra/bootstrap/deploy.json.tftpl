@@ -12,6 +12,8 @@
     {"Sid": "Schedule", "Effect": "Allow", "Action": ["scheduler:*"], "Resource": ["arn:aws:scheduler:${region}:${account_id}:schedule/default/${prefix}-*"]},
     {"Sid": "LogGroups", "Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy", "logs:DeleteRetentionPolicy", "logs:TagResource", "logs:UntagResource", "logs:ListTagsForResource"], "Resource": ["arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/${prefix}-*"]},
     {"Sid": "DescribeLogGroupsTakesNoArn", "Effect": "Allow", "Action": ["logs:DescribeLogGroups"], "Resource": "*"},
+    {"Sid": "ReadItsLogs", "Effect": "Allow", "Action": ["logs:FilterLogEvents", "logs:GetLogEvents", "logs:DescribeLogStreams"], "Resource": ["arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/${prefix}-*", "arn:aws:logs:${region}:${account_id}:log-group:/aws/lambda/${prefix}-*:*"]},
+    {"Sid": "MetricsAndLimitsTakeNoArn", "Effect": "Allow", "Action": ["cloudwatch:GetMetricStatistics", "cloudwatch:GetMetricData", "cloudwatch:ListMetrics", "lambda:GetAccountSettings"], "Resource": "*"},
     {"Sid": "ReadTheBudget", "Effect": "Allow", "Action": ["budgets:ViewBudget"], "Resource": ["arn:aws:budgets::${account_id}:budget/${prefix}-*"]},
     {"Sid": "NotItsOwnIdentity", "Effect": "Deny", "Action": ["iam:*"], "Resource": ["arn:aws:iam::${account_id}:role/${prefix}-deploy", "arn:aws:iam::${account_id}:policy/${prefix}-deploy", "arn:aws:iam::${account_id}:policy/${prefix}-boundary", "arn:aws:iam::${account_id}:user/${prefix}-terraform"]},
     {"Sid": "EveryRoleBounded", "Effect": "Deny", "Action": ["iam:CreateRole", "iam:PutRolePermissionsBoundary"], "Resource": "*", "Condition": {"StringNotEquals": {"iam:PermissionsBoundary": "${boundary_arn}"}}},
