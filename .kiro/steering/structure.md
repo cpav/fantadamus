@@ -146,7 +146,8 @@ These apply to the coding agent, Claude Code, and to the owner.
   `git add -A`. Prefer new commits to amending pushed history. A PR body says what changed, why, how it was
   verified and the known gaps, under the Definition of Done checklist.
 - **AWS identities.** Day-to-day Terraform runs only as `fantadamus-deploy`. Admin is used only to apply
-  `infra/bootstrap/`, and only by the owner. Check `aws sts get-caller-identity` before any apply.
+  `infra/bootstrap/`, by the owner or, with the owner's approval of its plan in chat, by the agent through
+  `make bootstrap` (2026-12-15). Check `aws sts get-caller-identity` before any apply.
 - **Tests first.** Write the failing test, show it failing, then implement.
 - **Never weaken a gate to get to green.** Ask the owner instead. Agents may propose a suppression entry
   but leave its approval date blank; only the owner fills it in.
