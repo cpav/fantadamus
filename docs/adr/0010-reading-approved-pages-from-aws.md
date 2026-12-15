@@ -1,6 +1,7 @@
 # ADR-0010: The approved pages, read once from AWS to learn whether the sites accept it
 
-- **Status:** Accepted by the owner, 2026-12-14, for the probe (Proposed the same day); reading from AWS follows its Result
+- **Status:** Accepted by the owner, 2026-12-14, for the probe (Proposed the same day); on 2026-12-15, for reading
+  from AWS the three sites its Result names
 - **Deciders:** the owner
 - **Specs affected:** `mvp-online`; extends [ADR-0006](0006-mvp-fantadamus-collects-round-facts.md)
 
@@ -33,7 +34,20 @@ this ADR lists a site under "Result", the collector reads nothing from AWS (`FAN
 
 ## Result
 
-To be added after the probe, site by site, with the date and the counts.
+**2026-12-15, `make probe`, from `eu-north-1`:** every page on the MVP reading list answered from AWS as it does from
+the Mac, and its reader recognised it.
+
+| Site | Pages | Answered | Recognised | Time a page |
+|---|---|---|---|---|
+| `www.fantacalcio-online.com` | 2: the round page, the ratings | 2, status 200 | 2 | 0.9 to 1.3 s |
+| `www.fantacalcio.it` | 5: statistics, penalty takers, table, injuries, suspensions | 5, status 200 | 5 | 0.1 to 1.0 s |
+| `en.wikipedia.org` | 4: the three European competitions' league phases, the Coppa Italia | 4, status 200 | 4 | 0.4 to 1.0 s |
+
+The owner's decision the same day ("Yes, all three"): all three sites are read from AWS (`[online] read_from_aws`), on
+the schedule. No site stays on the Mac, so the home's inbox (`mvp-online` task 7.4) isn't built. The probe's full
+answer, counts and sizes only, is kept in the owner's git-ignored `data/private/`. While the account's Lambda quota
+keeps the endpoint without a collector (`mvp-online` design C3, as deployed), the sites are read by the schedule only,
+every 15 minutes.
 
 ## Consequences
 

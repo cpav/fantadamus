@@ -131,7 +131,7 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
       tools)_
     - 2026-12-14: the real zip, built for `aarch64-manylinux_2_28`: 3,537 files, 118 MB unzipped, 49.7 MB zipped,
       too near Lambda's 50 MB direct upload, so it goes to the bucket under `deploy/`.
-  - [ ] 7.3 **Owner:** `make deploy`; `make key` for the smoke key and each player; `make probe`. The agent adds the
+  - [x] 7.3 **Owner:** `make deploy`; `make key` for the smoke key and each player; `make probe`. The agent adds the
     probe's result to ADR-0010, and sets the sites read from AWS.
     - _Requirements: R1.3, R5.2, R5.3, R7.1, R7.3_
     - _Test: **AT-7** the smoke test's output; **AT-8** ADR-0010 with the result; both noted in the report_
@@ -149,10 +149,14 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
       the lake's 2,170 objects one at a time. A refresh now fetches 32 at a time, with an S3 connection for each
       (2,169 files in 6.6 s from the Mac, against about 7 s for every 100 one at a time; `fix/on-7.3-lake-copy`).
       _Test: `tests/unit/online/test_lake_copy_parallel.py`_
-  - [ ] 7.4 Only if the probe leaves a site to the Mac: the inbox (`collect --to`), its IAM user, and the collector
+    - 2026-12-15: the smoke test passed; the keys made by the owner; `make probe`: 11 of 11 pages answered from AWS,
+      and the owner chose to read all three sites from AWS ("Yes, all three"; ADR-0010's result). AT-8:
+      `tests/acceptance/online/test_at1_adrs.py::test_at8_the_probes_result_names_each_site_read_from_aws`.
+  - [x] 7.4 Only if the probe leaves a site to the Mac: the inbox (`collect --to`), its IAM user, and the collector
     storing it.
     - _Requirements: R5.3_
     - _Test: `tests/integration/online/test_inbox.py` (`moto`)_
+    - 2026-12-15: not needed: the probe found every site answering from AWS, so nothing was built.
 
 - [ ] 8. Both players online
   - Branch: `docs/on-8-players` · Depends on: 7 · ADRs: none
