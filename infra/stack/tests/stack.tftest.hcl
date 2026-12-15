@@ -124,3 +124,20 @@ run "each_player_gets_their_own_alerts" {
     error_message = "a player's subscription takes only their alerts"
   }
 }
+
+run "without_reserved_concurrency_both_functions_are_unreserved" {
+  command = apply # against the mock provider: nothing reaches AWS
+
+  variables {
+    reserve_concurrency = false
+  }
+
+  assert {
+    condition     = aws_lambda_function.mcp.reserved_concurrent_executions == -1 && aws_lambda_function.collect.reserved_concurrent_executions == -1
+    error_message = "with the account's quota at 10, AWS allows no reservation: both run unreserved, the account's limit bounding a flood"
+  }
+  assert {
+    condition     = aws_lambda_function.mcp.environment[0].variables["FANTADAMUS_COLLECTOR"] == ""
+    error_message = "unreserved, the endpoint never invokes the collector: only the schedule runs it, so the lake keeps one writer"
+  }
+}

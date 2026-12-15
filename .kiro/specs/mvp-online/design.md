@@ -125,6 +125,14 @@ The templates render offline with `terraform console` on mock values.
   answer needs fresher facts, it invokes the collector and waits, as the local server collects inside the answer
   today. A throttled invoke, because the schedule's run is in progress, answers from what's stored, with the refresh
   plan.
+
+  *As deployed, 2026-12-15:* the account's Lambda quota is 10, and AWS keeps 10 unreserved, so it refuses any
+  reservation; the first `make deploy` stopped there. The owner requested a quota of 1,000 and chose to deploy
+  meanwhile with `[online] reserve_concurrency = false`: both functions run unreserved, the account's limit
+  bounds a flood (R4.5, amended), and the endpoint gets no `FANTADAMUS_COLLECTOR`, so it never invokes the
+  collector. Only the schedule runs it, and a run's 5-minute timeout can't reach the next run 15 minutes later:
+  the lake keeps one writer. An answer then uses facts up to 15 minutes old. Once AWS raises the quota, `true`
+  and one more `make deploy` restore the reservations and the on-demand collect.
 - **`Stores.online(bucket, prefix, lake_copy)`** beside `Stores.at(home)` builds every store on `S3Files`, and the
   lake on the copy. The command line gains `--home s3://<bucket>/<prefix>` for the owner's commands, which use the
   same constructor.

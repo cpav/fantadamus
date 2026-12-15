@@ -1,5 +1,6 @@
-"""The owner's commands that change AWS (mvp-online R2.4, R7.1; design C2, C7). The agent never runs them: the
-guard hook blocks `make bootstrap` and `make deploy` for it.
+"""The owner's commands that change AWS (mvp-online R2.4, R7.1; design C2, C7). The agent runs `make
+bootstrap` and `make deploy` only after the owner has approved their plan in chat (engineering-foundation
+R17.5, amended 2026-12-15).
 
 `bootstrap` runs as the admin profile from the private configuration. It shows who is calling, initialises the
 module, shows the plan, and applies that plan only after the owner types `yes`. The budget's amount and e-mail
@@ -7,8 +8,10 @@ reach Terraform through `TF_VAR_*` variables, never a command line.
 
 `deploy` runs as the deploy profile, and only as `fantadamus-deploy`. It checks the web adapter's layer is in
 the region, builds the zip, shows the plan, applies it after `yes`, and runs the smoke test. The players'
-e-mails reach Terraform through `TF_VAR_alert_emails`. `probe` invokes the collector once with `{"probe":
-true}` (ADR-0010), keeps what each page answered under `data/private/`, and prints counts by site.
+e-mails reach Terraform through `TF_VAR_alert_emails`; `[online] reserve_concurrency = false` deploys
+without the reserved concurrency an account with a quota of 10 refuses. `probe` invokes the collector once
+with `{"probe": true}` (ADR-0010), keeps what each page answered under `data/private/`, and prints counts by
+site.
 
 Usage: python -m scripts.tools.apply {bootstrap,deploy,probe}"""
 
@@ -116,6 +119,7 @@ def deploy(
         "TF_VAR_region": region,
         "TF_VAR_package": str(zipped),
         "TF_VAR_read_from_aws": str(online_config.get("read_from_aws", "")),
+        "TF_VAR_reserve_concurrency": "true" if online_config.get("reserve_concurrency", True) else "false",
         "TF_VAR_alert_emails": json.dumps(config.get("players", {})),
     }
     init = [TERRAFORM, STACK, "init", "-input=false", f"-backend-config=bucket=fantadamus-tfstate-{account}"]
