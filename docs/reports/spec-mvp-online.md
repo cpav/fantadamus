@@ -1,6 +1,7 @@
 # Spec report: `mvp-online`
 
-2026-12-14 · Phase 3, fourth spec · **Built up to the owner's steps; not yet deployed or signed off**
+2026-12-14 to 2026-12-16 · Phase 3, fourth spec · **Signed off by the owner on 2026-12-16**, with Phase 3
+([Phase 3's report](phase-3-report.md))
 
 Fantadamus can now run online, and nothing about it has touched AWS. Each player would add it to their Claude app
 as a custom connector, with a key of their own, and install nothing. The home would live in a private S3 bucket. The
@@ -47,7 +48,7 @@ Phase 3's exit gate.
 | AT-6: the stack's checks, snapshot, tags and prefix | Pass |
 | AT-7: the first deploy and its smoke test | Pass, 2026-12-15, after three fixes the first deploy found (#238, #239) |
 | AT-8: the probe's result in ADR-0010 | Pass, 2026-12-15: 11 of 11 pages answered from AWS, on 3 sites |
-| AT-9: both players answered from their apps | Connected 2026-12-15; the first answers are the owners' step, Phase 3's exit gate |
+| AT-9: both players answered from their apps | Pass: the owner from 2026-12-15, the friend from 2026-12-16, each under their own key |
 | AT-10: ten CI runs | Pass: median 187 s against the 5-minute budget, none failed |
 | AT-11: the docs | Pass |
 
@@ -97,6 +98,16 @@ the approved one. The owner made the access key and filled in the private config
   04:25 UTC on 16 December (injuries, suspensions), the lineups and the rest later that day. The deploy role
   can't read the functions' logs or metrics, so this was read as admin, read-only, with the owner's approval.
 
+**15 December, later (task 10, the owner's "let's close all the small tasks"):** AWS raised the quota to 1,000, and the
+reservations came back with one deploy; the deploy role reads its own logs and metrics (one bootstrap); an injury that ends
+a season reads "out for the season"; the owner's local connection and the Mac's schedule were switched off.
+
+**16 December, the first morning:** the scheduled runs had refused both Fantacalcio sites all night. The sites named for
+AWS were the probe's `www.` hosts, compared exactly with the allowlist's domains (task 10.5, #243), and the refused tries
+then counted as the pages' reads, so nothing was due (task 10.6, #244). Both fixed and deployed: an answer stored the
+round page at 07:29 UTC and the schedule the injuries and suspensions at 08:31. The friend's first answer, at 06:22, came
+from the facts of the 15th. The thorough run found P1 and P4 over their two minutes; both fixed (task 10.7).
+
 ## The owner's steps, in order
 
 Each shows what it will do and asks before it changes anything. The agent runs none of them.
@@ -145,10 +156,8 @@ Estimated under 1 USD a month at two players (design), against the 10 USD alarm;
 
 ## Open risks
 
-- **The Lambda quota is still 10** until AWS accepts the request. Meanwhile the endpoint has no cap of its own (the
-  account's 10, shared with gamegusto, bounds a flood), and an answer can't fetch fresher facts: they are at most
-  15 minutes old. Once AWS accepts, `reserve_concurrency = true` and one `make deploy` restore both.
-- **The Mac's schedule still runs** and keeps its own copy of the home, which the online answers no longer use.
+- **The Lambda quota** was 10; AWS raised it to 1,000 on 15 December, and the caps are back (task 10.1).
+- **The Mac's schedule is off** (task 10.4): its copy of the home is a backup as of 15 December.
 - **A site may later refuse AWS:** its reads then fail as pages with no answer, the collection log shows it, and
   ADR-0010 is revisited (task 7.4, the Mac's inbox, would then be built).
 - **The web adapter's layer in `eu-north-1`:** `make deploy` checks it before applying.
@@ -162,3 +171,5 @@ Estimated under 1 USD a month at two players (design), against the 10 USD alarm;
    the commands after the owner's approval of each plan.*
 3. **After the probe, read from AWS every site that answered?** Recommended: yes, and keep the Mac's schedule only
    for a site that didn't. *The owner, 2026-12-15: "Yes, all three".*
+4. **Sign the spec off, with Phase 3?** Recommended: yes ([Phase 3's report](phase-3-report.md)). *Signed off by the
+   owner on 2026-12-16: "sign off mvp-online and phase 3".*

@@ -57,7 +57,7 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Test: the suppression check passes in `make check` and CI_
     - 2026-12-15: the owner approved all 26 in chat ("Approve all 26"); `make setup` run after the merge.
 
-- [ ] 3. The bootstrap, with the budget alarm
+- [x] 3. The bootstrap, with the budget alarm
   - Branch: `feat/on-3-bootstrap` · Depends on: 2 · ADRs: ADR-0002, ADR-0003
   - [x] 3.1 The state bucket, the boundary and the deploy role from their templates, and the assume-only user;
     `terraform test` with a mock provider.
@@ -73,7 +73,7 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [x] 3.3 `make bootstrap`: shows the caller and the plan, applies only after `yes`.
     - _Requirements: R2.4_
     - _Test: `tests/unit/online/test_apply.py` (stubbed `terraform` and `aws`)_
-  - [ ] 3.4 **Owner:** activate the `Project` cost-allocation tag; run `make bootstrap` with the admin profile; make the
+  - [x] 3.4 **Owner:** activate the `Project` cost-allocation tag; run `make bootstrap` with the admin profile; make the
     access key of `fantadamus-terraform` by hand; configure the `fantadamus-deploy` profile.
     - _Requirements: R2.4_
     - _Test: `terraform output` shows the state bucket, the role and the budget; noted in the report_
@@ -117,7 +117,7 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Requirements: R6.1, R6.2_
     - _Test: `tests/integration/online/test_collector.py::test_an_alert_goes_to_its_player_by_sns`_
 
-- [ ] 7. The stack, the deploy and the smoke test
+- [x] 7. The stack, the deploy and the smoke test
   - Branch: `feat/on-7-stack` · Depends on: 3, 5, 6 · ADRs: ADR-0002, ADR-0003
   - [x] 7.1 The bucket, the two Lambdas and their roles, the function URL, the schedule, the topic, the log groups;
     `terraform test`; every resource tagged and prefixed; the plan snapshot.
@@ -158,17 +158,18 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Test: `tests/integration/online/test_inbox.py` (`moto`)_
     - 2026-12-15: not needed: the probe found every site answering from AWS, so nothing was built.
 
-- [ ] 8. Both players online
+- [x] 8. Both players online
   - Branch: `docs/on-8-players` · Depends on: 7 · ADRs: none
   - [x] 8.1 The setup guide's "Use Fantadamus online"; the README's commands.
     - _Requirements: R8.1, R10.4_
     - _Test: `tests/unit/test_repo_hygiene.py::test_player_setup_covers_online`_
-  - [ ] 8.2 **Owner:** `make upload-home`; add the connector; confirm the alerts' e-mail; give the friend their key.
+  - [x] 8.2 **Owner:** `make upload-home`; add the connector; confirm the alerts' e-mail; give the friend their key.
     The friend adds the connector and sets their rules and squad.
     - _Requirements: R3.5, R6.1, R8.3_
     - _Test: **AT-9** both players answered from their own Claude apps, noted in the report_
+    - 2026-12-16: both players answered from their own apps, the owner from the 15th, the friend from the 16th.
 
-- [ ] 9. The measurements, the docs, the report and the sign-off
+- [x] 9. The measurements, the docs, the report and the sign-off
   - Branch: `docs/on-9-report` · Depends on: 8 · ADRs: none
   - [x] 9.1 Ten CI runs of the last pull request's head and their median.
     - _Requirements: R10.3_
@@ -180,43 +181,46 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [x] 9.3 The report, `docs/reports/spec-mvp-online.md`, and Phase 3's report.
     - _Requirements: R8.3, R9.1, R10.4_
     - _Test: the reports_
-  - [ ] 9.4 **Owner:** sign the spec and Phase 3 off.
+  - [x] 9.4 **Owner:** sign the spec and Phase 3 off.
     - _Requirements: all_
     - _Test: the reports_
+    - 2026-12-16: signed off by the owner ("sign off mvp-online and phase 3").
 
-- [ ] 10. Small follow-ups after the first deploy (the owner, 2026-12-15: "let's close all the small tasks")
+- [x] 10. Small follow-ups after the first deploy (the owner, 2026-12-15: "let's close all the small tasks")
   - Branch: `fix/on-10-small-follow-ups` · Depends on: 7 · ADRs: none
-  - [ ] 10.1 The caps back: AWS raised the Lambda quota to 1,000 the same day, so `[online] reserve_concurrency =
+  - [x] 10.1 The caps back: AWS raised the Lambda quota to 1,000 the same day, so `[online] reserve_concurrency =
     true` and one `make deploy` restore the endpoint's cap of 4, the collector's one at a time and the on-demand
     collect.
     - _Requirements: R4.5_
     - _Test: `infra/stack/tests/stack.tftest.hcl` (the default runs); the deploy's plan and smoke test_
-  - [ ] 10.2 The deploy role reads its own functions' logs and metrics and the account's Lambda limits, read-only,
+  - [x] 10.2 The deploy role reads its own functions' logs and metrics and the account's Lambda limits, read-only,
     so that a check after a deploy needs no admin; one `make bootstrap`.
     - _Requirements: R2.2, R2.3_
     - _Test: **AT-2** `tests/infra/test_deploy_policy.py` (its own logs, metrics and limits allowed; gamegusto's
       logs refused; the size limit)_
-  - [ ] 10.3 An injury the page says ends his season reads "out for the season": the return is next season's first
+  - [x] 10.3 An injury the page says ends his season reads "out for the season": the return is next season's first
     month, July, and any return in June or July is said so (`mvp-sources` R3.1's rules, extended).
     - _Requirements: mvp-sources#R3.1_
     - _Test: `tests/unit/sources/test_fcit_unavailable.py::test_the_return_window`;
       `tests/unit/sources/test_news.py::test_when_he_s_back`_
-  - [ ] 10.4 **Owner's Mac:** its schedule switched off, now that every site is read from AWS (ADR-0010's result).
+  - [x] 10.4 **Owner's Mac:** its schedule switched off, now that every site is read from AWS (ADR-0010's result).
     - _Requirements: R5.2_
     - _Test: `launchctl print` no longer finds the job_
-  - [ ] 10.5 The sites named for AWS match the allowlist as the fetcher does: a host under an approved domain counts
+  - [x] 10.5 The sites named for AWS match the allowlist as the fetcher does: a host under an approved domain counts
     (`www.fantacalcio.it` under `fantacalcio.it`). Found 2026-12-16: `read_from_aws` named the probe's `www.` hosts,
     the gate compared them exactly with the allowlist's domains, and every run since refused both Fantacalcio
     sites. A name that matches no approved site now stops `make deploy`.
     - _Requirements: R5.1, R5.2_
     - _Test: `tests/unit/online/test_sites.py`; `tests/integration/online/test_collector.py::test_a_site_named_is_read_under_the_rules`
       (both forms); `tests/unit/online/test_deploy.py::test_deploy_refuses_a_site_the_allowlist_doesnt_have`_
-  - [ ] 10.6 A try the allowlist refused is no read: it asked the site nothing, so the page stays due. Found
+  - [x] 10.6 A try the allowlist refused is no read: it asked the site nothing, so the page stays due. Found
     2026-12-16, after 10.5: the night's refused tries counted as the pages' reads (`mvp-fixes` C2 counted "not
     allowed" as the collector's own setting), so the schedule found nothing due and the facts stayed a day old.
     - _Requirements: mvp-fixes#R1.2_
     - _Test: `tests/unit/fixes/test_collect_log.py::test_a_try_the_allowlist_refused_is_no_read`_
-  - [ ] 10.7 P1 within the thorough run's two minutes: one `moto` S3 for all its examples, each in a folder of its
-    own (it took 150 s with 500 examples; now 27 s). Breaking the conditional write still fails it.
-    - _Requirements: R3.1, R3.2_
-    - _Test: **P1** `tests/property/online/test_s3_files.py` under `make check-thorough`_
+  - [x] 10.7 P1 and P4 within the thorough run's two minutes: one `moto` S3 for all their examples, each in a folder
+    of its own (P1 took 150 s with 500 examples, now 27 s; P4 overran too). Breaking the conditional write still
+    fails P1, and a copy that keeps a deleted file still fails P4.
+    - _Requirements: R3.1, R3.2, R3.3_
+    - _Test: **P1** `tests/property/online/test_s3_files.py` and **P4** `tests/property/online/test_lake_copy.py`
+      under `make check-thorough`_
