@@ -13,6 +13,7 @@ from typing import Any
 from unittest import mock
 
 import boto3
+import pytest
 from moto import mock_aws
 
 from fantadamus.cli import lambda_collect
@@ -65,10 +66,13 @@ def test_no_page_is_requested_from_aws_before_adr_0010_names_a_site(tmp_path: Pa
         assert all(page["outcome"] != "stored" for page in answered["pages"])
 
 
-def test_a_site_named_is_read_under_the_rules(tmp_path: Path) -> None:
+@pytest.mark.parametrize("named", ["fantacalcio-online.com", "www.fantacalcio-online.com"])
+def test_a_site_named_is_read_under_the_rules(tmp_path: Path, named: str) -> None:
+    """Named by its approved domain or by the host the probe read (2026-12-15: the `www.` names matched
+    nothing, and every run refused its own pages)."""
     with a_home(tmp_path) as (s3, env):
         web = FakeWeb({**ROBOTS, ROUND: Response(200, {"Content-Type": "text/html"}, b"<html></html>")})
-        env["FANTADAMUS_READ_FROM_AWS"] = "fantacalcio-online.com"
+        env["FANTADAMUS_READ_FROM_AWS"] = named
         answered = _run({"facts": ["probable_lineups"]}, env, s3, web)
         asked = [url for url, _, _ in web.calls]
         assert asked[0] == "https://www.fantacalcio-online.com/robots.txt"  # robots.txt first (ADR-0004)

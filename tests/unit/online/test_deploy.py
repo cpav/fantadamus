@@ -166,3 +166,19 @@ def test_the_outputs_are_read_as_the_deploy_profile() -> None:
     assert _deploy(Session(Client()), "yes", Steps(), [], read) == 0
     assert read
     assert all(env["AWS_PROFILE"] == "deploy" for env in read)
+
+
+def test_deploy_refuses_a_site_the_allowlist_doesnt_have() -> None:
+    """A name in `[online] read_from_aws` that matches no approved site would be read nowhere, quietly: the
+    deploy stops before planning (2026-12-15)."""
+    steps = Steps()
+    config = {**CONFIG, "online": {**CONFIG["online"], "read_from_aws": "www.fantacalcio.it,www.example.com"}}
+    code = apply.deploy(
+        config,
+        run=steps,
+        ask=lambda _prompt: "yes",
+        session=lambda _profile, _region: Session(Client()),
+        build=lambda out: out / "fantadamus-lambda.zip",
+    )
+    assert code == 1
+    assert steps.ran == []
