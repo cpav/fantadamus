@@ -57,3 +57,13 @@ def test_old_lines_read_as_they_are() -> None:
     )
     run = CollectReport.model_validate_json(line)
     assert newest([run], T + 3 * HOUR, "statistics", ANSWERED) == run.started_at
+
+
+def test_a_try_the_allowlist_refused_is_no_read() -> None:
+    """It asked the site nothing, so the page stays due: on 2026-12-16 the refused tries of the night, before
+    the sites named for AWS were fixed, kept the injuries and the round page looking fresh (mvp-online
+    10.6)."""
+    runs = [_run(T - 36 * HOUR, ("injuries", "stored")), _run(T, ("injuries", "not allowed"))]
+    assert newest(runs, T + HOUR, "injuries", ANSWERED) == T - 36 * HOUR
+    assert newest(runs, T + HOUR, "injuries", FAILED) is None  # no wait before trying it again
+    assert "not allowed" not in ANSWERED

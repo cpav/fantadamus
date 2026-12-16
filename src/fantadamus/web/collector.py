@@ -106,8 +106,9 @@ Outcome = Literal[
     "missing",
     "unreadable",
 ]
-"""`failed` is a try that got no answer from the site, which the next run tries again; every other outcome is
-the site's answer, or the collector's own setting (mvp-fixes design C1, C2)."""
+"""`failed` is a try that got no answer from the site, which the next run tries again; `not allowed` asked
+the site nothing, and isn't a read either (mvp-online task 10.6); every other outcome is the site's answer, or
+a page switched off (mvp-fixes design C1, C2)."""
 
 
 class CollectorConfig(BaseModel):

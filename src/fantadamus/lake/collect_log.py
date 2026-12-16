@@ -27,8 +27,11 @@ WORKED = {"stored", "unchanged"}
 """A read that gave facts, whether or not they were new."""
 FAILED: frozenset[Outcome] = frozenset({"failed"})
 """A try that got no answer from the site: tried again at the next run (mvp-fixes R1.2)."""
-ANSWERED: frozenset[Outcome] = frozenset(get_args(Outcome)) - FAILED
-"""A try that got the site's answer, or the collector's own setting: it counts as the page's read."""
+NOT_ASKED: frozenset[Outcome] = frozenset({"not allowed"})
+"""A try the allowlist refused before asking the site anything: no read, so the page stays due (2026-12-16:
+the night's refused tries, before the sites named for AWS were fixed, kept the pages looking fresh)."""
+ANSWERED: frozenset[Outcome] = frozenset(get_args(Outcome)) - FAILED - NOT_ASKED
+"""A try that got the site's answer, or a page switched off: it counts as the page's read."""
 
 
 def newest(
