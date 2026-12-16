@@ -211,3 +211,12 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Requirements: R5.1, R5.2_
     - _Test: `tests/unit/online/test_sites.py`; `tests/integration/online/test_collector.py::test_a_site_named_is_read_under_the_rules`
       (both forms); `tests/unit/online/test_deploy.py::test_deploy_refuses_a_site_the_allowlist_doesnt_have`_
+  - [ ] 10.6 A try the allowlist refused is no read: it asked the site nothing, so the page stays due. Found
+    2026-12-16, after 10.5: the night's refused tries counted as the pages' reads (`mvp-fixes` C2 counted "not
+    allowed" as the collector's own setting), so the schedule found nothing due and the facts stayed a day old.
+    - _Requirements: mvp-fixes#R1.2_
+    - _Test: `tests/unit/fixes/test_collect_log.py::test_a_try_the_allowlist_refused_is_no_read`_
+  - [ ] 10.7 P1 within the thorough run's two minutes: one `moto` S3 for all its examples, each in a folder of its
+    own (it took 150 s with 500 examples; now 27 s). Breaking the conditional write still fails it.
+    - _Requirements: R3.1, R3.2_
+    - _Test: **P1** `tests/property/online/test_s3_files.py` under `make check-thorough`_

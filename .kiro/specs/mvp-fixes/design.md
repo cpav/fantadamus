@@ -51,7 +51,8 @@ The other four change words and sources in answers, and one log line. No chance,
 
 ### C2. The log counts answered tries (`lake/collect_log.py`; R1.2)
 
-- `ANSWERED = every outcome but "failed"`.
+- `ANSWERED = every outcome but "failed"`. *Amended 2026-12-16 (`mvp-online` task 10.6):* and but `"not allowed"`,
+  a try the allowlist refused, which asked the site nothing: it kept pages looking fresh once the allowlist changed.
 - `last_answered(as_of, page, since)`: the newest run at or before `as_of` whose report for the page has an answered
   outcome; `last_failed(as_of, page, since)`: the newest failed try. Both go through one pure function, `newest`, so
   the property tests need no files. `last_attempt` stays as it was, the newest try whatever came of it, since four
