@@ -122,7 +122,7 @@ carries over: v1 changes how the data arrives (licensed or permitted sources, on
 | 0 | `engineering-foundation`: repository, tooling, CI, test harness, agent hooks | Done, signed off 2026-10-26; its AWS skeleton moved to Phase 3 |
 | 1 | `mvp-x-or-y`: "X or Y?" for two forwards in the owner's Claude Desktop: the facts, the method for forwards, `compare_players` | Done, signed off 2026-10-26 |
 | 2 | Slices, one small spec each, until every feature in scope is built: **(a)** `mvp-collect`: Fantadamus collects the round's facts itself, sources compared, forecast-style answers (signed off 2026-11-04); **(b)** `mvp-roles`: "X or Y?" and one player's outlook for keepers, defenders and midfielders, with players' season figures read in bulk (signed off 2026-11-04); **(c)** `mvp-lineup`, the full lineup: the user's squad, the league's full rules, the eleven, the bench order and the formation, simulated to give the expected score and the chance of each threshold (signed off 2026-11-07); **(d)** onward, the slices listed below | Done, signed off 2026-11-24 ([report](../../docs/reports/phase-2-report.md)). Its rule: a slice that changes the numbers waits until the previous one has answered a real round; any other starts when the previous one is signed off |
-| 3 | Online and easy to install: the remote MCP endpoint, so that a player installs nothing, plus the AWS skeleton, budget alarm and deploy gate moved from Phase 0 | After every slice of Phase 2, and a full review with Fable 5.2 |
+| 3 | Online and easy to install: the remote MCP endpoint, so that a player installs nothing, plus the AWS skeleton, budget alarm and deploy gate moved from Phase 0 | Done, signed off 2026-12-16 ([report](../../docs/reports/phase-3-report.md)) |
 | 4 | v1: automated, scheduled pipelines on licensed or permitted sources; more users | After the MVP has been used for real rounds |
 
 **Every feature in scope comes before going online** (the owner's decisions, 2026-11-06 and 2026-11-07). Then, **before Phase
@@ -157,7 +157,9 @@ endpoint); requirements, design and tasks approved 2026-12-13; built 2026-12-13 
 player, the home on S3, the collection on a schedule on AWS once a probe shows the sites accept it, and alerts by
 e-mail (the owner's decisions, 2026-12-14, as recommended); requirements, design and tasks approved 2026-12-14, and
 built the same day up to the owner's steps: applying the bootstrap, the first deploy, the keys, the probe and both
-players' installs, which close Phase 3.
+players' installs, which close Phase 3. Deployed on 2026-12-15, and both players answered from their own apps by
+2026-12-16 ([Phase 3's report](../../docs/reports/phase-3-report.md)); the Mac install stays as the alternative.
+`mvp-online` and Phase 3 signed off by the owner on 2026-12-16.
 
 Trades, auctions and market valuation stay out of scope.
 

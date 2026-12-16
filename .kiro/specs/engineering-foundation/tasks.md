@@ -342,15 +342,17 @@ and [design](design.md).
     - _Requirements: Phase 0 exit gate, remote part_
     - _Test: the report shows every remote gate failing as expected_
 
-- [ ] 16. First deploy (owner approval)
+- [x] 16. First deploy (owner approval)
   - Branch: `chore/ef-16-first-deploy` · Depends on: 12, 14 · ADRs: ADR-0002, ADR-0003
-  - **Moved to Phase 3**, and **the owner's step in `mvp-online`** (its tasks 3.4 and 7.3), still to run.
-  - [ ] 16.1 **Owner:** activate the `Project` cost-allocation tag in Billing; run `make bootstrap` with the
+  - **Moved to Phase 3**, and **the owner's step in `mvp-online`** (its tasks 3.4 and 7.3). Done on 2026-12-15, the
+    agent running the commands after the owner approved each plan (R17.5 as amended); the smoke test's results are in
+    `docs/reports/spec-mvp-online.md` ("The deploy") rather than a `first-deploy-<date>.md` of their own.
+  - [x] 16.1 **Owner:** activate the `Project` cost-allocation tag in Billing; run `make bootstrap` with the
     admin profile; create the access key for `fantadamus-terraform` by hand; configure the
     `fantadamus-deploy` profile
     - _Requirements: R15.1, R19.6, R22.1, R19.3_
     - _Test: `terraform output` of the bootstrap shows the state bucket, the role and the budget_
-  - [ ] 16.2 **Owner:** `make deploy` (review the plan, confirm); the smoke test runs
+  - [x] 16.2 **Owner:** `make deploy` (review the plan, confirm); the smoke test runs
     - _Requirements: R19.1, R19.4, R19.5, R15.7_
     - _Test: **AT-21** smoke-test output recorded in `docs/reports/first-deploy-<date>.md` (fails while the
       tag is inactive, passes once active)_

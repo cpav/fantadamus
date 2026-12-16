@@ -1,6 +1,6 @@
 """mvp-online R10.4 (design C8): the docs say what runs where: the decisions taken, `infra/` built, the
-owner's commands, the delivery order, and `engineering-foundation`'s AWS tasks closed here but the first
-deploy."""
+owner's commands, the delivery order, and `engineering-foundation`'s AWS tasks closed here, the first deploy
+included."""
 
 from __future__ import annotations
 
@@ -40,8 +40,8 @@ def test_at11_the_readme_has_the_owners_commands() -> None:
         assert command in readme, command
 
 
-def test_at11_engineering_foundations_aws_tasks_are_closed_but_the_first_deploy() -> None:
+def test_at11_engineering_foundations_aws_tasks_are_closed() -> None:
+    """Tasks 10 to 12 closed with the spec; 16, the first deploy, once it was run (2026-12-15)."""
     tasks = (ROOT / ".kiro" / "specs" / "engineering-foundation" / "tasks.md").read_text(encoding="utf-8")
-    for task in ("10", "11", "12"):
+    for task in ("10", "11", "12", "16"):
         assert f"- [x] {task}. " in tasks, task
-    assert "- [ ] 16. " in tasks
