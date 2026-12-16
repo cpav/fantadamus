@@ -130,7 +130,7 @@ The owner's, besides each spec's requirements, design, tasks and sign-off:
 1. **Sign off `mvp-online` and Phase 3?** Recommended: yes. The exit gate is met, and the first days' faults are fixed and
    live. *Signed off by the owner on 2026-12-16: "sign off mvp-online and phase 3".*
 2. **When to start Phase 4 (v1)?** `product.md` says after the MVP has been used for real rounds. Recommended: play rounds
-   16 to 18 online first, then specify v1 with what they show.
+   16 to 18 online first, then specify v1 with what they show. *The owner, 2026-12-16: "Yes, play first".*
 
 ## Next
 
