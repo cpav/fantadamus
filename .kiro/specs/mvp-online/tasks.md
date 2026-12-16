@@ -204,3 +204,10 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [ ] 10.4 **Owner's Mac:** its schedule switched off, now that every site is read from AWS (ADR-0010's result).
     - _Requirements: R5.2_
     - _Test: `launchctl print` no longer finds the job_
+  - [ ] 10.5 The sites named for AWS match the allowlist as the fetcher does: a host under an approved domain counts
+    (`www.fantacalcio.it` under `fantacalcio.it`). Found 2026-12-16: `read_from_aws` named the probe's `www.` hosts,
+    the gate compared them exactly with the allowlist's domains, and every run since refused both Fantacalcio
+    sites. A name that matches no approved site now stops `make deploy`.
+    - _Requirements: R5.1, R5.2_
+    - _Test: `tests/unit/online/test_sites.py`; `tests/integration/online/test_collector.py::test_a_site_named_is_read_under_the_rules`
+      (both forms); `tests/unit/online/test_deploy.py::test_deploy_refuses_a_site_the_allowlist_doesnt_have`_

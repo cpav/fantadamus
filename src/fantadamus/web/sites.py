@@ -1,7 +1,9 @@
 """Which sites Fantadamus may read, and from where (ADR-0004, ADR-0006, ADR-0010; mvp-online design C5).
 
 `config/sources.toml` lists the approved sites, whose pages are read from the player's Mac (ADR-0006). From
-AWS only those ADR-0010's result names are read, listed in `FANTADAMUS_READ_FROM_AWS`: none before the probe.
+AWS only those ADR-0010's result names are read, listed in `FANTADAMUS_READ_FROM_AWS`: none before the
+probe. A name is an approved site or a host under one, as the probe reads it (`www.fantacalcio.it` is under
+`fantacalcio.it`); a name that is neither is read nowhere, and `make deploy` refuses it.
 """
 
 from __future__ import annotations
@@ -28,7 +30,22 @@ def load_allowed_hosts(path: Path = DEFAULT_SOURCES) -> tuple[str, ...]:
     return tuple(hosts)
 
 
+def _named(env: Mapping[str, str]) -> set[str]:
+    return {
+        host.strip().lower() for host in env.get("FANTADAMUS_READ_FROM_AWS", "").split(",") if host.strip()
+    }
+
+
+def _approved(host: str, approved: Sequence[str]) -> bool:
+    """Whether `host` is an approved site or a host under one, as the fetcher's allowlist reads it."""
+    return any(host == site or host.endswith(f".{site}") for site in approved)
+
+
 def sites(env: Mapping[str, str], approved: Sequence[str]) -> tuple[str, ...]:
-    """The approved sites ADR-0010 lets Fantadamus read from AWS: none until its result names them."""
-    named = {host.strip() for host in env.get("FANTADAMUS_READ_FROM_AWS", "").split(",") if host.strip()}
-    return tuple(host for host in approved if host in named)
+    """The sites ADR-0010 lets Fantadamus read from AWS, as named: none until its result names them."""
+    return tuple(sorted(host for host in _named(env) if _approved(host, approved)))
+
+
+def unapproved(env: Mapping[str, str], approved: Sequence[str]) -> list[str]:
+    """The names given that are no approved site: read nowhere, so `make deploy` refuses them."""
+    return sorted(host for host in _named(env) if not _approved(host, approved))

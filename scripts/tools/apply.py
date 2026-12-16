@@ -28,6 +28,7 @@ from urllib.parse import urlsplit
 
 from botocore.exceptions import ClientError
 
+from fantadamus.web.sites import load_allowed_hosts, unapproved
 from scripts.checks._common import run_command
 from scripts.smoke import online
 from scripts.tools import package, private_config
@@ -98,6 +99,10 @@ def deploy(
 ) -> int:
     profile = str(private_config.value(config, "aws", "deploy_profile"))
     region = str(private_config.value(config, "aws", "region"))
+    named = {"FANTADAMUS_READ_FROM_AWS": str(config.get("online", {}).get("read_from_aws", ""))}
+    if wrong := unapproved(named, load_allowed_hosts(ROOT / "config" / "sources.toml")):
+        print(f"Stopped: [online] read_from_aws names no approved site: {', '.join(wrong)}.", file=sys.stderr)
+        return 1
     aws = session(profile, region)
     identity = aws.client("sts").get_caller_identity()
     print(f"Calling as {identity['Arn']}")
