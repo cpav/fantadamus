@@ -161,6 +161,12 @@ players' installs, which close Phase 3. Deployed on 2026-12-15, and both players
 2026-12-16 ([Phase 3's report](../../docs/reports/phase-3-report.md)); the Mac install stays as the alternative.
 `mvp-online` and Phase 3 signed off by the owner on 2026-12-16.
 
+Then, found while testing online: a player in two leagues lost the first, because Fantadamus kept one set of rules
+per player. `mvp-leagues` gives each player several named leagues, each with its own rules, squads, reviews and
+alerts, and asks before anything saved is replaced; requirements approved by the owner on 2026-12-20, with all three
+recommendations: Claude asks which league, it's built while rounds 16 to 18 are played and before v1's
+requirements, and the friend's first league is restored from the copies kept online.
+
 Trades, auctions and market valuation stay out of scope.
 
 ### Further notes: not planned
