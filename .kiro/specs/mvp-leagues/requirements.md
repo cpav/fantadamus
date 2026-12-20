@@ -1,6 +1,6 @@
 # Requirements Document: `mvp-leagues` (between Phase 3 and v1)
 
-Status: **Draft, 2026-12-20**, waiting for the owner's approval · Workflow: requirements-first · Depends on: `mvp-online`
+Status: **Approved by the owner, 2026-12-20**, with all three recommendations · Workflow: requirements-first · Depends on: `mvp-online`
 (signed off 2026-12-16) · Abbreviation: `lg` · Research: the online home and the code on 20 December 2026 (counts below,
 no names)
 
@@ -166,6 +166,8 @@ told apart.
   `mvp-alerts` and `mvp-online` (the alert check and its e-mail).
 
 ## Decisions for the owner
+
+All three decided by the owner on 2026-12-20, as recommended ("Approve, as recommended").
 
 1. **When a player has several leagues and doesn't say which, what happens?** Recommendation: Claude asks, once in a
    conversation. The alternative, a default league whose name the answer shows, saves the question but gives a wrong
