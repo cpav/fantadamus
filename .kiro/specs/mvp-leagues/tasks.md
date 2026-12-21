@@ -92,11 +92,11 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Requirements: R6.1, R6.2, R6.3, R7.2_
     - _Test: **AT-8** `tests/acceptance/leagues/test_at8_docs.py`_
 
-- [ ] 7. The report and the sign-off
+- [x] 7. The report and the sign-off
   - Branch: `docs/lg-7-report` · Depends on: 5, 6 · ADRs: none
   - [x] 7.1 The spec's report: what was built, the deploy, the restore by counts, the answers compared.
     - _Requirements: R7.1, R7.3_
     - _Test: **AT-9** the report_
-  - [ ] 7.2 **Owner:** sign the spec off.
+  - [x] 7.2 **Owner:** sign the spec off.
     - _Requirements: all_
     - _Test: the report_

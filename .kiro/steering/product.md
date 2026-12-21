@@ -165,7 +165,8 @@ Then, found while testing online: a player in two leagues lost the first, becaus
 per player. `mvp-leagues` gives each player several named leagues, each with its own rules, squads, reviews and
 alerts, and asks before anything saved is replaced; requirements approved by the owner on 2026-12-20, with all three
 recommendations: Claude asks which league, it's built while rounds 16 to 18 are played and before v1's
-requirements, and the friend's first league is restored from the copies kept online.
+requirements, and the friend's first league is restored from the copies kept online; built, deployed and the friend's
+leagues split on 2026-12-21, signed off the same day.
 Found while checking it online: a page the schedule keeps reading dropped out of answers once it had stayed the same
 for two weeks, because a confirmed read stores nothing. `mvp-confirmed` stores an unchanged page again once its
 stored read is a week old; requirements, design and tasks approved by the owner on 2026-12-21, as recommended, to be

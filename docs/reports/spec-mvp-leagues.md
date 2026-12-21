@@ -1,6 +1,7 @@
 # Spec report: `mvp-leagues`
 
-2026-12-20 to 2026-12-21 · Between Phase 3 and v1 · **Waiting for the owner's sign-off** (task 7.2)
+2026-12-20 to 2026-12-21 · Between Phase 3 and v1 · **Signed off by the owner on 2026-12-21** (task 7.2): "Sign both
+off", with `mvp-confirmed`, which decision 2 became
 
 A player can keep several leagues, each with its own rules, squads, reviews and alerts, and nothing they save is
 replaced by accident. It's deployed, and the friend's two leagues are kept apart again. League names, team names and
