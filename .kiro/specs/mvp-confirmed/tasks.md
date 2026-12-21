@@ -33,6 +33,6 @@ Status: **Approved by the owner, 2026-12-21**, with the requirements (decision 3
   - [ ] 2.2 The European fixtures page stored again before 29 December, from the collection log by counts; the report.
     - _Requirements: R2.4_
     - _Test: **AT-5**, in the report_
-  - [ ] 2.3 **Owner:** sign the spec off.
+  - [x] 2.3 **Owner:** sign the spec off.
     - _Requirements: all_
     - _Test: the report_

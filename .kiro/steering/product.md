@@ -169,8 +169,8 @@ requirements, and the friend's first league is restored from the copies kept onl
 leagues split on 2026-12-21, signed off the same day.
 Found while checking it online: a page the schedule keeps reading dropped out of answers once it had stayed the same
 for two weeks, because a confirmed read stores nothing. `mvp-confirmed` stores an unchanged page again once its
-stored read is a week old; requirements, design and tasks approved by the owner on 2026-12-21, as recommended, to be
-deployed before 29 December.
+stored read is a week old; requirements, design and tasks approved by the owner on 2026-12-21, as recommended; built,
+deployed and signed off the same day, with its online check due at the European fixtures page's next weekly read.
 
 Trades, auctions and market valuation stay out of scope.
 

@@ -1,6 +1,7 @@
 # Spec report: `mvp-confirmed`
 
-2026-12-21 · Between Phase 3 and v1 · **Waiting for the owner's sign-off** (task 2.3)
+2026-12-21 · Between Phase 3 and v1 · **Signed off by the owner on 2026-12-21** (task 2.3): "Sign both off", with
+AT-5 read from the collection log after the European fixtures page's next weekly read
 
 A page the schedule keeps reading no longer drops out of answers when it stays the same for two weeks.
 
