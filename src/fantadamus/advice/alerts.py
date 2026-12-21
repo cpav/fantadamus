@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from fantadamus.advice.advisor import Advisor, PlayerFacts
@@ -24,6 +24,7 @@ from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.review import last_advice
 from fantadamus.engine.constants import ALERT_WINDOW_HOURS, SIMULATIONS
 from fantadamus.lake.alert_log import AlertLine, AlertLog
+from fantadamus.league.leagues import LeagueStore
 from fantadamus.league.squads import MINE
 from fantadamus.web.collector import CollectReport
 
@@ -101,9 +102,11 @@ def check_alerts(
     *,
     enabled: bool = True,
     rounds: int = SIMULATIONS,
+    league: str | None = None,
 ) -> Checked:
     """After a scheduled run: the user's call worked out again on the facts now, and one notification if it
-    changed from the one they last saw (R1 to R3)."""
+    changed from the one they last saw (R1 to R3). `league` is named in its title, for a user with several
+    (mvp-leagues R4.3)."""
     if not enabled:
         return Checked("off", "Alerts are switched off in the private configuration.")
     if not stored_news(report):
@@ -153,7 +156,11 @@ def check_alerts(
         )
         alerts.append(line.model_copy(update={"reason": why}))
         return Checked("baseline", f"Round {round}'s call kept to compare with: {why}.")
-    alert = decided.alert
+    alert = (
+        decided.alert
+        if league is None
+        else replace(decided.alert, title=f"Fantadamus · {league} · Round {round}")
+    )
     reason = notify(alert.title, alert.subtitle, alert.text)
     alerts.append(
         line.model_copy(
@@ -171,3 +178,38 @@ def check_alerts(
     if reason is not None:
         return Checked("not shown", f"The alert couldn't be shown ({reason}): {alert.text}", alert)
     return Checked("sent", f"Alert sent: {alert.text}", alert)
+
+
+def check_player(
+    advisor_for: Callable[[str], Advisor],
+    leagues: LeagueStore,
+    player: str,
+    alerts: AlertLog,
+    report: CollectReport | None,
+    notify: Notify,
+    *,
+    enabled: bool = True,
+    rounds: int = SIMULATIONS,
+) -> dict[str, str]:
+    """Each of `player`'s active leagues checked as `check_alerts` checks one, by league key: one notification
+    for each league whose call changed, naming it when they have several. A league whose check fails is
+    reported, and the others are still checked (mvp-leagues R4.3, R4.4)."""
+    active = [league for league in leagues.leagues(player) if league.active]
+    several = len(active) > 1
+    checked: dict[str, str] = {}
+    for league in active:
+        try:
+            found = check_alerts(
+                advisor_for(league.key),
+                alerts,
+                report,
+                notify,
+                enabled=enabled,
+                rounds=rounds,
+                league=league.name if several else None,
+            )
+        except Exception as error:  # one league's failure never stops the others' checks (R4.4)
+            checked[league.key] = f"the check failed ({type(error).__name__}: {error})"
+        else:
+            checked[league.key] = found.message
+    return checked

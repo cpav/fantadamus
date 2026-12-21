@@ -106,10 +106,12 @@ player's key, which is their first league's (R5.1).
 
 ### C7. Alerts for each league (`cli/lambda_collect.py`, `advice/alerts.py`, `cli/__main__.py`; R4.3, R4.4)
 
-- The check runs for each active league of each player: `check_alerts(app.advisor(key, name), ..., notify)`, with the
-  e-mail still addressed by the player (`sns_notify(..., player)`), so the topic's per-player subscriptions don't change.
+- The check runs for each active league of each player, `check_player` calling `check_alerts` with each league's key,
+  the e-mail still addressed by the player (`sns_notify(..., player)`), so the topic's per-player subscriptions don't
+  change.
 - One league's failure is caught, logged in the run's result, and the next league is checked (R4.4).
-- With several active leagues, `alert_text` starts with the league's name, inside its 240 characters (R4.3).
+- With several active leagues, the alert's title, the e-mail's subject, names the league: `Fantadamus · <league> ·
+  Round <n>`, which leaves the text its 240 characters (R4.3).
 - The players are found from their files with league keys left out; the Mac's `fantadamus alerts` does the same loop.
 
 ### C8. The friend's first league back (`scripts/tools/restore_league.py`, new, one-off; R5.3, R5.4)
