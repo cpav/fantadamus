@@ -12,6 +12,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from pydantic import AwareDatetime
 
 from fantadamus.advice.app import App, UserOf
+from fantadamus.advice.leagues import NotChosen, named, which
 from fantadamus.advice.review import (
     ReviewResult,
     review_for,
@@ -30,6 +31,8 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "calls need only the round. app_total is their real total from their league's app, to check against. "
         "It returns 'fielded' when it needs the lineup, 'choose' for a name that could be two players, "
         "'refused' with the reason, 'not_ready' with when to ask again, or the review, its sources last."
+        " With several leagues, pass league; without it, it returns 'league' with their names: ask "
+        "which."
     )
     def review_round(
         ctx: Context,
@@ -42,9 +45,13 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         vice: str | None = None,
         app_total: float | None = None,
         as_of: AwareDatetime | None = None,
+        league: str | None = None,
     ) -> ReviewResult:
-        return review_for(
-            app.advisor(user_of(ctx)),
+        chosen = which(app.stores.leagues, user_of(ctx), league)
+        if isinstance(chosen, NotChosen):
+            return ReviewResult(status="league", message=chosen.message, leagues=chosen.leagues)
+        review = review_for(
+            app.advisor(chosen.key),
             app.stores.squads,
             app.stores.fielded,
             app.stores.reviews,
@@ -60,3 +67,4 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
             as_of=as_of,
             rounds=app.config.rounds,
         )
+        return named(review, chosen)

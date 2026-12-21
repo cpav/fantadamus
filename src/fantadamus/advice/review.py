@@ -24,6 +24,7 @@ from fantadamus.advice.lineup import (
     sources_of,
     squad_at,
 )
+from fantadamus.advice.optional import optional
 from fantadamus.contracts.league import LineupRules
 from fantadamus.core.time import ROME
 from fantadamus.domains.calibration import round_frame
@@ -133,8 +134,12 @@ class Review(BaseModel):
 
 
 class ReviewResult(BaseModel):
-    status: Literal["fielded", "choose", "refused", "not_ready", "review"]
+    status: Literal["fielded", "choose", "refused", "not_ready", "review", "league"]
     message: str
+    league: str | None = optional()
+    """The league the answer is for, when the user has several (mvp-leagues R3.5)."""
+    leagues: list[str] | None = optional()
+    """With the status `league`: the user's leagues to choose from (R3.3)."""
     unresolved: dict[str, list[KnownPlayer]] = {}
     review: Review | None = None
 

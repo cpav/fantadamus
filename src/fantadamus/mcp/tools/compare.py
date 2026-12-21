@@ -8,6 +8,7 @@ from pydantic import AwareDatetime
 
 from fantadamus.advice.advisor import CompareResult
 from fantadamus.advice.app import App, UserOf
+from fantadamus.advice.leagues import NotChosen, named, which
 
 
 def register(server: MCPServer, app: App, user_of: UserOf) -> None:
@@ -25,6 +26,8 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "Each player's value.scoreline is what his match's expected goals, measured from his club's usual "
         "(club_scored_per_match, club_conceded_per_match), add to or take from his rating: when it isn't 0, "
         "say it in points as the fixture's part of his rating. as_of replays an earlier question."
+        " With several leagues, pass league; without it, it returns 'league' with their names: ask "
+        "which."
     )
     def compare_players(
         ctx: Context,
@@ -32,7 +35,12 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         second: str,
         as_of: AwareDatetime | None = None,
         odds_unavailable: bool = False,
+        league: str | None = None,
     ) -> CompareResult:
-        return app.advisor(user_of(ctx)).compare(
+        chosen = which(app.stores.leagues, user_of(ctx), league)
+        if isinstance(chosen, NotChosen):
+            return CompareResult(status="league", message=chosen.message, leagues=chosen.leagues)
+        answer = app.advisor(chosen.key).compare(
             first, second, as_of=as_of, odds_unavailable=odds_unavailable
         )
+        return named(answer, chosen)

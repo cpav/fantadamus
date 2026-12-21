@@ -11,6 +11,7 @@ from mcp.server.mcpserver import Context, MCPServer
 from pydantic import AwareDatetime
 
 from fantadamus.advice.app import App, UserOf
+from fantadamus.advice.leagues import NotChosen, named, which
 from fantadamus.advice.lineup import (
     LineupResult,
     lineup_for,
@@ -35,6 +36,8 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "most. To price the user's own choice, pass players to start or leave_out of the eleven, a "
         "formation, or a captain (who then starts): it returns that lineup with what it costs against the "
         "advice. as_of replays an earlier question."
+        " With several leagues, pass league; without it, it returns 'league' with their names: ask "
+        "which."
     )
     def best_lineup(
         ctx: Context,
@@ -44,9 +47,13 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         formation: str | None = None,
         captain: str | None = None,
         as_of: AwareDatetime | None = None,
+        league: str | None = None,
     ) -> LineupResult:
-        return lineup_for(
-            app.advisor(user_of(ctx)),
+        chosen = which(app.stores.leagues, user_of(ctx), league)
+        if isinstance(chosen, NotChosen):
+            return LineupResult(status="league", message=chosen.message, leagues=chosen.leagues)
+        answer = lineup_for(
+            app.advisor(chosen.key),
             app.stores.squads,
             team,
             as_of,
@@ -56,3 +63,4 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
             captain=captain,
             rounds=app.config.rounds,
         )
+        return named(answer, chosen)
