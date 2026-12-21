@@ -10,6 +10,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from fantadamus.advice.advisor import Advisor, RefreshItem
+from fantadamus.advice.optional import optional
 from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
 from fantadamus.core.roles import ROLES
@@ -22,9 +23,13 @@ from fantadamus.league.squads import MINE, SquadPlayer, SquadStore, cannot_field
 
 
 class SquadResult(BaseModel):
-    status: Literal["stored", "choose", "refresh", "which_league"]
+    status: Literal["stored", "choose", "refresh", "which_league", "league"]
     message: str
     team: str
+    league: str | None = optional()
+    """The league it was saved to, once it has a name (mvp-leagues R2.4)."""
+    leagues: list[str] | None = optional()
+    """With `league`: the user's leagues to choose from."""
     by_role: dict[Role, list[SquadPlayer]] = {}
     unresolved: dict[str, list[KnownPlayer]] = {}
     """Each name that failed, with the players it could be: none if nobody matched, one if he's listed
@@ -38,7 +43,13 @@ def _seasons(advisor: Advisor, now: dt.datetime) -> list[PlayerSeasonRow]:
 
 
 def store_squad(
-    advisor: Advisor, store: SquadStore, players: Sequence[str], team: str, *, same_league: bool = False
+    advisor: Advisor,
+    store: SquadStore,
+    players: Sequence[str],
+    team: str,
+    *,
+    same_league: bool = False,
+    league: str | None = None,
 ) -> SquadResult:
     """Store the squad if every name finds its one player; otherwise store nothing and say which didn't."""
     now = advisor.clock().astimezone(dt.UTC)
@@ -73,7 +84,14 @@ def store_squad(
     rules = advisor.rules.get(advisor.user)
     formations = (rules.rules.lineup.formations or []) if rules and rules.rules.lineup else []
     return save_squad(
-        store, advisor.user, team, squad, same_league=same_league, at=now, formations=formations
+        store,
+        advisor.user,
+        team,
+        squad,
+        same_league=same_league,
+        at=now,
+        formations=formations,
+        league=league,
     )
 
 
@@ -86,25 +104,27 @@ def save_squad(
     same_league: bool,
     at: dt.datetime,
     formations: Sequence[str] = (),
+    league: str | None = None,
 ) -> SquadResult:
     """Store the squad, unless it's the user's own and shares fewer than half its players with the one stored,
-    and the user hasn't said it's the same team (mvp-leagues R2.2)."""
+    and the user hasn't said it's the same team (mvp-leagues R2.2). `league` is the league's name."""
     held = store.get(user, MINE) if name_key(team) == MINE else None
     common = shared(held, squad) if held is not None else len(squad)
     if not same_league and 2 * common < len(squad):
         message = (
             f"Nothing was stored: this squad shares {common} of its {len(squad)} players with the user's "
-            "squad stored. If it's the same team, rebuilt, call set_squad again with same_league=true. "
-            "Fantadamus keeps one league per user for now: saving another league's team would replace this "
-            "one, so tell the user and store nothing."
+            f"squad stored in {league or 'their league'}. If it's the same team, rebuilt, call set_squad "
+            "again with same_league=true. If it's their team in another league, ask its name and call it "
+            "with league set to it; a new league starts with its rules, saved first."
         )
-        return SquadResult(status="which_league", message=message, team=team)
+        return SquadResult(status="which_league", message=message, team=team, league=league)
     stored = store.set(user, team, squad, at=at)
     by_role = {role: [player for player in squad if player.role == role] for role in ROLES}
     return SquadResult(
         status="stored",
-        message=f"Stored {len(squad)} players for {stored.team}.",
+        message=f"Stored {len(squad)} players for {stored.team}" + (f" in {league}." if league else "."),
         team=stored.team,
+        league=league,
         by_role={role: found for role, found in by_role.items() if found},
         warnings=cannot_field(formations, Counter(player.role for player in squad)),
     )

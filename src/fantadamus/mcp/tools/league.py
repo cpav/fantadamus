@@ -7,13 +7,13 @@ from __future__ import annotations
 from mcp.server.mcpserver import Context, MCPServer
 
 from fantadamus.advice.app import App, UserOf
-from fantadamus.advice.rules import SavedRules, save_rules
+from fantadamus.advice.rules import SavedRules, rules_for
 from fantadamus.contracts.league import LeagueRules
 
 
 def register(server: MCPServer, app: App, user_of: UserOf) -> None:
     """Add `set_league_rules` to `server`, storing the rules of the user who asks."""
-    store, clock = app.stores.rules, app.clock
+    stores, clock = app.stores, app.clock
 
     @server.tool(
         description="Set this user's league rules: one row in `events` for each thing the league scores, "
@@ -24,7 +24,20 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "with the reason, and nothing is stored. Lineup settings left out keep their stored values. It "
         "returns `priced` and `left_out`: read both back to the user. Rules that change a setting already "
         "stored store nothing and return 'which_league' with what they change: if the user is changing their "
-        "league's rules, call again with same_league=true; never to save another league's."
+        "league's rules, call again with same_league=true. A user may play several leagues: league names "
+        "the one these rules are for, and a name they don't have yet starts a new league with them. Leave "
+        "league out when they have one."
     )
-    def set_league_rules(ctx: Context, rules: LeagueRules, same_league: bool = False) -> SavedRules:
-        return save_rules(store, user_of(ctx), rules, at=clock(), same_league=same_league)
+    def set_league_rules(
+        ctx: Context, rules: LeagueRules, league: str | None = None, same_league: bool = False
+    ) -> SavedRules:
+        return rules_for(
+            stores.leagues,
+            stores.rules,
+            stores.squads,
+            user_of(ctx),
+            league,
+            rules,
+            at=clock(),
+            same_league=same_league,
+        )

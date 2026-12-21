@@ -28,6 +28,7 @@ from fantadamus.core.clock import Clock, utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
 from fantadamus.lake.s3_lake import LAKE_COPY, S3_POOL, LakeCopy
+from fantadamus.league.leagues import player_of
 from fantadamus.web.cadence import collect_due
 from fantadamus.web.collector import Collector, CollectReport, load_collector
 from fantadamus.web.fetch import Fetcher, FetchError, Transport, http_transport
@@ -82,7 +83,8 @@ def probe(collector: Collector, fetcher: Fetcher, clock: Clock) -> list[dict[str
 
 
 def _players(stores: Stores) -> list[str]:
-    return sorted(name.removesuffix(SQUADS) for name in stores.squads.files.list("") if name.endswith(SQUADS))
+    names = (name.removesuffix(SQUADS) for name in stores.squads.files.list("") if name.endswith(SQUADS))
+    return sorted({player_of(name) for name in names})  # a league's key is its player's (mvp-leagues C1)
 
 
 def run(

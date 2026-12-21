@@ -70,7 +70,7 @@ name the league (R3.5).
 | Rules that differ, no league named, `same_league` false | Differing | Nothing stored; status `which_league`: the leagues by name, and the choice between changing one and adding one (R2.1) |
 | Own squad sharing fewer than half its players, no league named, `same_league` false | Another squad | The same (R2.2) |
 | Own squad sharing half or more, one active league | A squad | Stored as a transfer, as today |
-| Either, with a league named that the player doesn't have | — | A new league, if fewer than five are active; for a player whose only league has no name, status `name_first`: nothing stored until it's named (R1.3) |
+| Rules, with a league named that the player doesn't have | — | A new league, if fewer than five are active; a first league with nothing stored yet takes the name instead; for a player whose first league is in use and has no name, status `name_first`: nothing stored until it's named (R1.3). A squad never starts a league, so that a misspelt name can't: it's refused with the player's leagues |
 
 `same_league` is for a player with one active league who confirms the change; with several, the league is named. A
 replaced own squad is kept as `<key>-squads.<time>.json`, as replaced rules are (R2.3). Each result says which league it

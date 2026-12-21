@@ -32,20 +32,21 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Test: `tests/unit/leagues/test_guard.py` (squad rows); **AT-2**
       `tests/acceptance/leagues/test_at2_nothing_replaced.py` (the friend's case on synthetic data)_
 
-- [ ] 2. A player has several leagues
+- [x] 2. A player has several leagues
   - Branch: `feat/lg-2-leagues` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 `league/leagues.py`: the index per player, league keys (`<player>--<n>`), names matched by `name_key`, at
+  - [x] 2.1 `league/leagues.py`: the index per player, league keys (`<player>--<n>`), names matched by `name_key`, at
     most five active, rename, set aside, bring back; no index is one unnamed league under the player's key.
     - _Requirements: R1.1, R1.2, R1.4, R1.5, R5.1_
     - _Test: `tests/unit/leagues/test_index.py`; **P1** `tests/property/leagues/test_isolation.py` (`disk_bound`);
       `tests/integration/leagues/test_index_s3.py` (two writers on `moto`)_
-  - [ ] 2.2 `advice/leagues.py`'s `which`; the `leagues` tool; `set_league_rules` and `set_squad` save to a named
-    league, make a new one for a name the player doesn't have, and ask for the first league's name before the second.
+  - [x] 2.2 `advice/leagues.py`'s `which`; the `leagues` tool; `set_league_rules` and `set_squad` save to a named
+    league; the rules make a new one for a name the player doesn't have, and ask for the first league's name before the
+    second.
     - _Requirements: R1.3, R1.4, R2.1, R2.2, R3.4_
     - _Test: `tests/unit/leagues/test_which.py`; **AT-1** `tests/acceptance/leagues/test_at1_leagues.py`_
-  - [ ] 2.3 `make key` refuses a player name with `--`; the alert check's list of players leaves league keys out.
+  - [x] 2.3 `make key` refuses a player name with `--`; the alert check's list of players leaves league keys out.
     - _Requirements: R1.2_
-    - _Test: `tests/unit/online/test_keys_names.py`; `tests/unit/leagues/test_players.py`_
+    - _Test: `tests/unit/leagues/test_players.py`_
 
 - [ ] 3. Every answer is for one league
   - Branch: `feat/lg-3-answers` · Depends on: 2 · ADRs: none

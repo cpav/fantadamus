@@ -23,6 +23,7 @@ from fantadamus.lake.review_log import ReviewLog
 from fantadamus.lake.s3_files import S3Files
 from fantadamus.lake.s3_lake import LakeCopy
 from fantadamus.league.fielded import FieldedStore
+from fantadamus.league.leagues import LeagueStore
 from fantadamus.league.rules import RulesStore
 from fantadamus.league.squads import SquadStore
 
@@ -76,6 +77,7 @@ class Stores:
     reviews: ReviewLog
     alerts: AlertLog
     calibration: CalibrationStore
+    leagues: LeagueStore
 
     @classmethod
     def at(cls, home: Path) -> Stores:
@@ -94,6 +96,7 @@ class Stores:
             reviews=ReviewLog(home / "reviews"),
             alerts=AlertLog(home / "alerts"),
             calibration=CalibrationStore(home / "calibration"),
+            leagues=LeagueStore(league),
         )
 
     @classmethod
@@ -119,6 +122,7 @@ class Stores:
             reviews=ReviewLog(here / "reviews", at("reviews")),
             alerts=AlertLog(here / "alerts", at("alerts")),
             calibration=CalibrationStore(here / "calibration", at("calibration")),
+            leagues=LeagueStore(here / "league", league),
         )
 
 
