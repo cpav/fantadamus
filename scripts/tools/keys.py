@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -19,6 +20,8 @@ from fantadamus.mcp.keys import PATH, make_key
 from scripts.tools import private_config
 
 LOCAL = Path("data/private/keys.json")
+PLAYER = re.compile(r"(?!.*--)[a-z0-9][a-z0-9_-]{0,35}")
+"""A player's name: room for a league's `--<n>` within a key's 40 characters, and never `--` itself."""
 
 
 def add_to_file(path: Path, user: str) -> str:
@@ -45,6 +48,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     where.add_argument("--file", type=Path, default=LOCAL, help=f"a local file of hashes (default: {LOCAL})")
     where.add_argument("--ssm", action="store_true", help="the endpoint's parameters, as the deploy profile")
     args = parser.parse_args(argv)
+    if not PLAYER.fullmatch(args.user):
+        print(
+            f"{args.user!r} can't be a player's name: lowercase letters, digits, '-' and '_', at most 36, "
+            "and never '--', which marks a league's key (mvp-leagues design C1)",
+            file=sys.stderr,
+        )
+        return 1
     if args.ssm:
         try:
             config = private_config.load()

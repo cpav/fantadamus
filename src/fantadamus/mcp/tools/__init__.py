@@ -14,6 +14,7 @@ from fantadamus.mcp.tools import (
     collect,
     compare,
     league,
+    leagues,
     lineup,
     outlook,
     pages,
@@ -27,6 +28,7 @@ def register_tools(server: MCPServer, app: App, user_of: UserOf) -> None:
     """Every tool, on `app`. `collect` and `read_page` only when the application reads the web and logs it."""
     submit.register(server, app, user_of)
     league.register(server, app, user_of)
+    leagues.register(server, app, user_of)
     if app.collector is not None and app.collect_log is not None:
         collect.register(server, app)
     if app.pages is not None:

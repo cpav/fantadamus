@@ -28,6 +28,7 @@ from fantadamus.lake.files import LocalFiles
 from fantadamus.lake.home import Stores
 from fantadamus.lake.review_log import ReviewLog
 from fantadamus.league.fielded import FieldedStore
+from fantadamus.league.leagues import LeagueStore
 from fantadamus.league.rules import CLASSIC, RulesStore
 from fantadamus.league.squads import SquadStore
 from fantadamus.mcp.server import AdvisorServer
@@ -77,6 +78,7 @@ def harness_stores(store: LakeStore) -> Stores:
         reviews=ReviewLog(root / "reviews"),
         alerts=AlertLog(root / "alerts"),
         calibration=CalibrationStore(root / "calibration"),
+        leagues=LeagueStore(root / "league"),
     )
 
 

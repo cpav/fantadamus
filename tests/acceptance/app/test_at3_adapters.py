@@ -15,6 +15,7 @@ TOOL_MODULES = [
     "collect",
     "compare",
     "league",
+    "leagues",
     "lineup",
     "outlook",
     "pages",
