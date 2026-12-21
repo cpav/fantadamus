@@ -8,12 +8,14 @@ squad with Fantadamus once, and follows your preferences in every answer.
   repository.
 - **Leave out what you don't know.** Claude will ask, and offer the most common value.
 - **When something changes,** such as a transfer or a rule, tell Claude and update this text.
+- **Playing several leagues?** Fill in one profile for each, with its name
+  ([several leagues](player-setup.md#several-leagues)).
 
 ---
 
 ## My league
 
-- League name:
+- League name: (as you'll say it to Claude, which keeps each of your leagues apart by it)
 - Number of teams:
 - Format: head to head / total points
 - Ratings used: Fantacalcio.it / other (Fantadamus's numbers use Fantacalcio.it's ratings; another rater makes them less exact)

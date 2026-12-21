@@ -31,6 +31,7 @@ in Claude Desktop and in the mobile app.
 6. **Create a Fantadamus project** with the agent prompt and, if you like, your league profile, as in
    [step 6](#6-create-a-fantadamus-project) below, then ask your first question as in
    [step 7](#7-ask-your-first-question). Claude asks for your league's rules and your squad the first time.
+   Playing more than one league? See [Several leagues](#several-leagues).
 
 **If you ran Fantadamus on your Mac before,** move to the online one this way:
 
@@ -166,6 +167,25 @@ sheets, both likely elevens and how sure they are, who's out, the penalty takers
 players in it, first. For the whole round, ask "Where are the goals this round?" or "Which keepers are safest?".
 
 If Claude answers without showing a Fantadamus tool block, say "Use Fantadamus for this".
+
+## Several leagues
+
+Fantadamus keeps each of your leagues apart: its rules, your squad, your league-mates' teams, your reviews and your
+alerts.
+
+- **Add a league** by giving its rules with its name: "My other league is called Serie B Amici; here's its rulebook."
+  If your first league has no name yet, Claude asks for it first. Then give your squad in that league.
+- **Ask about one** by naming it: "In Serie B Amici, who do I field?" If you play several and don't say which,
+  Claude asks once and keeps your answer for the rest of the chat. Each answer names its league.
+- **Nothing is replaced by mistake.** Rules that differ from those stored, or a squad that shares fewer than half its
+  players with yours, are saved only once Claude knows which league they're for. A transfer or two is saved as
+  before.
+- **Rename, leave or come back:** "Rename Serie B Amici to Lega del bar", "I've left Lega del bar", "I'm back in Lega
+  del bar". A league you've left is kept, but no longer offered or checked for alerts. Up to five leagues are active
+  at once.
+- **Alerts** come as one e-mail for each league whose lineup changed, with the league's name in the subject.
+- **Projects:** one Claude Project works for all your leagues. A Project for each, with its own league profile,
+  saves naming the league in every question.
 
 ## 8. Keep the forecast fresh (optional)
 
