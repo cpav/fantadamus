@@ -14,7 +14,7 @@ from tests.leagues_data import AT, squad
 from tests.xy_harness import harness_stores
 
 
-@pytest.mark.parametrize("name", ["riccardo--2", "a--b", "x" * 37, "Owner", "_owner"])
+@pytest.mark.parametrize("name", ["friend--2", "a--b", "x" * 37, "Owner", "_owner"])
 def test_a_name_a_league_key_could_be_mistaken_for_is_refused(
     name: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
