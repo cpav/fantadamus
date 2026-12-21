@@ -85,18 +85,20 @@ on eight local workers, and pass alone and in `make check`.
 - **Only rules start a league** (design C3): a squad naming a league the player doesn't have is refused.
 - **The alert's title names the league** (design C7), not its text, which keeps its 240 characters.
 
-## Found on the way: the penalty takers drop out of answers
+## Found on the way: the penalty takers dropped out of answers for a few hours
 
 Not part of this spec, and not changed by it. The scheduled run reads the penalty takers' page every day; when the page
-hasn't changed, it notes a confirmation and stores nothing. This month the page was stored on 1 and 7 December and found
-unchanged 16 times since. An answer reads facts captured in the last 14 days, so since 12:07 UTC today, 21 December,
-every answer finds the takers missing, for both players, and asks Claude to read the page. A confirmed read should keep
-a fact fresh. The fix is small and belongs in a spec of its own (decision 2).
+hasn't changed, it confirms it and stores nothing. An answer reads facts captured in the last 14 days, so once the last
+stored read is that old, answers stop seeing them, and the collector stores the page again only at its next read. An
+answer can't read the page on demand meanwhile: its interval is 24 hours, and the confirmation counts. On 21 December
+the takers, stored on 7 December and confirmed 12 times since, dropped out at 12:07 UTC, until the day's read at about
+16:00; an answer in between asks Claude to read the page. The European fixtures page would drop out on 29 December.
+A small spec, `mvp-confirmed`, stores an unchanged page again once its stored read is a week old (decision 2).
 
 ## Decisions for the owner
 
 1. **Sign `mvp-leagues` off?** Recommendation: yes. Every task is done, AT-1 to AT-9 pass, it's deployed and the friend
    has both leagues back. Tell the friend: his leagues are back under the two names, Claude asks which one when he
    doesn't say, and he can rename either by asking.
-2. **Fix the penalty takers' freshness now?** Recommendation: yes, as a small spec before round 17's deadline, so that
-   a page confirmed unchanged keeps its facts in the answers. Until then, answers ask Claude to read the takers' page.
+2. **Fix the gap with `mvp-confirmed`?** Recommendation: yes, before the winter break: its requirements are drafted
+   separately for your approval.
