@@ -119,10 +119,12 @@ player's key, which is their first league's (R5.1).
 Run once, as the deploy profile, after the friend agrees and gives both names, and after tasks 2 to 4 are deployed:
 
 1. It reads, and prints by counts only: the current files under `riccardo` (the second league), the first league's
-   rules (the copy kept as `riccardo.20261216T062200…Z.json`) and its squad (the bucket's version from before
-   2026-12-20T19:40), and the log lines under `riccardo` with each league's rules.
-2. It writes, with conditional writes, the second league under `riccardo--2` (rules, squads, fielded lineups), the first
-   league back under `riccardo`, and the index with both names. Nothing is deleted: the bucket keeps every version.
+   rules (the copy kept when the second's replaced them) and its squad (the bucket's version from before), and the log
+   lines under `riccardo` with each league's rules.
+2. The league more logged answers used keeps `riccardo`; the other is written under `riccardo--2`, then the index with
+   both names, then, if the first stays, its rules and squad back under `riccardo`, the second's kept under their time.
+   Each write is conditional. Nothing is deleted: the bucket keeps every version. A home with fielded lineups, or one
+   already split, is left alone.
 3. Without `--write` it only prints what it would do.
 
 The friend's four logged answers all used the first league's rules, and stay under `riccardo`, its key (R5.4). The logs
@@ -182,7 +184,8 @@ five per player instead of one: seconds in a run that has five minutes.
 3. Every answer for one league (C5).
 4. Reviews, records and alerts per league (C6, C7).
 5. The friend's first league back (C8), after the slice is deployed.
-6. The guides, the report and the sign-off (C9).
+6. The guides and the checks (C9).
+7. The report and the sign-off, after the deploy and the restore.
 
 ## Open points
 
