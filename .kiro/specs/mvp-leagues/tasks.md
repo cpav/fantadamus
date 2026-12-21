@@ -1,7 +1,7 @@
 # Implementation Plan: `mvp-leagues` (between Phase 3 and v1)
 
-Status: **Draft, 2026-12-20**, waiting for the owner's approval · From the approved [requirements](requirements.md) and
-the draft [design](design.md)
+Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and stop at the end of the slice") · From the approved [requirements](requirements.md) and
+[design](design.md) (2026-12-20 and 2026-12-21)
 
 ## How to read and run these tasks
 
