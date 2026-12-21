@@ -33,7 +33,7 @@ from fantadamus.domains.facts import (
 )
 from fantadamus.domains.fixtures.gold import finished_round
 from fantadamus.domains.fixtures.silver import FIXTURES
-from fantadamus.domains.freshness import FACTS_WINDOW
+from fantadamus.domains.freshness import RESTORE_AFTER
 from fantadamus.domains.raters import rounds_without_scores
 from fantadamus.domains.ratings.silver import MATCH_RATINGS
 from fantadamus.domains.registry import FACT_NAMES, PAGES, facts_of
@@ -314,9 +314,10 @@ class Collector:
     def _store(
         self, fetched: Page, page: PageKind, carried: tuple[str, ...], new: Submissions, found: list[str]
     ) -> PageReport:
-        """Store each kind of fact that changed since the page's last stored read (R1.4). A read older than an
-        answer's window doesn't count, so that an unchanged page's facts stay where answers look for them."""
-        since = fetched.fetched_at - FACTS_WINDOW
+        """Store each kind of fact that changed since the page's last stored read (R1.4). A read older than
+        `RESTORE_AFTER` doesn't count, so that an unchanged page is stored again before its facts leave an
+        answer's window (mvp-confirmed R1)."""
+        since = stored_since(fetched.fetched_at)
         last = {domain.source: last_read(self.lake, domain, fetched.url, since) for domain in new}
         stored: dict[str, int] = {}
         problems = list(found)
@@ -360,6 +361,12 @@ class Collector:
             confirmed=[domain.table.name for domain, items in new.items() if items and domain not in changed],
             problems=problems,
         )
+
+
+def stored_since(at: dt.datetime) -> dt.datetime:
+    """The oldest stored read a page read at `at` is compared with: one older is stored again, unchanged or
+    not (mvp-confirmed R1.1)."""
+    return at - RESTORE_AFTER
 
 
 def _fetch(fetcher: Fetcher, url: str, page: PageKind, carried: tuple[str, ...]) -> Page | PageReport:
