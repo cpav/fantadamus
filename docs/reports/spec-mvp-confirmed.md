@@ -41,6 +41,7 @@ green on pull requests #256 and #257. No new dependency, AWS resource or service
 
 The owner approved the plan, `Plan: 1 to add, 2 to change, 1 to destroy`: the new code package, and both Lambdas
 pointed at it. `Apply complete! Resources: 1 added, 2 changed, 1 destroyed`; the smoke test passed.
+The day's read then stored the takers again, at 16:16 UTC with 60 rows: the gap ran from 12:07 to 16:16.
 
 ## Decisions for the owner
 
