@@ -15,7 +15,7 @@ squad with Fantadamus once, and follows your preferences in every answer.
 
 ## My league
 
-- League name: (as you'll say it to Claude, which keeps each of your leagues apart by it)
+- League name:
 - Number of teams:
 - Format: head to head / total points
 - Ratings used: Fantacalcio.it / other (Fantadamus's numbers use Fantacalcio.it's ratings; another rater makes them less exact)
