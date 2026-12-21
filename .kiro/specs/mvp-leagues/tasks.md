@@ -73,14 +73,14 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Requirements: R4.3, R4.4_
     - _Test: **AT-4** `tests/acceptance/leagues/test_at4_alerts.py`; `tests/unit/leagues/test_players.py`_
 
-- [ ] 5. The friend's first league back
+- [x] 5. The friend's first league back
   - Branch: `feat/lg-5-restore` · Depends on: 2, 3, 4 · ADRs: none
   - [x] 5.1 `scripts/tools/restore_league.py`: a dry run by default, counts only; with `--write`, the league the logged
     answers didn't use under its own key, the other under the friend's, the index with both names.
     - _Requirements: R5.3, R5.4_
     - _Test: `tests/unit/leagues/test_restore.py` (`moto`: both leagues afterwards, nothing deleted, a second run
       changes nothing)_
-  - [ ] 5.2 **Owner:** approve the plan of `make deploy` for tasks 1 to 4, the slice's one deploy (R7.1, as amended
+  - [x] 5.2 **Owner:** approve the plan of `make deploy` for tasks 1 to 4, the slice's one deploy (R7.1, as amended
     on 2026-12-21); the agent deploys, runs the smoke test, then the restore, before 19 January 2027.
     - _Requirements: R5.3, R7.1, R7.3_
     - _Test: **AT-7** both leagues online by counts, and a lineup from each, noted in the report_
@@ -94,7 +94,7 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
 
 - [ ] 7. The report and the sign-off
   - Branch: `docs/lg-7-report` · Depends on: 5, 6 · ADRs: none
-  - [ ] 7.1 The spec's report: what was built, the deploy, the restore by counts, the answers compared.
+  - [x] 7.1 The spec's report: what was built, the deploy, the restore by counts, the answers compared.
     - _Requirements: R7.1, R7.3_
     - _Test: **AT-9** the report_
   - [ ] 7.2 **Owner:** sign the spec off.
