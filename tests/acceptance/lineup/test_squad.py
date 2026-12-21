@@ -112,8 +112,10 @@ async def test_at7_says_what_it_cannot_field(tmp_path: Path) -> None:
             "substitution_mode": "same_role",
             "formations": ["3-4-3"],
         }
-        await client.call_tool("set_league_rules", {"rules": {**CLASSIC.model_dump(), "lineup": rules}})
-        short = await _squad(client, "Marco Rossi", "Luca Rossi", "Dino Neri", "Anna Bianchi", "Carlo Verdi")
+        new_rules = {**CLASSIC.model_dump(), "lineup": rules}
+        await client.call_tool("set_league_rules", {"rules": new_rules, "same_league": True})
+        five = ("Marco Rossi", "Luca Rossi", "Dino Neri", "Anna Bianchi", "Carlo Verdi")
+        short = await _squad(client, *five, same_league=True)
         assert short["warnings"] == [
             "Can't field 3-4-3: it needs 3 defenders, 4 midfielders and 3 forwards, and the squad has "
             "2, 1 and 1."

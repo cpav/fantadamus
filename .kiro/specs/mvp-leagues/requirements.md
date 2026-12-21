@@ -126,8 +126,9 @@ told apart.
 
 ### Requirement 7: Proof, order and cost
 
-- **R7.1** Requirement 2 SHALL land and be deployed first, in its own pull request: it stops the loss while the rest is
-  built.
+- **R7.1** Requirement 2 SHALL land first, in its own pull request. It's deployed with the rest of the slice, once, at
+  its end (the owner, 2026-12-21: "do all tasks and stop at the end of the slice"); until then the friend saves nothing
+  new, as asked on 2026-12-20.
 - **R7.2** Each change SHALL come with its test written first. The slice SHALL need no new AWS resource, dependency,
   service or account, and SHALL work the same on the Mac's home.
 - **R7.3** Each deploy SHALL wait for the owner's approval of its plan, as today.
@@ -144,7 +145,7 @@ told apart.
 | AT-6 | On a copy of the owner's home: no step to take, and every recorded answer equals the one before the slice, field by field; lines logged before the slice read as the first league's | R5.1, R5.2 |
 | AT-7 | Online, after the deploy: the friend has both leagues, each with its squad of 25 and its own rules, and a lineup from each; checked by counts, noted in the report | R5.3, R5.4 |
 | AT-8 | The tools' descriptions and results name the league step; the prompt is inside its budget; the guide and the profile cover several leagues; no new dependency or AWS resource in the plan's snapshot | R6, R7.2 |
-| AT-9 | Requirement 2's pull request is merged and deployed before the others; each deploy's plan was approved by the owner first; both noted in the report | R7.1, R7.3 |
+| AT-9 | Requirement 2's pull request is merged before the others; the deploy's plan was approved by the owner first; both noted in the report | R7.1, R7.3 |
 
 ## Review (Analyze-Requirements style)
 

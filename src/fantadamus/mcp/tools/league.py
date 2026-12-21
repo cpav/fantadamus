@@ -7,17 +7,8 @@ from __future__ import annotations
 from mcp.server.mcpserver import Context, MCPServer
 
 from fantadamus.advice.app import App, UserOf
+from fantadamus.advice.rules import SavedRules, save_rules
 from fantadamus.contracts.league import LeagueRules
-from fantadamus.league.rules import StoredRules, left_out, priced, with_stored_lineup
-
-
-class SavedRules(StoredRules):
-    """The rules as stored, and what to read back to the user."""
-
-    priced: list[str]
-    """Every event and formula rule the numbers count, in plain words."""
-    left_out: list[str]
-    """Rules the league uses that the numbers leave out, each with what it needs."""
 
 
 def register(server: MCPServer, app: App, user_of: UserOf) -> None:
@@ -31,10 +22,9 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "user, their league profile or their rulebook, never a guess; the setup step offers Classic's "
         "values and ready-made entries. An event left out isn't scored. An impossible value is rejected "
         "with the reason, and nothing is stored. Lineup settings left out keep their stored values. It "
-        "returns `priced` and `left_out`: read both back to the user."
+        "returns `priced` and `left_out`: read both back to the user. Rules that change a setting already "
+        "stored store nothing and return 'which_league' with what they change: if the user is changing their "
+        "league's rules, call again with same_league=true; never to save another league's."
     )
-    def set_league_rules(ctx: Context, rules: LeagueRules) -> SavedRules:
-        user = user_of(ctx)
-        stored = store.get(user)
-        saved = store.set(user, with_stored_lineup(rules, stored.rules if stored else None), at=clock())
-        return SavedRules(**saved.model_dump(), priced=priced(saved.rules), left_out=left_out(saved.rules))
+    def set_league_rules(ctx: Context, rules: LeagueRules, same_league: bool = False) -> SavedRules:
+        return save_rules(store, user_of(ctx), rules, at=clock(), same_league=same_league)

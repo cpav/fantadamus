@@ -20,7 +20,13 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "team. A name can give its club in brackets, as in 'Rossi (Inter)', which helps when two players "
         "share a name. Without a team it's the user's own squad; with a team name, it's a league-mate's, "
         "kept apart. It stores everyone or nobody: if a name matches several players or none, it returns "
-        "each such name with the players it could be, so ask the user and call it again with every player."
+        "each such name with the players it could be, so ask the user and call it again with every player. "
+        "An own squad sharing fewer than half its players with the stored one stores nothing and returns "
+        "'which_league': call again with same_league=true only if it's the same team, rebuilt."
     )
-    def set_squad(ctx: Context, players: list[str], team: str = MINE) -> SquadResult:
-        return store_squad(app.advisor(user_of(ctx)), app.stores.squads, players, team)
+    def set_squad(
+        ctx: Context, players: list[str], team: str = MINE, same_league: bool = False
+    ) -> SquadResult:
+        return store_squad(
+            app.advisor(user_of(ctx)), app.stores.squads, players, team, same_league=same_league
+        )

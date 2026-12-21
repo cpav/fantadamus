@@ -136,7 +136,7 @@ class Round:
 
     async def set_rules(self, **lineup: Any) -> None:
         rules = CLASSIC.model_dump() | {"lineup": LEAGUE | lineup}
-        result = await self.client.call_tool("set_league_rules", {"rules": rules})
+        result = await self.client.call_tool("set_league_rules", {"rules": rules, "same_league": True})
         assert not result.is_error, result
 
 

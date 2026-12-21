@@ -18,22 +18,19 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
 
 ## Tasks
 
-- [ ] 1. Nothing is replaced by accident: the guard, deployed first
+- [x] 1. Nothing is replaced by accident: the guard, merged first
   - Branch: `fix/lg-1-guard` · Depends on: none · ADRs: none
-  - [ ] 1.1 This spec becomes the current one. `set_league_rules` stores nothing when rules that differ from the stored
+  - [x] 1.1 This spec becomes the current one. `set_league_rules` stores nothing when rules that differ from the stored
     ones come without `same_league`, and returns `which_league`; equal rules, a first save and `same_league` store as
     today; the result says what it saved.
     - _Requirements: R2.1, R2.4_
     - _Test: `tests/unit/leagues/test_guard.py` (the table of design C3, rules rows); **P2**
       `tests/property/leagues/test_guard.py`; `tests/unit/checks/test_task_check.py`_
-  - [ ] 1.2 `set_squad` does the same for an own squad that shares fewer than half its players with the stored one; a
+  - [x] 1.2 `set_squad` does the same for an own squad that shares fewer than half its players with the stored one; a
     squad sharing half or more is stored as a transfer; a replaced own squad is kept under its time.
     - _Requirements: R2.2, R2.3, R2.4_
     - _Test: `tests/unit/leagues/test_guard.py` (squad rows); **AT-2**
       `tests/acceptance/leagues/test_at2_nothing_replaced.py` (the friend's case on synthetic data)_
-  - [ ] 1.3 **Owner:** approve the plan of `make deploy`; the agent deploys and runs the smoke test.
-    - _Requirements: R7.1, R7.3_
-    - _Test: **AT-9** the deploy noted in the report, before any other task's_
 
 - [ ] 2. A player has several leagues
   - Branch: `feat/lg-2-leagues` · Depends on: 1 · ADRs: none
@@ -82,9 +79,9 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Requirements: R5.3, R5.4_
     - _Test: `tests/unit/leagues/test_restore.py` (`moto`: both leagues afterwards, nothing deleted, a second run
       changes nothing)_
-  - [ ] 5.2 **Owner:** the friend's agreement and the two names; approve the plan of `make deploy` for tasks 2 to 4;
-    the agent then runs the restore, before 19 January 2027.
-    - _Requirements: R5.3, R7.3_
+  - [ ] 5.2 **Owner:** approve the plan of `make deploy` for tasks 1 to 4, the slice's one deploy (R7.1, as amended
+    on 2026-12-21); the agent deploys, runs the smoke test, then the restore, before 19 January 2027.
+    - _Requirements: R5.3, R7.1, R7.3_
     - _Test: **AT-7** both leagues online by counts, and a lineup from each, noted in the report_
 
 - [ ] 6. The guides, the report and the sign-off

@@ -18,7 +18,7 @@ async def test_set_then_change_rules(tmp_path: Path) -> None:
         first = await client.call_tool("set_league_rules", {"rules": CLASSIC.model_dump()})
         assert not first.is_error, first
         by_role = classic_with(goal={"keeper": 5, "defender": 4.5, "midfielder": 3.5, "forward": 3})
-        second = await client.call_tool("set_league_rules", {"rules": by_role})
+        second = await client.call_tool("set_league_rules", {"rules": by_role, "same_league": True})
         assert not second.is_error, second
         assert second.structured_content is not None
         assert second.structured_content["user"] == "user-1"

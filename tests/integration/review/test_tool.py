@@ -116,7 +116,8 @@ async def test_a_defenders_clean_sheet_from_his_clubs_keeper(tmp_path: Path) -> 
     club's keeper's rows, before and after the round."""
     async with a_round(tmp_path) as here:
         rules = classic_with(clean_sheet={"keeper": 1.0, "defender": 1.0}, lineup=None)
-        assert not (await here.client.call_tool("set_league_rules", {"rules": rules})).is_error
+        changed = await here.client.call_tool("set_league_rules", {"rules": rules, "same_league": True})
+        assert not changed.is_error
         advised = (await here.ask())["lineup"]
         finished(here, stats_after_rated(conceded={"Alfa": 1}))
         result = await review(here, as_advised=True)

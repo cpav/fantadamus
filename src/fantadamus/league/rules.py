@@ -259,6 +259,28 @@ def scoring_for(rules: LeagueRules, role: Role) -> Scoring:
     )
 
 
+def _settings(rules: LeagueRules) -> dict[str, object]:
+    """Each setting of a league by name, in a form that doesn't depend on the order it was given in."""
+    events = (row.model_copy(update={"roles": sorted(row.roles)}) for row in rules.events)
+    values: dict[str, object] = {
+        "events": sorted(row.model_dump_json() for row in events),
+        "formula_rules": sorted(rule.model_dump_json() for rule in rules.formula_rules),
+    }
+    lineup = rules.lineup.model_dump() if rules.lineup is not None else {}
+    for name in LineupRules.model_fields:
+        value = lineup.get(name)
+        values[f"lineup.{name}"] = sorted(value) if name in ("formations", "other_rules") and value else value
+    return values
+
+
+def differences(stored: LeagueRules, given: LeagueRules) -> list[str]:
+    """The settings `stored` has that `given` changes, by name, such as `events` or `lineup.bench_size`:
+    what tells another league's rules from this one's (mvp-leagues R2.1). A setting `stored` leaves unset
+    isn't one: filling it in is the setup step."""
+    held, new = _settings(stored), _settings(given)
+    return [name for name, value in held.items() if value is not None and value != [] and new[name] != value]
+
+
 def user_file(user: str, suffix: str) -> str:
     """A user's private file's name; a user ID can't reach outside its folder."""
     if not _USER.fullmatch(user):

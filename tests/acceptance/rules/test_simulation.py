@@ -35,7 +35,7 @@ def _rewarding(defenders: str, count: int) -> dict[str, Any]:
 
 async def _with(here: Round, *rules: dict[str, Any], **lineup: Any) -> None:
     payload = classic_with(formula_rules=list(rules), lineup=lineup or None)
-    result = await here.client.call_tool("set_league_rules", {"rules": payload})
+    result = await here.client.call_tool("set_league_rules", {"rules": payload, "same_league": True})
     assert not result.is_error, result
 
 
