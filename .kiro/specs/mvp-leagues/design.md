@@ -14,8 +14,8 @@ work per league with no change to their formats, because each already works per 
 
 ```text
 player (from their key)  ──which league?──▶  league key  ──▶  the stores, the logs, the alerts, as today
-   riccardo                 (C2)              riccardo         first league: what's stored today
-                                              riccardo--2      second league: a key of its own
+   friend                   (C2)              friend           first league: what's stored today
+                                              friend--2        second league: a key of its own
 ```
 
 Two things are new for the player: the tools take a `league`, and a new tool, `leagues`, names, renames, sets aside and
@@ -36,7 +36,7 @@ brings back their leagues. The guard that stops anything being replaced by accid
 
 ### C1. League keys and the index (`league/leagues.py`, new; R1, R5.1)
 
-- **Keys.** A player's first league is stored under the player's key (`riccardo`); every other league under
+- **Keys.** A player's first league is stored under the player's key (`friend`); every other league under
   `<player>--<n>`, with `n` from 2, never reused. A league's name never goes in a key or a file name. `user_file`
   already accepts such keys; `make key` refuses a player name containing `--`, so no player can be mistaken for a league.
 - **The index**, `league/<player>-leagues.json`, through `Files.update` (conditional writes on S3): each league's key,
@@ -118,16 +118,16 @@ player's key, which is their first league's (R5.1).
 
 Run once, as the deploy profile, after the friend agrees and gives both names, and after tasks 2 to 4 are deployed:
 
-1. It reads, and prints by counts only: the current files under `riccardo` (the second league), the first league's
+1. It reads, and prints by counts only: the current files under `friend` (the second league), the first league's
    rules (the copy kept when the second's replaced them) and its squad (the bucket's version from before), and the log
-   lines under `riccardo` with each league's rules.
-2. The league more logged answers used keeps `riccardo`; the other is written under `riccardo--2`, then the index with
-   both names, then, if the first stays, its rules and squad back under `riccardo`, the second's kept under their time.
+   lines under `friend` with each league's rules.
+2. The league more logged answers used keeps `friend`; the other is written under `friend--2`, then the index with
+   both names, then, if the first stays, its rules and squad back under `friend`, the second's kept under their time.
    Each write is conditional. Nothing is deleted: the bucket keeps every version. A home with fielded lineups, or one
    already split, is left alone.
 3. Without `--write` it only prints what it would do.
 
-The friend's four logged answers all used the first league's rules, and stay under `riccardo`, its key (R5.4). The logs
+The friend's four logged answers all used the first league's rules, and stay under `friend`, its key (R5.4). The logs
 are append-only and aren't rewritten: if answers are logged under the second league's rules before the restore, the
 script counts them, and they stay with the first league's key, affecting at most that round's review. The friend is
 asked to hold off until the restore. It must run before 19 January 2027, when the bucket starts deleting the old squad.
