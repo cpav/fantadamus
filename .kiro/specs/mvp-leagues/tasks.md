@@ -85,9 +85,9 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Requirements: R5.3, R7.1, R7.3_
     - _Test: **AT-7** both leagues online by counts, and a lineup from each, noted in the report_
 
-- [ ] 6. The guides and the checks
+- [x] 6. The guides and the checks
   - Branch: `docs/lg-6-guides` · Depends on: 3, 4 · ADRs: none
-  - [ ] 6.1 The setup guide's "Several leagues", the league profile's note, and the checks on the tools' descriptions,
+  - [x] 6.1 The setup guide's "Several leagues", the league profile's note, and the checks on the tools' descriptions,
     the prompt's budget, the dependencies and the plan's snapshot.
     - _Requirements: R6.1, R6.2, R6.3, R7.2_
     - _Test: **AT-8** `tests/acceptance/leagues/test_at8_docs.py`_
