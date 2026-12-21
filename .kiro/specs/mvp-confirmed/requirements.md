@@ -1,6 +1,6 @@
 # Requirements Document: `mvp-confirmed` (between Phase 3 and v1)
 
-Status: **Draft, 2026-12-21**, waiting for the owner's approval · Workflow: requirements-first · Depends on:
+Status: **Approved by the owner, 2026-12-21**, with all three recommendations · Workflow: requirements-first · Depends on:
 `mvp-collect` (the collector stores what changed), `mvp-store` (an answer reads its window) · Abbreviation: `cf` ·
 Research: the online collection log on 21 December 2026, by counts
 
@@ -86,6 +86,8 @@ the page stays the same.
 - **Dependencies:** `mvp-collect`'s collector (`web/collector.py`, its `_store`), `mvp-store`'s window.
 
 ## Decisions for the owner
+
+All three decided by the owner on 2026-12-21, as recommended ("Approve, as recommended").
 
 1. **Build it now?** Recommendation: yes, before the winter break. It's one comparison in the collector and its
    tests, and stops a gap of up to a day every time a page stays the same for two weeks.
