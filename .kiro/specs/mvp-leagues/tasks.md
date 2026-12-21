@@ -75,8 +75,8 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
 
 - [ ] 5. The friend's first league back
   - Branch: `feat/lg-5-restore` · Depends on: 2, 3, 4 · ADRs: none
-  - [ ] 5.1 `scripts/tools/restore_league.py`: a dry run by default, counts only; with `--write`, the second league
-    under its own key, the first one back under the friend's, the index with both names.
+  - [x] 5.1 `scripts/tools/restore_league.py`: a dry run by default, counts only; with `--write`, the league the logged
+    answers didn't use under its own key, the other under the friend's, the index with both names.
     - _Requirements: R5.3, R5.4_
     - _Test: `tests/unit/leagues/test_restore.py` (`moto`: both leagues afterwards, nothing deleted, a second run
       changes nothing)_
@@ -85,15 +85,18 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Requirements: R5.3, R7.1, R7.3_
     - _Test: **AT-7** both leagues online by counts, and a lineup from each, noted in the report_
 
-- [ ] 6. The guides, the report and the sign-off
-  - Branch: `docs/lg-6-report` · Depends on: 3, 4, 5 · ADRs: none
+- [ ] 6. The guides and the checks
+  - Branch: `docs/lg-6-guides` · Depends on: 3, 4 · ADRs: none
   - [ ] 6.1 The setup guide's "Several leagues", the league profile's note, and the checks on the tools' descriptions,
     the prompt's budget, the dependencies and the plan's snapshot.
     - _Requirements: R6.1, R6.2, R6.3, R7.2_
     - _Test: **AT-8** `tests/acceptance/leagues/test_at8_docs.py`_
-  - [ ] 6.2 The spec's report: what was built, the deploys in their order, the restore by counts, the answers compared.
+
+- [ ] 7. The report and the sign-off
+  - Branch: `docs/lg-7-report` · Depends on: 5, 6 · ADRs: none
+  - [ ] 7.1 The spec's report: what was built, the deploy, the restore by counts, the answers compared.
     - _Requirements: R7.1, R7.3_
     - _Test: **AT-9** the report_
-  - [ ] 6.3 **Owner:** sign the spec off.
+  - [ ] 7.2 **Owner:** sign the spec off.
     - _Requirements: all_
     - _Test: the report_
