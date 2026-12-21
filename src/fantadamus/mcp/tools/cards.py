@@ -19,6 +19,7 @@ from fantadamus.advice.cards import (
     card_for,
     overview_for,
 )
+from fantadamus.advice.leagues import NotChosen, named, which
 from fantadamus.league.squads import MINE
 
 
@@ -62,6 +63,8 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         "stood then (past_deadline): say so. Players are named once in players, and by "
         "player_id elsewhere. Pass team for a league-mate's squad; as_of replays an earlier "
         "time."
+        " With several leagues, pass league; without it, it returns 'league' with their names: ask "
+        "which."
     )
     def match_card(
         ctx: Context,
@@ -69,7 +72,11 @@ def register(server: MCPServer, app: App, user_of: UserOf) -> None:
         other_club: str | None = None,
         team: str = MINE,
         as_of: AwareDatetime | None = None,
+        league: str | None = None,
     ) -> CardResult:
-        return card_for(
-            app.advisor(user_of(ctx)), app.stores.squads, club, other_club, team=team, as_of=as_of
-        )
+        chosen = which(app.stores.leagues, user_of(ctx), league)
+        if isinstance(chosen, NotChosen):
+            return CardResult(status="league", message=chosen.message, leagues=chosen.leagues)
+        advisor = app.advisor(chosen.key)
+        card = card_for(advisor, app.stores.squads, club, other_club, team=team, as_of=as_of)
+        return named(card, chosen)

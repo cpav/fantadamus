@@ -27,6 +27,7 @@ from typing import Any, Literal
 from pydantic import BaseModel
 
 from fantadamus.advice.facts import noted
+from fantadamus.advice.optional import optional
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.core.roles import ROLE_WORDS
@@ -273,7 +274,7 @@ class Answer(BaseModel):
     players: list[PlayerAnswer]
 
 
-Status = Literal["setup", "choose", "refresh", "answer", "outlooks", "outlook"]
+Status = Literal["setup", "choose", "refresh", "answer", "outlooks", "outlook", "league"]
 
 
 class CompareResult(BaseModel):
@@ -283,6 +284,10 @@ class CompareResult(BaseModel):
     candidates: dict[str, list[KnownPlayer]] = {}
     refresh: list[RefreshItem] = []
     answer: Answer | None = None
+    league: str | None = optional()
+    """The league the answer is for, when the user has several (mvp-leagues R3.5)."""
+    leagues: list[str] | None = optional()
+    """With the status `league`: the user's leagues to choose from (R3.3)."""
 
 
 Growing = tuple[

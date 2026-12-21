@@ -85,6 +85,11 @@ def which(store: LeagueStore, player: str, named: str | None) -> Chosen | NotCho
     return Chosen(found.key, found.name, several=several)
 
 
+def named[M: BaseModel](result: M, chosen: Chosen) -> M:
+    """`result`, naming its league when the user has several (R3.5); otherwise as it was (R5.2)."""
+    return result if chosen.named is None else result.model_copy(update={"league": chosen.named})
+
+
 def _empty(key: str, rules: RulesStore, squads: SquadStore) -> bool:
     return rules.get(key) is None and squads.get(key, MINE) is None
 

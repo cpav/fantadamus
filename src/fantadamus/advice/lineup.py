@@ -29,6 +29,7 @@ from fantadamus.advice.advisor import (
     model_value,
 )
 from fantadamus.advice.facts import likeliest, noted
+from fantadamus.advice.optional import optional
 from fantadamus.contracts.league import FormulaRule, LineupRules
 from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
@@ -215,8 +216,12 @@ class Lineup(BaseModel):
 
 
 class LineupResult(BaseModel):
-    status: Literal["setup", "squad", "choose", "refused", "refresh", "lineup"]
+    status: Literal["setup", "squad", "choose", "refused", "refresh", "lineup", "league"]
     message: str
+    league: str | None = optional()
+    """The league the answer is for, when the user has several (mvp-leagues R3.5)."""
+    leagues: list[str] | None = optional()
+    """With the status `league`: the user's leagues to choose from (R3.3)."""
     setup: SetupStep | None = None
     unresolved: dict[str, list[KnownPlayer]] = {}
     """Names to start or leave out that could be several players of the squad."""

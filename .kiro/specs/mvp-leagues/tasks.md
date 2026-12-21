@@ -48,15 +48,15 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Requirements: R1.2_
     - _Test: `tests/unit/leagues/test_players.py`_
 
-- [ ] 3. Every answer is for one league
+- [x] 3. Every answer is for one league
   - Branch: `feat/lg-3-answers` · Depends on: 2 · ADRs: none
-  - [ ] 3.1 `compare_players`, `player_outlook`, `best_lineup`, `match_card` and `review_round` take `league`; with
+  - [x] 3.1 `compare_players`, `player_outlook`, `best_lineup`, `match_card` and `review_round` take `league`; with
     several leagues and none named, or a name the player doesn't have, they return `league` with the names and no
     number; a league-mate's team is looked for in the chosen league; the overview and `collect` don't change.
     - _Requirements: R3.1, R3.2, R3.3, R3.4, R3.6, R3.7_
     - _Test: **P3** `tests/property/leagues/test_which_answers.py`; **AT-3**
       `tests/acceptance/leagues/test_at3_one_league.py`_
-  - [ ] 3.2 With several active leagues each answer names its league; the new fields are left out when unset, so every
+  - [x] 3.2 With several active leagues each answer names its league; the new fields are left out when unset, so every
     answer of a player with one league is unchanged.
     - _Requirements: R3.5, R5.2_
     - _Test: **AT-6** `tests/acceptance/leagues/test_at6_unchanged.py`, and the answers tool on a copy of the owner's

@@ -29,6 +29,7 @@ from fantadamus.advice.advisor import (
 )
 from fantadamus.advice.facts import likeliest, noted
 from fantadamus.advice.lineup import SourceLine, source_lines, sources_of
+from fantadamus.advice.optional import optional
 from fantadamus.core.clubs import UnknownClubError
 from fantadamus.core.time import ROME
 from fantadamus.domains.cards import (
@@ -130,8 +131,12 @@ class OverviewResult(BaseModel):
 
 
 class CardResult(BaseModel):
-    status: Literal["card", "refused", "no_match", "refresh"]
+    status: Literal["card", "refused", "no_match", "refresh", "league"]
     message: str
+    league: str | None = optional()
+    """The league the answer is for, when the user has several (mvp-leagues R3.5)."""
+    leagues: list[str] | None = optional()
+    """With the status `league`: the user's leagues to choose from (R3.3)."""
     card: Card | None = None
     improve: list[RefreshItem] = []
     """What could make the card better: read with `read_page`, submit, and ask again."""
