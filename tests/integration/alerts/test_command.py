@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from fantadamus.advice import alerts as alert_check
 from fantadamus.advice.alerts import Checked
 from fantadamus.cli import __main__ as cli
 from fantadamus.cli.notify import CONFIG_VAR
@@ -34,12 +35,12 @@ def scheduled(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> dict[str, Any]
     monkeypatch.setenv(CONFIG_VAR, str(tmp_path / "private.toml"))
 
     def check(
-        advisor: Any, alerts: AlertLog, report: CollectReport, notify: Any, *, enabled: bool
+        advisor: Any, alerts: AlertLog, report: CollectReport, notify: Any, *, enabled: bool, **_: Any
     ) -> Checked:
         seen.update(user=advisor.user, report=report, enabled=enabled, alerts=alerts.root)
         return Checked("sent", "Alert sent: Start Costa instead of Bianchi.")
 
-    monkeypatch.setattr(cli, "check_alerts", check)
+    monkeypatch.setattr(alert_check, "check_alerts", check)  # each league's, as `check_player` calls it
     return seen
 
 
@@ -81,7 +82,7 @@ def test_an_error_in_the_check_isnt_the_runs(
     def broken(*_: Any, **__: Any) -> Checked:
         raise RuntimeError("the lake is locked")
 
-    monkeypatch.setattr(cli, "check_alerts", broken)
+    monkeypatch.setattr(alert_check, "check_alerts", broken)
     assert _collect(tmp_path) == 0
     assert "Alerts: the check failed (RuntimeError: the lake is locked)" in capsys.readouterr().out
 

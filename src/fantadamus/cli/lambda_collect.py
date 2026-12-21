@@ -21,7 +21,7 @@ from typing import Any
 from botocore.exceptions import ClientError
 
 from fantadamus.advice.advisor import load_reading_list
-from fantadamus.advice.alerts import Notify, check_alerts
+from fantadamus.advice.alerts import Notify, check_player
 from fantadamus.advice.app import Config, build_app
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import Clock, utc_now
@@ -150,9 +150,9 @@ def run(
         app = build_app(
             stores, settings, clock, transport=None, collector=None, pages=None, calibrating=False
         )
-        for user in _players(stores):
-            checked = check_alerts(app.advisor(user), stores.alerts, due, sns_notify(sns, topic, user))
-            alerts[user] = checked.message
+        for player in _players(stores):
+            notify = sns_notify(sns, topic, player)  # the player's address, whichever league (mvp-leagues C7)
+            alerts |= check_player(app.advisor, stores.leagues, player, stores.alerts, due, notify)
     return {
         "due": due.due if due is not None else [],
         "published": published,

@@ -62,16 +62,16 @@ Status: **Approved by the owner, 2026-12-21** ("go ahead and do all tasks and st
     - _Test: **AT-6** `tests/acceptance/leagues/test_at6_unchanged.py`, and the answers tool on a copy of the owner's
       home: every recorded answer equal_
 
-- [ ] 4. Reviews, records and alerts for each league
+- [x] 4. Reviews, records and alerts for each league
   - Branch: `feat/lg-4-reviews-alerts` · Depends on: 2 · ADRs: none
-  - [ ] 4.1 Reviews, season records and overrides by league key: a review reads its league's lineup and advice; each
+  - [x] 4.1 Reviews, season records and overrides by league key: a review reads its league's lineup and advice; each
     league's override counts once.
     - _Requirements: R4.1, R4.2, R4.5_
     - _Test: **AT-5** `tests/acceptance/leagues/test_at5_reviews.py`_
-  - [ ] 4.2 The alert check covers each active league of each player, isolates a failing one, and names the league in
+  - [x] 4.2 The alert check covers each active league of each player, isolates a failing one, and names the league in
     the e-mail when there are several; the Mac's `fantadamus alerts` the same.
     - _Requirements: R4.3, R4.4_
-    - _Test: **AT-4** `tests/integration/leagues/test_at4_alerts.py` (`moto`, SNS)_
+    - _Test: **AT-4** `tests/acceptance/leagues/test_at4_alerts.py`; `tests/unit/leagues/test_players.py`_
 
 - [ ] 5. The friend's first league back
   - Branch: `feat/lg-5-restore` · Depends on: 2, 3, 4 · ADRs: none

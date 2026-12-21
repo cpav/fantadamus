@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from fantadamus.advice.advisor import DEFAULT_READING_LIST, load_reading_list
-from fantadamus.advice.alerts import check_alerts
+from fantadamus.advice.alerts import check_player
 from fantadamus.advice.app import Config, build_app
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.cli.notify import alerts_enabled, notify
@@ -219,12 +219,15 @@ def _check(args: argparse.Namespace, report: CollectReport, stores: Stores) -> N
             load_collector(Path(args.reading_list)),
         )
         # Offline, and without scoring a round first: the run before it just did (mvp-alerts C7).
-        advisor = build_app(stores, config, utc_now, transport=None, calibrating=False).advisor(args.user)
-        checked = check_alerts(advisor, stores.alerts, report, notify, enabled=enabled)
+        app = build_app(stores, config, utc_now, transport=None, calibrating=False)
+        checked = check_player(
+            app.advisor, stores.leagues, args.user, stores.alerts, report, notify, enabled=enabled
+        )
     except Exception as error:  # the run's facts are stored whatever happens here
         print(f"Alerts: the check failed ({type(error).__name__}: {error})")
         return
-    print(f"Alerts: {checked.message}")
+    for key, message in checked.items():  # a league by its key, never its name, when there are several
+        print(f"Alerts: {message}" if len(checked) == 1 else f"Alerts ({key}): {message}")
 
 
 def _alert_log(args: argparse.Namespace) -> int:
