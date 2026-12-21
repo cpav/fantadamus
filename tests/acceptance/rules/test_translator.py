@@ -25,7 +25,8 @@ def _ready(name: str) -> FormulaRule:
 
 
 async def _save(here: Any, **changes: Any) -> dict[str, Any]:
-    result = await here.client.call_tool("set_league_rules", {"rules": classic_with(**changes)})
+    rules = classic_with(**changes)
+    result = await here.client.call_tool("set_league_rules", {"rules": rules, "same_league": True})
     assert not result.is_error, result
     saved: dict[str, Any] | None = result.structured_content
     assert saved is not None

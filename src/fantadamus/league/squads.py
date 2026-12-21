@@ -64,16 +64,27 @@ class SquadStore:
         return self._read(user).teams.get(_team_key(team))
 
     def set(self, user: str, team: str, players: Sequence[SquadPlayer], *, at: dt.datetime) -> StoredSquad:
-        """Store the team's squad, replacing the one it had; the user's other squads stay."""
+        """Store the team's squad, replacing the one it had; the user's other squads stay. The file an own
+        squad replaces is kept under that squad's time."""
         stored = StoredSquad(team=team, saved_at=at, players=list(players))
+        key = _team_key(team)
 
         def change(text: str | None) -> str:
             squads = _Squads() if text is None else _Squads.model_validate_json(text)
-            squads.teams[_team_key(team)] = stored
+            replaced = squads.teams.get(MINE) if key == MINE else None
+            if text is not None and replaced is not None:  # kept, as replaced rules are (mvp-leagues R2.3)
+                self.files.write(f"{user}-squads.{replaced.saved_at:%Y%m%dT%H%M%S%fZ}.json", text)
+            squads.teams[key] = stored
             return squads.model_dump_json(indent=2) + "\n"
 
         update(self.files, user_file(user, "-squads.json"), change)  # another writer's change kept (R3.2)
         return stored
+
+
+def shared(stored: StoredSquad, players: Sequence[SquadPlayer]) -> int:
+    """How many of `players` the stored squad has (mvp-leagues R2.2)."""
+    held = {player.player_id for player in stored.players}
+    return sum(player.player_id in held for player in players)
 
 
 class SquadMatch(BaseModel):

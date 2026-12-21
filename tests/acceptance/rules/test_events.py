@@ -146,7 +146,9 @@ async def test_at3_through_the_tools(tmp_path: Path) -> None:
         before = await _outlook(here, "Alfa Due")
         before_midfielder = await _outlook(here, "Alfa Sei")
     async with a_round(tmp_path / "rows") as here:
-        result = await here.client.call_tool("set_league_rules", {"rules": defenders_too})
+        result = await here.client.call_tool(
+            "set_league_rules", {"rules": defenders_too, "same_league": True}
+        )
         assert not result.is_error, result
         after = await _outlook(here, "Alfa Due")
         after_midfielder = await _outlook(here, "Alfa Sei")

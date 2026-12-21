@@ -76,7 +76,7 @@ name the league (R3.5).
 replaced own squad is kept as `<key>-squads.<time>.json`, as replaced rules are (R2.3). Each result says which league it
 saved to (R2.4).
 
-**Shipped first, alone (R7.1).** Before leagues exist, `which_league` says that Fantadamus can't keep a second league
+**Merged first (R7.1).** Before leagues exist, `which_league` says that Fantadamus can't keep a second league
 yet, and that `same_league=true` replaces the one it has. That stops the loss while the rest is built.
 
 ### C4. The `leagues` tool (`mcp/tools/leagues.py`, new; R1.3, R1.4)
@@ -175,11 +175,11 @@ five per player instead of one: seconds in a run that has five minutes.
 
 ## Build order (input to tasks.md)
 
-1. The guard (C3's table without leagues), deployed alone (R7.1).
+1. The guard (C3's table without leagues), merged first (R7.1); the slice is deployed once, at its end.
 2. Leagues: the index, `which`, the `leagues` tool, saving to a named league (C1, C2, C4, C3 with leagues).
 3. Every answer for one league (C5).
 4. Reviews, records and alerts per league (C6, C7).
-5. The friend's first league back (C8), after 2 to 4 are deployed.
+5. The friend's first league back (C8), after the slice is deployed.
 6. The guides, the report and the sign-off (C9).
 
 ## Open points

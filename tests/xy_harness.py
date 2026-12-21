@@ -285,7 +285,10 @@ def classic_with(**changes: Any) -> dict[str, Any]:
 
 
 async def set_classic(client: Client, **changes: object) -> None:
-    result = await client.call_tool("set_league_rules", {"rules": classic_with(**changes)})
+    """Classic's rules, with `changes`, as a change to the user's one league."""
+    result = await client.call_tool(
+        "set_league_rules", {"rules": classic_with(**changes), "same_league": True}
+    )
     assert not result.is_error, result
 
 

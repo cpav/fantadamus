@@ -11,17 +11,18 @@ from pydantic import BaseModel
 
 from fantadamus.advice.advisor import Advisor, RefreshItem
 from fantadamus.contracts.types import Role
+from fantadamus.core.names import name_key
 from fantadamus.core.roles import ROLES
 from fantadamus.domains.facts import latest_by
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.players.resolve import KnownPlayer
 from fantadamus.domains.season.gold import known_players
 from fantadamus.domains.season.silver import PlayerSeasonRow, read_player_seasons
-from fantadamus.league.squads import SquadPlayer, SquadStore, cannot_field, match_squad
+from fantadamus.league.squads import MINE, SquadPlayer, SquadStore, cannot_field, match_squad, shared
 
 
 class SquadResult(BaseModel):
-    status: Literal["stored", "choose", "refresh"]
+    status: Literal["stored", "choose", "refresh", "which_league"]
     message: str
     team: str
     by_role: dict[Role, list[SquadPlayer]] = {}
@@ -36,7 +37,9 @@ def _seasons(advisor: Advisor, now: dt.datetime) -> list[PlayerSeasonRow]:
     return read_player_seasons(advisor.lake, now - FACTS_WINDOW, now)
 
 
-def store_squad(advisor: Advisor, store: SquadStore, players: Sequence[str], team: str) -> SquadResult:
+def store_squad(
+    advisor: Advisor, store: SquadStore, players: Sequence[str], team: str, *, same_league: bool = False
+) -> SquadResult:
     """Store the squad if every name finds its one player; otherwise store nothing and say which didn't."""
     now = advisor.clock().astimezone(dt.UTC)
     rows = _seasons(advisor, now)
@@ -67,9 +70,36 @@ def store_squad(advisor: Advisor, store: SquadStore, players: Sequence[str], tea
         )
         for player in match.players
     ]
-    stored = store.set(advisor.user, team, squad, at=now)
     rules = advisor.rules.get(advisor.user)
     formations = (rules.rules.lineup.formations or []) if rules and rules.rules.lineup else []
+    return save_squad(
+        store, advisor.user, team, squad, same_league=same_league, at=now, formations=formations
+    )
+
+
+def save_squad(
+    store: SquadStore,
+    user: str,
+    team: str,
+    squad: Sequence[SquadPlayer],
+    *,
+    same_league: bool,
+    at: dt.datetime,
+    formations: Sequence[str] = (),
+) -> SquadResult:
+    """Store the squad, unless it's the user's own and shares fewer than half its players with the one stored,
+    and the user hasn't said it's the same team (mvp-leagues R2.2)."""
+    held = store.get(user, MINE) if name_key(team) == MINE else None
+    common = shared(held, squad) if held is not None else len(squad)
+    if not same_league and 2 * common < len(squad):
+        message = (
+            f"Nothing was stored: this squad shares {common} of its {len(squad)} players with the user's "
+            "squad stored. If it's the same team, rebuilt, call set_squad again with same_league=true. "
+            "Fantadamus keeps one league per user for now: saving another league's team would replace this "
+            "one, so tell the user and store nothing."
+        )
+        return SquadResult(status="which_league", message=message, team=team)
+    stored = store.set(user, team, squad, at=at)
     by_role = {role: [player for player in squad if player.role == role] for role in ROLES}
     return SquadResult(
         status="stored",
