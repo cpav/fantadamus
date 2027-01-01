@@ -45,7 +45,7 @@ only in the bucket's earlier versions, which it deletes after 30 days.
 | AT-1 two leagues kept apart, renamed, set aside, brought back; a sixth refused; another player's same name apart | Pass |
 | AT-2 the friend's case on synthetic data: nothing stored, the league asked for; a transfer stored | Pass |
 | AT-3 every league-dependent tool asks, then answers under each league's rules; the overview never asks | Pass |
-| AT-4 one alert, naming the league whose call changed; a failing league leaves the other checked | Pass |
+| AT-4 one alert, naming the league whose call changed; a failing league leaves the other checked | Pass, but the failure wasn't logged, as R4.4 asks: found 2027-01-01, fixed in `mvp-online` task 11 |
 | AT-5 reviews, records and overrides per league | Pass |
 | AT-6 one league's answers unchanged; and on a copy of the owner's Mac home, main before the slice against the slice | Pass: 131 of 131 answers identical |
 | AT-7 online, the friend's two leagues by counts, and a lineup from each | Pass (below) |

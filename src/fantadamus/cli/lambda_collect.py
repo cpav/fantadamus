@@ -12,6 +12,7 @@ is requested from AWS (R5.1)."""
 
 from __future__ import annotations
 
+import json
 import os
 import time
 from collections.abc import Callable, Mapping
@@ -21,7 +22,7 @@ from typing import Any
 from botocore.exceptions import ClientError
 
 from fantadamus.advice.advisor import load_reading_list
-from fantadamus.advice.alerts import Notify, check_player
+from fantadamus.advice.alerts import Notify, check_player, recent_news
 from fantadamus.advice.app import Config, build_app
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.core.clock import Clock, utc_now
@@ -145,14 +146,17 @@ def run(
     published = copy.publish(clock())
     alerts: dict[str, str] = {}
     topic = env.get("FANTADAMUS_ALERTS_TOPIC")
-    if due is not None and topic and sns is not None:
+    if topic and sns is not None and recent_news(stores.lake, clock()):
         settings = Config(approved, clubs, load_reading_list(reading), config)
         app = build_app(
             stores, settings, clock, transport=None, collector=None, pages=None, calibrating=False
         )
         for player in _players(stores):
             notify = sns_notify(sns, topic, player)  # the player's address, whichever league (mvp-leagues C7)
-            alerts |= check_player(app.advisor, stores.leagues, player, stores.alerts, due, notify)
+            alerts |= check_player(
+                app.advisor, stores.leagues, player, stores.alerts, due, notify, recent=True
+            )
+        print(json.dumps({"alerts": alerts}))  # the run's log: each check's result, a failure's too
     return {
         "due": due.due if due is not None else [],
         "published": published,

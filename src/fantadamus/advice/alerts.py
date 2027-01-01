@@ -9,7 +9,7 @@ from __future__ import annotations
 import datetime as dt
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from typing import Literal
+from typing import Any, Literal
 
 from fantadamus.advice.advisor import Advisor, PlayerFacts
 from fantadamus.advice.lineup import Lineup, replayed_lineup, squad_at
@@ -17,22 +17,25 @@ from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
 from fantadamus.domains.alerts import Alert, Call, Latest, call_of, call_of_advice, decide, newest
 from fantadamus.domains.availability.silver import INJURIES, OFFICIAL_LINEUPS, OUTLET_VIEWS, SUSPENSIONS
-from fantadamus.domains.facts import read_silver
+from fantadamus.domains.facts import Domain, read_silver
 from fantadamus.domains.fixtures.gold import deadline, next_round
 from fantadamus.domains.fixtures.silver import FIXTURES
 from fantadamus.domains.freshness import FACTS_WINDOW
 from fantadamus.domains.review import last_advice
 from fantadamus.engine.constants import ALERT_WINDOW_HOURS, SIMULATIONS
 from fantadamus.lake.alert_log import AlertLine, AlertLog
+from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.league.leagues import LeagueStore
 from fantadamus.league.squads import MINE
 from fantadamus.web.collector import CollectReport
 
-ALERT_TABLES = frozenset(
-    domain.table.name for domain in (OFFICIAL_LINEUPS, OUTLET_VIEWS, INJURIES, SUSPENSIONS)
-)
+_NEWS: tuple[Domain[Any, Any], ...] = (OFFICIAL_LINEUPS, OUTLET_VIEWS, INJURIES, SUSPENSIONS)
+ALERT_TABLES = frozenset(domain.table.name for domain in _NEWS)
 """What a run must store for a check: lineups, official or probable, and the injured and suspended pages
 (decision 1 of the requirements)."""
+NEWS_LOOK_BACK = dt.timedelta(minutes=30)
+"""How far back a scheduled run online looks for news any run stored: two runs of its 15 minutes, so that one
+missed or failed loses nothing (mvp-online R6.3)."""
 
 Notify = Callable[[str, str, str], str | None]
 """Shows a notification from its title, subtitle and text: None once shown, else why it couldn't be."""
@@ -62,6 +65,12 @@ def stored_news(report: CollectReport | None) -> bool:
     return report is not None and any(
         count for page in report.pages for table, count in page.stored.items() if table in ALERT_TABLES
     )
+
+
+def recent_news(lake: LakeStore, now: dt.datetime) -> bool:
+    """Whether a lineup, an injury or a ban was stored in the last `NEWS_LOOK_BACK`, whichever run read it:
+    the schedule's own or one an answer asked for (mvp-online R6.3)."""
+    return any(read_silver(lake, domain, now - NEWS_LOOK_BACK, now) for domain in _NEWS)
 
 
 def _latest(side: PlayerFacts) -> Latest:
@@ -103,13 +112,14 @@ def check_alerts(
     enabled: bool = True,
     rounds: int = SIMULATIONS,
     league: str | None = None,
+    recent: bool = False,
 ) -> Checked:
     """After a scheduled run: the user's call worked out again on the facts now, and one notification if it
     changed from the one they last saw (R1 to R3). `league` is named in its title, for a user with several
-    (mvp-leagues R4.3)."""
+    (mvp-leagues R4.3). `recent` says another run stored news just before (`recent_news`)."""
     if not enabled:
         return Checked("off", "Alerts are switched off in the private configuration.")
-    if not stored_news(report):
+    if not (recent or stored_news(report)):
         return Checked("nothing new", "No new lineup, injury or ban was stored: nothing to check.")
     now = advisor.clock().astimezone(dt.UTC)
     fixtures = read_silver(advisor.lake, FIXTURES, now - FACTS_WINDOW, now)
@@ -190,6 +200,7 @@ def check_player(
     *,
     enabled: bool = True,
     rounds: int = SIMULATIONS,
+    recent: bool = False,
 ) -> dict[str, str]:
     """Each of `player`'s active leagues checked as `check_alerts` checks one, by league key: one notification
     for each league whose call changed, naming it when they have several. A league whose check fails is
@@ -207,6 +218,7 @@ def check_player(
                 enabled=enabled,
                 rounds=rounds,
                 league=league.name if several else None,
+                recent=recent,
             )
         except Exception as error:  # one league's failure never stops the others' checks (R4.4)
             checked[league.key] = f"the check failed ({type(error).__name__}: {error})"

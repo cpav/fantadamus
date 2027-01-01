@@ -80,6 +80,7 @@ def check(
     user: str = "user-1",
     enabled: bool = True,
     rounds: int = 500,
+    recent: bool = False,
 ) -> Checked:
     stores = dataclasses.replace(
         harness_stores(here.store),
@@ -88,7 +89,7 @@ def check(
     )
     app = harness_app(stores, here.clock, collect_log=here.collect_log, calibrating=False)
     advisor = app.advisor(user)
-    return check_alerts(advisor, alerts(here), report, shown, enabled=enabled, rounds=rounds)
+    return check_alerts(advisor, alerts(here), report, shown, enabled=enabled, rounds=rounds, recent=recent)
 
 
 def alerts(here: Round) -> AlertLog:

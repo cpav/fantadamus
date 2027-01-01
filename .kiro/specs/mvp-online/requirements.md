@@ -146,6 +146,8 @@ asked about.
   call, THE SYSTEM SHALL send it to that player by e-mail through SNS. The address SHALL come from private
   configuration, and the alert log SHALL record the sending once.
 - **R6.2** THE owner's Mac notification SHALL keep working while the schedule runs there.
+- **R6.3** *(added 2027-01-01, the owner: "Yes, fix both")* WHEN a read that an answer asked for stores a lineup, an
+  injury or a ban THE SYSTEM SHALL check it for alerts at the next scheduled run, as it checks the schedule's own.
 
 ### Requirement 7: The deploy gate and the smoke test
 
