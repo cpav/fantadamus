@@ -70,8 +70,9 @@ usual way in. How often one has been lost isn't known.
 
 **User Story:** As a player, I want to be told when a fact wasn't stored, so that my Claude can submit it again.
 
-- **R2.1** WHILE the collector is busy, a submission SHALL wait for it, up to 40 seconds *(start)*, inside the
-  endpoint's 60.
+- **R2.1** WHILE the collector is busy, a submission SHALL wait for it, up to 30 seconds *(start)*, inside the
+  endpoint's 60. *Changed while building:* 40 seconds when approved; measured, a cold start of the endpoint and
+  the store after the wait left no room for it (design, "The time budget").
 - **R2.2** IF the collector is still busy then, or the store fails, THEN the submit tool SHALL say that the fact wasn't
   stored and that Claude should submit it again in a minute. It SHALL never report a fact stored that isn't.
 - **R2.3** WHEN the same submission arrives twice online (the same page, time read and facts), THE SYSTEM SHALL store
@@ -132,7 +133,7 @@ it.
     be built.
 - **How often the collector is busy:** the run measured on 1 January, with its alert checks, took 30 seconds. One
   such run every 15 minutes is about 3% of the time. A run may take up to 5 minutes, and then R2.2 applies. The design
-  confirms the 40 seconds from the collector's log.
+  sets the wait from what it measures.
 - **The scheduled run (R2.5):** the schedule invokes the collector asynchronously, and AWS keeps a refused event and
   tries it again for up to 6 hours. An answer's read already relies on this.
 - **Cost:** each submission is one short run of the collector, within the free tier.
@@ -161,6 +162,7 @@ second changed, to be built now and deployed before round 17's deadline.
    - **Alternative: leave it in an inbox on S3,** which the next run stores. Nobody waits, but the fact counts only
      after that run, up to 15 minutes later, so the player's next question gets the same refresh plan back. It's also
      a second way into the lake to build and test.
+   - *As built:* 30 seconds, as R2.1 says, because 40 didn't fit in the endpoint's minute.
 2. **When is it built and deployed?**
    - **Recommendation: build it now, and deploy it between rounds 17 and 18,** after round 17's last match and more than
      a day before round 18's deadline, when its alerts start. Nothing online changes before round 17.

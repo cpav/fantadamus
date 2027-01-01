@@ -173,7 +173,7 @@ stored read is a week old; requirements, design and tasks approved by the owner 
 deployed and signed off the same day, with its online check due at the European fixtures page's next weekly read.
 Found on 2027-01-01, while fixing the alerts: online, a fact a player's Claude submits stayed in one container and never
 reached the home. `mvp-submissions` hands it to the collector, which stores it for both players; requirements approved by
-the owner on 2027-01-01, to be built and deployed before round 17's deadline the next day.
+the owner on 2027-01-01, to be built and deployed before round 17's deadline the next day; built the same day.
 
 Trades, auctions and market valuation stay out of scope.
 

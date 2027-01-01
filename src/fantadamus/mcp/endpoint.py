@@ -47,10 +47,10 @@ from fantadamus.web.collector import Collector, CollectReport, load_collector
 from fantadamus.web.fetch import Fetcher
 from fantadamus.web.sites import ROOT, load_allowed_hosts, sites
 
-BUSY_WAIT = 40.0
+BUSY_WAIT = 30.0
 """Seconds a submission waits for a collector in the middle of a run (mvp-submissions R2.1)."""
-HAND_OVER_LIMIT = 50.0
-"""Seconds a hand-over may take in all, inside the endpoint's 60."""
+HAND_OVER_LIMIT = 40.0
+"""Seconds a hand-over may take in all: inside the endpoint's 60, a cold start of its own included."""
 PAUSE = 1.0
 """Seconds between two tries of a busy collector."""
 BUSY = "Fantadamus is busy and didn't store this. Submit it again in a minute."

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 import threading
 from typing import Any
 
@@ -11,6 +12,7 @@ import pytest
 from fantadamus.advice.submissions import NotStoredError, Submitted
 from fantadamus.mcp import endpoint
 from fantadamus.mcp.endpoint import HandOver
+from fantadamus.web.sites import ROOT
 from tests.collect_harness import FakeTime
 from tests.submissions_harness import client_error, injury
 
@@ -45,7 +47,15 @@ def test_it_waits_as_long_as_it_says_and_no_longer() -> None:
 
 
 def test_the_limits_fit_in_the_endpoints_minute() -> None:
-    assert endpoint.BUSY_WAIT < endpoint.HAND_OVER_LIMIT < 60
+    """Around what the design measured: a cold endpoint first; then a store after the longest wait, by a
+    container that is warm, since it was busy; or one at once, by a cold collector."""
+    cold_endpoint, warm_store, cold_store = 16, 6, 14
+    stack = (ROOT / "infra" / "stack" / "functions.tf").read_text(encoding="utf-8")
+    function = stack.split('resource "aws_lambda_function" "mcp"')[1].split("\n}\n")[0]
+    timeout = re.search(r"^ +timeout += (\d+)$", function, re.MULTILINE)
+    assert timeout is not None
+    assert cold_endpoint + endpoint.HAND_OVER_LIMIT < int(timeout[1])
+    assert max(endpoint.BUSY_WAIT + endpoint.PAUSE + warm_store, cold_store) < endpoint.HAND_OVER_LIMIT
 
 
 @pytest.mark.parametrize(
