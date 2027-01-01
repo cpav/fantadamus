@@ -27,6 +27,10 @@ FETCHERS = 32
 one at a time took longer than the endpoint's 60 seconds (2026-12-15)."""
 S3_POOL = Config(max_pool_connections=FETCHERS)
 """The S3 clients' settings: a connection for each fetch, where boto3 keeps 10 by default."""
+REFRESH_TRIES = 5
+"""How often a refresh lists the lake again when the collector publishes meanwhile."""
+_REPLACED = frozenset({"NoSuchKey", "404", "PreconditionFailed", "412"})
+"""What S3 says of an object that is no longer as it was listed: gone, or another version."""
 STATE = ".copy.json"
 """Beside the copy: the marker it was made at, and each object's ETag."""
 
@@ -75,26 +79,52 @@ class LakeCopy:
             self._state = json.loads((self.local / STATE).read_text(encoding="utf-8"))
         return self._state
 
-    def _fetch(self, relative: str) -> None:
-        """One object into the copy, whole or not at all."""
+    def _fetch(self, relative: str, etag: str) -> None:
+        """One object into the copy, whole or not at all, and only as it was listed."""
         target = self.local / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        body: bytes = self.client.get_object(Bucket=self.bucket, Key=self._key(relative))["Body"].read()
+        found = self.client.get_object(Bucket=self.bucket, Key=self._key(relative), IfMatch=etag)
+        body: bytes = found["Body"].read()
         temporary = target.with_name(f".{target.name}.part")
         temporary.write_bytes(body)
         temporary.replace(target)
 
-    def refresh(self) -> bool:
-        """Bring the copy up to date if the collector has written since; whether anything was copied."""
-        state = self._load_state()
-        marker = self._marker()
-        if marker is not None and state.get("marker") == marker:
-            return False
-        objects = self._objects()
-        had: dict[str, str] = state.get("etags", {})
+    def _fetch_all(self, objects: dict[str, str], had: dict[str, str]) -> ClientError | None:
+        """The objects the copy doesn't have as listed, each noted in `had` once fetched; the error of one
+        replaced since the listing, if any was."""
+
+        def fetch(relative: str) -> ClientError | None:
+            try:
+                self._fetch(relative, objects[relative])
+            except ClientError as error:
+                if error.response["Error"]["Code"] not in _REPLACED:
+                    raise
+                return error
+            had[relative] = objects[relative]
+            return None
+
         changed = [relative for relative, etag in objects.items() if had.get(relative) != etag]
         with ThreadPoolExecutor(max_workers=FETCHERS) as pool:
-            list(pool.map(self._fetch, changed))  # list: a failed fetch raises here
+            return next((error for error in list(pool.map(fetch, changed)) if error is not None), None)
+
+    def refresh(self) -> bool:
+        """Bring the copy up to date if the collector has written since; whether anything was copied. When the
+        collector publishes meanwhile, the lake is listed again, and what was already fetched is kept
+        (mvp-submissions design C4)."""
+        state = self._load_state()
+        before: dict[str, str] = dict(state.get("etags", {}))
+        had = dict(before)
+        for left in reversed(range(REFRESH_TRIES)):
+            marker = self._marker()
+            if marker is not None and state.get("marker") == marker:
+                return False
+            objects = self._objects()
+            replaced = self._fetch_all(objects, had)
+            if replaced is None:
+                break
+            if not left:
+                raise replaced
+        changed = had != before
         gone = [relative for relative in had if relative not in objects]
         for relative in gone:
             (self.local / relative).unlink(missing_ok=True)
@@ -103,9 +133,11 @@ class LakeCopy:
         (self.local / STATE).write_text(json.dumps(self._state), encoding="utf-8")
         return bool(changed or gone)
 
-    def publish(self, at: dt.datetime) -> int:
+    def publish(self, at: dt.datetime, *, always_mark: bool = False) -> int:
         """Upload what changed in the copy since it was refreshed, remove what was deleted, and move the
-        marker: the collector's last step after a run (design C5). How many files went up."""
+        marker: the collector's last step after a run (design C5). How many files went up. With `always_mark`
+        the marker moves even when nothing changed: an earlier publish may have stopped just before it
+        (mvp-submissions design C3)."""
         self.local.mkdir(parents=True, exist_ok=True)  # an empty lake has no folder yet
         state = self._load_state()
         had: dict[str, str] = dict(state.get("etags", {}))
@@ -123,7 +155,7 @@ class LakeCopy:
         gone = had.keys() - now.keys()
         for relative in gone:
             self.client.delete_object(Bucket=self.bucket, Key=self._key(relative))
-        if not sent and not gone and state.get("marker") is not None:
+        if not sent and not gone and state.get("marker") is not None and not always_mark:
             return 0  # nothing written: the marker stays, and no reader copies anything
         previous = json.loads(self._marker() or '{"written": 0}')
         marker = json.dumps({"written": int(previous.get("written", 0)) + 1, "at": at.isoformat()})

@@ -16,7 +16,13 @@ from fantadamus.advice.lineup import Lineup, replayed_lineup, squad_at
 from fantadamus.contracts.types import Role
 from fantadamus.core.names import name_key
 from fantadamus.domains.alerts import Alert, Call, Latest, call_of, call_of_advice, decide, newest
-from fantadamus.domains.availability.silver import INJURIES, OFFICIAL_LINEUPS, OUTLET_VIEWS, SUSPENSIONS
+from fantadamus.domains.availability.silver import (
+    INJURIES,
+    LINEUP_VIEWS,
+    OFFICIAL_LINEUPS,
+    OUTLET_VIEWS,
+    SUSPENSIONS,
+)
 from fantadamus.domains.facts import Domain, read_silver
 from fantadamus.domains.fixtures.gold import deadline, next_round
 from fantadamus.domains.fixtures.silver import FIXTURES
@@ -29,7 +35,13 @@ from fantadamus.league.leagues import LeagueStore
 from fantadamus.league.squads import MINE
 from fantadamus.web.collector import CollectReport
 
-_NEWS: tuple[Domain[Any, Any], ...] = (OFFICIAL_LINEUPS, OUTLET_VIEWS, INJURIES, SUSPENSIONS)
+_NEWS: tuple[Domain[Any, Any], ...] = (
+    OFFICIAL_LINEUPS,
+    OUTLET_VIEWS,
+    LINEUP_VIEWS,
+    INJURIES,
+    SUSPENSIONS,
+)
 ALERT_TABLES = frozenset(domain.table.name for domain in _NEWS)
 """What a run must store for a check: lineups, official or probable, and the injured and suspended pages
 (decision 1 of the requirements)."""
@@ -68,9 +80,10 @@ def stored_news(report: CollectReport | None) -> bool:
 
 
 def recent_news(lake: LakeStore, now: dt.datetime) -> bool:
-    """Whether a lineup, an injury or a ban was stored in the last `NEWS_LOOK_BACK`, whichever run read it:
-    the schedule's own or one an answer asked for (mvp-online R6.3)."""
-    return any(read_silver(lake, domain, now - NEWS_LOOK_BACK, now) for domain in _NEWS)
+    """Whether a lineup, an injury or a ban was stored in the last `NEWS_LOOK_BACK`, whoever read it: the
+    schedule's own run, one an answer asked for (mvp-online R6.3), or a player's Claude, whose page may have
+    been read a while before it was submitted (mvp-submissions R3)."""
+    return any(lake.received(domain.source, now - NEWS_LOOK_BACK, now) for domain in _NEWS)
 
 
 def _latest(side: PlayerFacts) -> Latest:

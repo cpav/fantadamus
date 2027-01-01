@@ -207,6 +207,46 @@ def submit[P: Contract](
     return Receipt(bronze_id=bronze_id, rows=len(rows))
 
 
+def submit_once[P: Contract](
+    store: LakeStore,
+    domain: Domain[P, Any],
+    payload: P,
+    *,
+    source_url: str,
+    captured_at: dt.datetime,
+    published_at: dt.datetime | None,
+    allowed_hosts: Iterable[str],
+    clock: Clock,
+    submitted_by: str,
+    clubs: Clubs,
+) -> Receipt:
+    """`submit`, unless the same facts, read from the same page at the same time, are stored already: then the
+    receipt they got, and nothing new (mvp-submissions R2.3). Their rows are written again if a publish that
+    stopped part-way left them out of silver. Only for the lake's one writer: it looks before it locks."""
+    content = payload_hash(payload)
+    for record in store.bronze_with(domain.source, content):
+        source = _provenance(record.envelope)
+        if (source.source_url, source.captured_at) != (source_url, captured_at):
+            continue
+        rows = domain.to_rows(payload, clubs, source)
+        at, same = source.captured_at, {"content_sha256": [content], "source_url": [source_url]}
+        if rows and not read_silver(store, domain, at, at, equals=same):
+            rebuild(store, domain, clubs)
+        return Receipt(bronze_id=record.bronze_id, rows=len(rows))
+    return submit(
+        store,
+        domain,
+        payload,
+        source_url=source_url,
+        captured_at=captured_at,
+        published_at=published_at,
+        allowed_hosts=allowed_hosts,
+        clock=clock,
+        submitted_by=submitted_by,
+        clubs=clubs,
+    )
+
+
 @dataclass(frozen=True)
 class Submission[P: Contract]:
     """One payload read from a page, with the page's own time for it when it shows one."""

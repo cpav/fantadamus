@@ -133,6 +133,11 @@ BRONZE = Table(
 _BRONZE_INSERT = "INSERT INTO bronze VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
 
+def _received(at: dt.datetime) -> str:
+    """How a bronze file's name starts: when its record was received, in UTC, so that names sort by it."""
+    return f"{at.astimezone(dt.UTC):%Y%m%dT%H%M%S%fZ}"
+
+
 @dataclass(frozen=True)
 class BronzeRecord:
     """One bronze file: its ID (the file name without `.parquet`) and its validated envelope."""
@@ -296,7 +301,7 @@ class LakeStore:
         """Write the envelope to a new bronze file and return its ID. Existing files are never touched."""
         directory = self.root / "bronze" / envelope.source
         directory.mkdir(parents=True, exist_ok=True)
-        stem = f"{envelope.received_at:%Y%m%dT%H%M%S%fZ}-{envelope.content_sha256[:12]}"
+        stem = f"{_received(envelope.received_at)}-{envelope.content_sha256[:12]}"
         row = (
             envelope.source,
             envelope.source_url,
@@ -326,7 +331,20 @@ class LakeStore:
     def iter_bronze(self, source: str) -> Iterator[BronzeRecord]:
         """Every bronze record of a source, oldest file name first, re-validated against the envelope, read
         `BRONZE_BATCH` files at a time."""
-        files = self.bronze_files(source)
+        yield from self._records(self.bronze_files(source))
+
+    def bronze_with(self, source: str, content_sha256: str) -> list[BronzeRecord]:
+        """A source's records with this content hash, oldest first; only their own files are read."""
+        named = [path for path in self.bronze_files(source) if f"-{content_sha256[:12]}" in path.stem]
+        return [found for found in self._records(named) if found.envelope.content_sha256 == content_sha256]
+
+    def received(self, source: str, since: dt.datetime, until: dt.datetime) -> list[str]:
+        """The IDs of a source's records received from `since` to `until`, both included, by their names."""
+        first, last = _received(since), _received(until)
+        names = (path.stem for path in self.bronze_files(source))
+        return [name for name in names if first <= name[: len(first)] <= last]
+
+    def _records(self, files: Sequence[Path]) -> Iterator[BronzeRecord]:
         for start in range(0, len(files), BRONZE_BATCH):
             for row in _read_parquet(files[start : start + BRONZE_BATCH]):
                 fields = {name: value for name, value in row.items() if name != "filename"}
