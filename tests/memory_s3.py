@@ -12,6 +12,9 @@ from typing import Any
 
 from botocore.exceptions import ClientError
 
+PAGE = 1_000
+"""How many objects S3 lists in one answer."""
+
 
 def _error(code: str, call: str) -> ClientError:
     return ClientError({"Error": {"Code": code, "Message": code}}, call)
@@ -56,10 +59,11 @@ class MemoryS3:
         return self
 
     def paginate(self, **asked: Any) -> Iterator[dict[str, Any]]:
-        """One page, as fewer than 1,000 objects give; no `Contents` when there are none."""
+        """The objects, `PAGE` at a time; no `Contents` when there are none."""
         prefix, delimiter = asked["Prefix"], asked.get("Delimiter")
         keys = sorted(key for key in self.objects if key.startswith(prefix))
         if delimiter:
             keys = [key for key in keys if delimiter not in key[len(prefix) :]]
         listed = [{"Key": key, "ETag": _etag(self.objects[key])} for key in keys]
-        yield {"Contents": listed} if listed else {}
+        for start in range(0, max(len(listed), 1), PAGE):
+            yield {"Contents": listed[start : start + PAGE]} if listed else {}

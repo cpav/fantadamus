@@ -103,6 +103,12 @@ The endpoint's half is cured by `mvp-online` task 13, the same night: it no long
 Its start takes 3.3 seconds on the owner's Mac, 2.8 of them loading Python code, and 3.5 on AWS, in the
 first start after the deploy. That's well inside Lambda's 10 seconds, so it takes nothing from the request.
 
+The collector's half is cured by `mvp-cold-start`: a cold collector fetches only the records it opens. One submission takes
+it about 4 seconds on AWS, its start included (estimated), instead of 21, and hardly more as the lake grows. So the store
+after a 40-second wait fits even when the container isn't warm, which one wasn't 1 minute 49 seconds after a run that
+night. Only a table written again still needs every record: about 30 seconds for the largest, estimated, which fits when
+the collector is free.
+
 ## Error handling
 
 | Case | What the player's Claude is told |

@@ -53,7 +53,8 @@ def test_p4_the_copy_is_the_lake(client: Any, first: dict[str, bytes], second: d
         writer = LakeCopy(client, BUCKET, lake_prefix, Path(folder) / "writer")
         reader = LakeCopy(client, BUCKET, lake_prefix, Path(folder) / "reader")
         silver = LakeCopy(client, BUCKET, lake_prefix, Path(folder) / "silver", silver_only=True)
-        for lake in (first, second):
+        kept = {name: data for name, data in first.items() if name.startswith("bronze/")}
+        for lake in (first, second | kept):  # a record is never changed (mvp-cold-start R3.4)
             for name in _tree(writer.local):
                 (writer.local / name).unlink()
             for name, data in lake.items():

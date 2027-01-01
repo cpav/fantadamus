@@ -178,7 +178,8 @@ off the same day ([report](../../docs/reports/spec-mvp-submissions.md)).
 Found while measuring it: most of the endpoint's starts ran past Lambda's 10 seconds, because each copied every read ever
 stored. The endpoint's part is `mvp-online` task 13. The collector copies them too: `mvp-cold-start` has it fetch a
 record only when it needs it; requirements approved by the owner on 2027-01-01, as recommended, covering the design and
-the tasks; its deploy comes on its own, after round 18.
+the tasks. Its deploy, on its own, was moved from after round 18 to before round 17 by the owner the same evening; built
+that night.
 
 Trades, auctions and market valuation stay out of scope.
 

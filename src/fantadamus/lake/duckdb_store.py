@@ -38,7 +38,7 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, S
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import UnionType
-from typing import IO, Annotated, Literal, NamedTuple, Union, get_args, get_origin
+from typing import IO, Annotated, Literal, NamedTuple, Protocol, Union, get_args, get_origin
 
 import duckdb
 from pydantic import BaseModel, ValidationError
@@ -46,7 +46,7 @@ from pydantic import BaseModel, ValidationError
 from fantadamus.contracts.envelope import BronzeEnvelope
 from fantadamus.core.files import temporary_beside
 from fantadamus.core.hashing import canonical_json
-from fantadamus.lake.months import MONTH, Description, in_step, months_in
+from fantadamus.lake.months import MONTH, Description, bronze_order, in_step, months_in
 
 TIMESTAMPTZ = "TIMESTAMP WITH TIME ZONE"
 BRONZE_BATCH = 500
@@ -177,6 +177,16 @@ class SilverOnlyError(RuntimeError):
     R4.8)."""
 
 
+class Records(Protocol):
+    """The bronze records of a copy whose folder doesn't hold them all (mvp-cold-start design C1)."""
+
+    def listed(self, source: str) -> Collection[str]:
+        """The IDs of a source's records, as last listed."""
+
+    def fetch(self, source: str, part: str = "") -> None:
+        """Put in the folder every record of a source whose ID holds `part`, or raise."""
+
+
 Equals = Mapping[str, Collection[object]]
 """For a column, the values a read keeps."""
 
@@ -295,10 +305,11 @@ def _load(table: Table, lines: Path, target: Path, *, after: Path | None = None)
 
 class LakeStore:
     """Bronze and silver under one root directory; with `silver_only`, a copy without bronze, which is read
-    and never written: a table rebuilt without its records would be empty (mvp-online R4.8)."""
+    and never written: a table rebuilt without its records would be empty (mvp-online R4.8). With `records`,
+    a copy that only lists bronze, and fetches a record before it's opened (mvp-cold-start)."""
 
-    def __init__(self, root: Path, *, silver_only: bool = False) -> None:
-        self.root, self.silver_only = root, silver_only
+    def __init__(self, root: Path, *, silver_only: bool = False, records: Records | None = None) -> None:
+        self.root, self.silver_only, self.records = root, silver_only, records
 
     def _whole(self) -> None:
         if self.silver_only:
@@ -308,11 +319,26 @@ class LakeStore:
         self._whole()
         return self.root / "bronze" / source
 
-    def bronze_files(self, source: str) -> list[Path]:
-        return sorted(self._bronze(source).glob("*.parquet"))
+    def bronze_files(self, source: str, part: str = "") -> list[Path]:
+        """A source's record files, or those whose ID holds `part`: the one way to open a record, so that one
+        the folder lacks is fetched first, or the caller fails."""
+        folder = self._bronze(source)
+        if self.records is not None:
+            self.records.fetch(source, part)
+        return sorted(path for path in folder.glob("*.parquet") if part in path.stem)
+
+    def bronze_ids(self, source: str) -> list[str]:
+        """The IDs of a source's records, in their files' order, those not in the folder included. None is
+        opened."""
+        here = {path.stem for path in self._bronze(source).glob("*.parquet")}
+        return sorted(here.union(self._listed(source)), key=bronze_order)
+
+    def _listed(self, source: str) -> Collection[str]:
+        return self.records.listed(source) if self.records is not None else ()
 
     def append_bronze(self, envelope: BronzeEnvelope) -> str:
-        """Write the envelope to a new bronze file and return its ID. Existing files are never touched."""
+        """Write the envelope to a new bronze file and return its ID. Existing files are never touched, nor is
+        the ID of a record that's only listed taken."""
         directory = self._bronze(envelope.source)
         directory.mkdir(parents=True, exist_ok=True)
         stem = f"{_received(envelope.received_at)}-{envelope.content_sha256[:12]}"
@@ -329,10 +355,13 @@ class LakeStore:
         )
         temporary = directory / f".{stem}.tmp"
         _write_bronze(row, temporary)
-        attempt = 0
+        attempt, listed = 0, self._listed(envelope.source)
         try:
             while True:
                 bronze_id = stem if attempt == 0 else f"{stem}-{attempt}"
+                if bronze_id in listed:
+                    attempt += 1
+                    continue
                 try:
                     os.link(temporary, directory / f"{bronze_id}.parquet")  # fails rather than overwrite
                 except FileExistsError:
@@ -349,14 +378,13 @@ class LakeStore:
 
     def bronze_with(self, source: str, content_sha256: str) -> list[BronzeRecord]:
         """A source's records with this content hash, oldest first; only their own files are read."""
-        named = [path for path in self.bronze_files(source) if f"-{content_sha256[:12]}" in path.stem]
+        named = self.bronze_files(source, f"-{content_sha256[:12]}")
         return [found for found in self._records(named) if found.envelope.content_sha256 == content_sha256]
 
     def received(self, source: str, since: dt.datetime, until: dt.datetime) -> list[str]:
         """The IDs of a source's records received from `since` to `until`, both included, by their names."""
         first, last = _received(since), _received(until)
-        names = (path.stem for path in self.bronze_files(source))
-        return [name for name in names if first <= name[: len(first)] <= last]
+        return [name for name in self.bronze_ids(source) if first <= name[: len(first)] <= last]
 
     def _records(self, files: Sequence[Path]) -> Iterator[BronzeRecord]:
         for start in range(0, len(files), BRONZE_BATCH):
