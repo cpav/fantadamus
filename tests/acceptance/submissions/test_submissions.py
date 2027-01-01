@@ -164,6 +164,9 @@ async def test_at4_a_slow_start_leaves_its_first_request_less_time(tmp_path: Pat
             started=time.monotonic() - endpoint.ANSWERED_BY + endpoint.STORING,
         )
         async with running(slow), calling(slow, key) as client:
+            await client.get(
+                "/"
+            )  # the web adapter asks whether the app is ready before it passes a request on
             collector.busy_for = 1
             stored, said = await submitted(client, injury())
             assert (stored, collector.busy_for) == (False, 0)

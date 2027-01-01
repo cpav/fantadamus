@@ -32,10 +32,11 @@ publishes it, and answers with the receipt. Nothing changes on the Mac, in the s
   and didn't store this. Submit it again in a minute." That's true: every try was refused before it ran. The AWS client
   for submissions never tries again by itself, since its second try after a lost connection would find the collector busy
   with the first.
-- `RequestTime` gives the request's time left, `ANSWERED_BY` seconds from its beginning. Past it, or when the collector
-  fails or answers with neither a receipt nor a reason, the tool says: "Fantadamus couldn't confirm that this was
-  stored. Submit it again in a minute: a fact sent twice is stored once." The call runs on a thread of its own, so that
-  the limit holds whatever the AWS client's own timeouts are.
+- `RequestTime` gives the request's time left, `ANSWERED_BY` seconds from its beginning. Only a POST begins one: the web
+  adapter first asks with a GET whether the app is ready, and that one mustn't use up the container's start. Past that
+  time, or when the collector fails or answers with neither a receipt nor a reason, the tool says: "Fantadamus couldn't
+  confirm that this was stored. Submit it again in a minute: a fact sent twice is stored once." The call runs on a
+  thread of its own, so that the limit holds whatever the AWS client's own timeouts are.
 - It doesn't refresh its copy afterwards: each request already does that first (`refreshing`), and the submission's own
   answer needs only the receipt.
 - Without a collector, each submit tool says that this installation can't store a submission.

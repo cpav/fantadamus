@@ -183,11 +183,13 @@ def _no_store(_submitted: Submitted) -> Receipt:
 
 def refreshing(app: ASGIApp, copy: LakeCopy, request: RequestTime) -> ASGIApp:
     """`app`, with the lake's copy brought up to date before each request: one small read when nothing
-    changed (design C3). The request's time starts before it."""
+    changed (design C3). A player's request, always a POST, has its time started before that; the web
+    adapter's GET, which asks whether the app is ready, comes before the first and isn't one."""
 
     async def refreshed(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http":
-            request.begin()
+            if scope["method"] == "POST":
+                request.begin()
             copy.refresh()
         await app(scope, receive, send)
 
