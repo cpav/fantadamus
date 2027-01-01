@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from botocore.config import Config as ClientConfig
 from botocore.exceptions import BotoCoreError, ClientError
 from pydantic import ValidationError
 
@@ -47,10 +48,13 @@ from fantadamus.web.collector import Collector, CollectReport, load_collector
 from fantadamus.web.fetch import Fetcher
 from fantadamus.web.sites import ROOT, load_allowed_hosts, sites
 
-BUSY_WAIT = 30.0
-"""Seconds a submission waits for a collector in the middle of a run (mvp-submissions R2.1)."""
-HAND_OVER_LIMIT = 40.0
-"""Seconds a hand-over may take in all: inside the endpoint's 60, a cold start of its own included."""
+BUSY_WAIT = 40.0
+"""Seconds a submission waits, at most, for a collector in the middle of a run (mvp-submissions R2.1)."""
+STORING = 10.0
+"""Seconds kept after that wait for the store itself, by a container that was just running."""
+ANSWERED_BY = 50.0
+"""Seconds after its request began by which a hand-over ends, inside the function's 60. The rest is for this
+module's imports, which nothing here can time, and for the answer's way back."""
 PAUSE = 1.0
 """Seconds between two tries of a busy collector."""
 BUSY = "Fantadamus is busy and didn't store this. Submit it again in a minute."
@@ -59,6 +63,10 @@ UNSURE = (
     "stored once."
 )
 NO_STORE = "This Fantadamus can't store a submission: no collector runs for it. Go on with the facts it has."
+ONE_TRY = ClientConfig(retries={"total_max_attempts": 1})
+"""For submissions, the AWS client never tries again by itself: after a lost connection, its second try would
+find the collector busy with the first, and a fact being stored would be said not to be."""
+_STARTED = time.monotonic()
 _ASKING = ThreadPoolExecutor(max_workers=4, thread_name_prefix="hand-over")
 
 
@@ -105,6 +113,22 @@ class RemoteCollector:
 
 
 @dataclass
+class RequestTime:
+    """How long the request in hand has left. A container's first request counts the container's start too:
+    one that outlasts Lambda's 10 seconds is run again inside that request (mvp-submissions design C2)."""
+
+    start_up: float = 0.0
+    monotonic: Callable[[], float] = time.monotonic
+    _began: float = 0.0
+
+    def begin(self) -> None:
+        self._began, self.start_up = self.monotonic() - self.start_up, 0.0
+
+    def left(self) -> float:
+        return ANSWERED_BY - (self.monotonic() - self._began)
+
+
+@dataclass
 class HandOver:
     """The endpoint's submissions: each handed to the collection Lambda, the lake's one writer, and waited for
     (mvp-submissions design C2). It returns only the receipt of a submission that was published. The next
@@ -112,15 +136,18 @@ class HandOver:
 
     client: Any
     function: str
+    left: Callable[[], float]
+    """The seconds the request has left for it."""
     sleep: Callable[[float], None] = time.sleep
     monotonic: Callable[[], float] = time.monotonic
 
     def __call__(self, submitted: Submitted) -> Receipt:
         event = json.dumps({"submit": submitted.model_dump(mode="json")}).encode("utf-8")
-        began = self.monotonic()
+        began, limit = self.monotonic(), self.left()
+        wait = min(BUSY_WAIT, limit - STORING)
         try:
-            while (answer := self._answer(event, HAND_OVER_LIMIT - (self.monotonic() - began))) is None:
-                if self.monotonic() - began + PAUSE > BUSY_WAIT:
+            while (answer := self._answer(event, limit - (self.monotonic() - began))) is None:
+                if self.monotonic() - began + PAUSE > wait:
                     raise NotStoredError(BUSY)
                 self.sleep(PAUSE)
             handled = Handled.model_validate_json(answer)
@@ -154,19 +181,31 @@ def _no_store(_submitted: Submitted) -> Receipt:
     raise NotStoredError(NO_STORE)
 
 
-def refreshing(app: ASGIApp, copy: LakeCopy) -> ASGIApp:
+def refreshing(app: ASGIApp, copy: LakeCopy, request: RequestTime) -> ASGIApp:
     """`app`, with the lake's copy brought up to date before each request: one small read when nothing
-    changed (design C3)."""
+    changed (design C3). The request's time starts before it."""
 
     async def refreshed(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http":
+            request.begin()
             copy.refresh()
         await app(scope, receive, send)
 
     return refreshed
 
 
-def build(env: Mapping[str, str], s3: Any, ssm: Any, clock: Clock = utc_now, lambdas: Any = None) -> ASGIApp:
+def build(
+    env: Mapping[str, str],
+    s3: Any,
+    ssm: Any,
+    clock: Clock = utc_now,
+    lambdas: Any = None,
+    *,
+    submits: Any = None,
+    started: float | None = None,
+) -> ASGIApp:
+    """The app on `env`'s home. `submits` is the Lambda client for submissions, `lambdas` when there's none of
+    their own; `started` is when this container began, by `time.monotonic`."""
     bucket, prefix = env["FANTADAMUS_BUCKET"], env.get("FANTADAMUS_PREFIX", "home")
     root = Path(env.get("FANTADAMUS_ROOT", str(ROOT)))  # where config/ and docs/ are, in the zip on AWS
     copy = LakeCopy(s3, bucket, f"{prefix}/lake", Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY))))
@@ -180,6 +219,7 @@ def build(env: Mapping[str, str], s3: Any, ssm: Any, clock: Clock = utc_now, lam
     collector: RemoteCollector | None = None
     pages: PageReader | None = None
     hand_over: HandOverTo = _no_store
+    request = RequestTime()
     if named and env.get("FANTADAMUS_COLLECTOR") and lambdas is not None:
         local = Collector(
             fetcher=_never,
@@ -190,7 +230,7 @@ def build(env: Mapping[str, str], s3: Any, ssm: Any, clock: Clock = utc_now, lam
             clock=clock,
         )
         collector = RemoteCollector(lambdas, env["FANTADAMUS_COLLECTOR"], local, copy, clock)
-        hand_over = HandOver(lambdas, env["FANTADAMUS_COLLECTOR"])
+        hand_over = HandOver(submits or lambdas, env["FANTADAMUS_COLLECTOR"], request.left)
         fetcher = Fetcher(
             allowed_hosts=named, clock=clock, robots_cache=stores.robots, block_for=READ_PAGE_BLOCK
         )
@@ -211,7 +251,9 @@ def build(env: Mapping[str, str], s3: Any, ssm: Any, clock: Clock = utc_now, lam
         name="fantadamus", instructions=load_instructions(root / "docs" / "agent-prompt.md")
     )
     register_tools(server, application, user_of(keys))
-    return refreshing(http_app(server, keys, public=True), copy)
+    served = refreshing(http_app(server, keys, public=True), copy, request)
+    request.start_up = time.monotonic() - started if started is not None else 0.0
+    return served
 
 
 def app() -> ASGIApp:
@@ -219,5 +261,10 @@ def app() -> ASGIApp:
     import boto3
 
     return build(
-        os.environ, boto3.client("s3", config=S3_POOL), boto3.client("ssm"), lambdas=boto3.client("lambda")
+        os.environ,
+        boto3.client("s3", config=S3_POOL),
+        boto3.client("ssm"),
+        lambdas=boto3.client("lambda"),
+        submits=boto3.client("lambda", config=ONE_TRY),
+        started=_STARTED,
     )

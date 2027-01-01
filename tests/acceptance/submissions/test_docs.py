@@ -40,11 +40,10 @@ def test_at10_the_docs_say_how_a_submission_is_stored(
     assert says in _said(path, start, end)
 
 
-def test_at10_the_wait_is_the_endpoints() -> None:
-    wait, limit = f"{endpoint.BUSY_WAIT:.0f}", f"{endpoint.HAND_OVER_LIMIT:.0f}"
-    assert f"up to {wait} seconds" in _said(
-        ".kiro/specs/mvp-submissions/requirements.md", "- **R2.1**", "- **R2.2**"
-    )
+def test_at10_the_times_are_the_endpoints() -> None:
+    wait, store, end = (f"{at:.0f}" for at in (endpoint.BUSY_WAIT, endpoint.STORING, endpoint.ANSWERED_BY))
+    asked = _said(".kiro/specs/mvp-submissions/requirements.md", "- **R2.1**", "- **R2.2**")
+    assert f"up to {wait} seconds" in asked
     budget = _said(".kiro/specs/mvp-submissions/design.md", "## The time budget", "## Error handling")
-    assert f"waits up to {wait} seconds" in budget
-    assert f"{limit} seconds in all" in budget
+    assert f"ends {end} seconds after its request began" in budget
+    assert f"waits up to {wait} seconds, and stops {store} seconds before that end" in budget

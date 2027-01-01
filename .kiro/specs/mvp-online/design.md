@@ -136,7 +136,7 @@ The templates render offline with `terraform console` on mock values.
   and one more `make deploy` restore the reservations and the on-demand collect.
 
   *Amended 2027-01-01 (`mvp-submissions`):* the submit tools stored a fact in the endpoint's own copy, where one container
-  alone saw it until the next refresh. The endpoint now hands each submission to the collector, waits up to 30 seconds
+  alone saw it until the next refresh. The endpoint now hands each submission to the collector, waits up to 40 seconds
   while it's busy, and says a fact is stored only once it's published. Its copy holds only what was published.
 - **`Stores.online(bucket, prefix, lake_copy)`** beside `Stores.at(home)` builds every store on `S3Files`, and the
   lake on the copy. The command line gains `--home s3://<bucket>/<prefix>` for the owner's commands, which use the

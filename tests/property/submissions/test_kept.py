@@ -22,7 +22,7 @@ from fantadamus.domains.availability.silver import INJURIES
 from fantadamus.domains.facts import read_silver
 from fantadamus.lake.duckdb_store import LakeStore
 from fantadamus.lake.s3_lake import LakeCopy
-from fantadamus.mcp.endpoint import HandOver
+from fantadamus.mcp.endpoint import ANSWERED_BY, HandOver
 from tests.aws_harness import BUCKET
 from tests.hypothesis_profiles import disk_bound
 from tests.memory_s3 import MemoryS3
@@ -67,7 +67,7 @@ def test_p1_each_submission_reported_stored_is_there_once(
         s3, folder = MemoryS3({"home/lake/layout.json": b'{"version": 2}\n'}), Path(made)
         env = {"FANTADAMUS_BUCKET": BUCKET, "FANTADAMUS_PREFIX": "home"}
         collector = Collector(s3, env | ONLINE, folder)
-        hand_over = HandOver(collector, "fantadamus-collect")
+        hand_over = HandOver(collector, "fantadamus-collect", lambda: ANSWERED_BY)
         reader = LakeCopy(s3, BUCKET, "home/lake", folder / "endpoint")
         stored: set[tuple[str, dt.datetime]] = set()
         stopped = False  # the last publish that should have moved the marker stopped half-way

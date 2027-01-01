@@ -3,16 +3,22 @@
 from __future__ import annotations
 
 import io
+import os
 import re
 import threading
+import time
 from typing import Any
+from unittest import mock
 
+import boto3
 import pytest
+from botocore.exceptions import ConnectionClosedError
 
 from fantadamus.advice.submissions import NotStoredError, Submitted
 from fantadamus.mcp import endpoint
-from fantadamus.mcp.endpoint import HandOver
+from fantadamus.mcp.endpoint import HandOver, RequestTime
 from fantadamus.web.sites import ROOT
+from tests.aws_harness import FAKE
 from tests.collect_harness import FakeTime
 from tests.submissions_harness import client_error, injury
 
@@ -32,8 +38,8 @@ class Lambdas:
         return {"Payload": io.BytesIO(self.answer), **self.also}
 
 
-def _hand_over(client: Any, time: FakeTime) -> HandOver:
-    return HandOver(client, "fantadamus-collect", sleep=time.sleep, monotonic=time.monotonic)
+def _hand_over(client: Any, time: FakeTime, left: float = endpoint.ANSWERED_BY) -> HandOver:
+    return HandOver(client, "fantadamus-collect", lambda: left, sleep=time.sleep, monotonic=time.monotonic)
 
 
 def test_it_waits_as_long_as_it_says_and_no_longer() -> None:
@@ -46,16 +52,66 @@ def test_it_waits_as_long_as_it_says_and_no_longer() -> None:
     assert client.calls > 10
 
 
-def test_the_limits_fit_in_the_endpoints_minute() -> None:
-    """Around what the design measured: a cold endpoint first; then a store after the longest wait, by a
-    container that is warm, since it was busy; or one at once, by a cold collector."""
-    cold_endpoint, warm_store, cold_store = 16, 6, 14
+def test_it_waits_less_when_the_request_has_less_time_left() -> None:
+    """The store after the wait still fits: after a cold start, say."""
+    time, client = FakeTime(), Lambdas(busy=10_000)
+    began = time.monotonic()
+    with pytest.raises(NotStoredError, match="busy"):
+        _hand_over(client, time, left=30)(GIVEN)
+    assert 30 - endpoint.STORING - endpoint.PAUSE <= time.monotonic() - began <= 30 - endpoint.STORING
+
+
+def test_only_the_first_request_counts_the_containers_start() -> None:
+    time = FakeTime()
+    request = RequestTime(start_up=12.0, monotonic=time.monotonic)
+    time.sleep(600)  # a container may be started long before its first request: only its start counts
+    request.begin()
+    assert request.left() == pytest.approx(endpoint.ANSWERED_BY - 12)
+    time.sleep(5)
+    assert request.left() == pytest.approx(endpoint.ANSWERED_BY - 17)
+    request.begin()
+    assert request.left() == pytest.approx(endpoint.ANSWERED_BY)
+
+
+def test_the_times_fit_in_the_endpoints_minute() -> None:
+    """Around what the design measured: this module's imports before a hand-over, and the store after a wait,
+    by a container that was just running."""
+    imports, answer, store = 7, 1, 2
     stack = (ROOT / "infra" / "stack" / "functions.tf").read_text(encoding="utf-8")
     function = stack.split('resource "aws_lambda_function" "mcp"')[1].split("\n}\n")[0]
     timeout = re.search(r"^ +timeout += (\d+)$", function, re.MULTILINE)
     assert timeout is not None
-    assert cold_endpoint + endpoint.HAND_OVER_LIMIT < int(timeout[1])
-    assert max(endpoint.BUSY_WAIT + endpoint.PAUSE + warm_store, cold_store) < endpoint.HAND_OVER_LIMIT
+    assert imports + endpoint.ANSWERED_BY + answer < int(timeout[1])
+    assert endpoint.BUSY_WAIT + endpoint.STORING <= endpoint.ANSWERED_BY
+    assert store < endpoint.STORING
+
+
+def test_the_aws_client_never_submits_again_by_itself() -> None:
+    """Its second try would find the collector busy with the first, and say that nothing was stored."""
+    sent: list[str] = []
+
+    def lost(request: Any, **_: Any) -> Any:
+        sent.append(request.url)
+        raise ConnectionClosedError(endpoint_url=request.url)
+
+    with mock.patch.dict(os.environ, FAKE):
+        client = boto3.client("lambda", config=endpoint.ONE_TRY)
+    client.meta.events.register("before-send.lambda.Invoke", lost)
+    with pytest.raises(NotStoredError, match="couldn't confirm"):
+        _hand_over(client, FakeTime())(GIVEN)
+    assert len(sent) == 1
+
+
+def test_the_lambda_tells_the_app_when_it_started_and_submits_with_that_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    given: dict[str, Any] = {}
+    monkeypatch.setattr(endpoint, "build", lambda *_, **also: given.update(also))
+    with mock.patch.dict(os.environ, FAKE):
+        endpoint.app()
+    assert given["submits"].meta.config.retries["total_max_attempts"] == 1
+    assert "total_max_attempts" not in given["lambdas"].meta.config.retries  # an answer's read, as before
+    assert 0 < given["started"] < time.monotonic()
 
 
 @pytest.mark.parametrize(
@@ -80,8 +136,7 @@ def test_an_error_from_aws_isnt_stored() -> None:
         _hand_over(Broken(), FakeTime())(GIVEN)
 
 
-def test_a_collector_that_never_answers_is_left_at_the_limit(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(endpoint, "HAND_OVER_LIMIT", 0.05)
+def test_a_collector_that_never_answers_is_left_at_the_limit() -> None:
     answered = threading.Event()
 
     class Hanging:
@@ -90,5 +145,5 @@ def test_a_collector_that_never_answers_is_left_at_the_limit(monkeypatch: pytest
             return {"Payload": io.BytesIO(b"{}")}
 
     with pytest.raises(NotStoredError, match="couldn't confirm"):
-        HandOver(Hanging(), "fantadamus-collect")(GIVEN)
+        HandOver(Hanging(), "fantadamus-collect", lambda: 0.05)(GIVEN)
     answered.set()

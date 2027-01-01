@@ -13,23 +13,23 @@ the approved [requirements](requirements.md) and the [design](design.md)
 
 ## Tasks
 
-- [ ] 1. A submission online goes to the collector, and is kept and shared
+- [x] 1. A submission online goes to the collector, and is kept and shared
   - Branch: `feat/sb-1-hand-over` · Depends on: none · ADRs: none
-  - [ ] 1.1 This spec becomes the current one. The collector stores a submission once and publishes it.
+  - [x] 1.1 This spec becomes the current one. The collector stores a submission once and publishes it.
     - _Requirements: R1.2, R1.3, R1.4, R2.3, R4.1_
     - _Test: `tests/integration/submissions/test_collector.py`; `tests/unit/checks/test_task_check.py`_
-  - [ ] 1.2 The endpoint hands each submission over, waits while the collector is busy, and never reports one stored
+  - [x] 1.2 The endpoint hands each submission over, waits while the collector is busy, and never reports one stored
     that isn't.
     - _Requirements: R1.1, R1.2, R1.4, R2.1, R2.2, R2.4, R2.6_
     - _Test: **AT-1** to **AT-4**, **AT-6** `tests/acceptance/submissions/test_submissions.py`; **AT-5** (P1)
       `tests/property/submissions/test_kept.py`_
-  - [ ] 1.3 A refresh holds while the collector publishes.
+  - [x] 1.3 A refresh holds while the collector publishes.
     - _Requirements: R1.2, R2.4_
     - _Test: `tests/integration/submissions/test_refresh.py`_
-  - [ ] 1.4 The alerts look back by when the news was stored.
+  - [x] 1.4 The alerts look back by when the news was stored.
     - _Requirements: R3.1, R3.2_
     - _Test: **AT-7** `tests/integration/submissions/test_alerts.py`; `mvp-online` task 11's tests unchanged_
-  - [ ] 1.5 The time budget measured; the answers on a fresh copy of the home compared; the docs.
+  - [x] 1.5 The time budget measured; the answers on a fresh copy of the home compared; the docs.
     - _Requirements: R2.1, R4.2, R4.3, R4.5_
     - _Test: **AT-8** the answers tool and `tests/infra/test_plan_snapshot.py`; **AT-10**
       `tests/acceptance/submissions/test_docs.py`; the times, in the design_

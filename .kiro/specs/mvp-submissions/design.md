@@ -28,12 +28,14 @@ publishes it, and answers with the receipt. Nothing changes on the Mac, in the s
 ### C2. The endpoint's side (`mcp/endpoint.py`, `HandOver`; R2.1, R2.2, R2.4, R2.6)
 
 - It invokes the collector and waits for its answer. Refused as busy (`TooManyRequestsException`), it asks again every
-  second, until `BUSY_WAIT` has passed since the submission arrived. Then the tool says: "Fantadamus is busy and didn't
-  store this. Submit it again in a minute."
-- The whole hand-over has a limit, `HAND_OVER_LIMIT`. Past it, or when the collector fails or answers with neither a
-  receipt nor a reason, the tool says: "Fantadamus couldn't confirm that this was stored. Submit it again in a minute: a
-  fact sent twice is stored once." The call runs on a thread of its own, so that the limit holds whatever the AWS
-  client's own timeouts are.
+  second, for `BUSY_WAIT` at most and until `STORING` seconds before the end. Then the tool says: "Fantadamus is busy
+  and didn't store this. Submit it again in a minute." That's true: every try was refused before it ran. The AWS client
+  for submissions never tries again by itself, since its second try after a lost connection would find the collector busy
+  with the first.
+- `RequestTime` gives the request's time left, `ANSWERED_BY` seconds from its beginning. Past it, or when the collector
+  fails or answers with neither a receipt nor a reason, the tool says: "Fantadamus couldn't confirm that this was
+  stored. Submit it again in a minute: a fact sent twice is stored once." The call runs on a thread of its own, so that
+  the limit holds whatever the AWS client's own timeouts are.
 - It doesn't refresh its copy afterwards: each request already does that first (`refreshing`), and the submission's own
   answer needs only the receipt.
 - Without a collector, each submit tool says that this installation can't store a submission.
@@ -62,33 +64,43 @@ no longer there, the refresh keeps what it has fetched, lists again and fetches 
 `recent_news` asks for the bronze records of a lineup, an injury or a ban *received* in the last 30 minutes, which the
 records' names already say, instead of the rows *captured* then. Everything it caught before is still caught: a record
 is received after its page was read. A read that left a page empty now counts as news too, and so does a probable lineup
-only a player's Claude submits (`submit_probable_lineups`), which the check didn't look at before.
+only a player's Claude submits (`submit_probable_lineups`), which the check didn't look at before. What a run on the Mac
+counts as news doesn't change.
 
 ## The time budget (R2.1)
 
-The endpoint has 60 seconds for a request, and a cold start of its own can use some of them. So a submission waits up to
-30 seconds for a busy collector, and the hand-over ends after 40 seconds in all, stored or not.
+A hand-over ends 50 seconds after its request began, inside the endpoint's 60. A container's first request counts the
+container's own start too, because Lambda runs a start again inside the request when it takes more than 10 seconds. A
+submission waits up to 40 seconds, and stops 10 seconds before that end, so that the store after the wait still fits.
 
-*As measured, 2027-01-01,* on the owner's Mac: each container a new process, the real `boto3` client with S3's usual
-waits, and a lake of 2,244 objects with 250,000 rows in its largest month. A Lambda of 1,024 MB has 0.58 of a processor,
-so the last column takes the processor's time 2.5 times.
+*The figures, 2027-01-01.* On AWS, from the logs: a scheduled run of the collector takes 20 seconds, always in a new
+container, the longest 33; the endpoint starts in 8.6 seconds, the longest 9.4. AWS has no run in a container already
+warm to read. So the collector ran on the owner's Mac too, on a copy of the home of 15 December, through the real
+`boto3` client with S3's usual waits. A cold scheduled run took 4.3 seconds of processor there, and 13.3 on AWS that
+day: 3.1 times as much. The last column uses that.
 
-| Step | Mac, processor time | On AWS, estimated |
+| One submission, stored and published | Mac, processor time | On AWS, estimated |
 |---|---|---|
-| The endpoint's cold start: its code, the whole copy, the application | 6.3 s | 16 s |
-| A cold collector: its code, the whole copy, one submission published | 5.5 s | 14 s |
-| A warm collector: one submission published | 0.4 s, 1.3 s with S3's waits | 2 s |
-| The same, when the table is rebuilt from 2,160 records | 2.4 s | 6 s |
-| The next request's refresh after a submission | 0.1 s, 0.4 s with S3's waits | 1 s |
+| By a cold collector, the lake of 15 December (2,170 files) | 4.8 s | 14 s |
+| The same, today's lake | | 21 s |
+| By a collector that was just running | 0.4 s | 2 s |
+| The same, when it rebuilds the largest table: 1,456 records then, more today | 2.8 s | 9 s then, 14 s today |
 
-- **Busy, then stored:** 30 seconds, a pause of one, and at most 6: inside the 40. The collector is warm then, since it
-  was just running.
-- **Not busy, but cold:** 14 seconds.
-- **A cold endpoint around the longest hand-over:** 16 and 40 seconds make 56. The 40 seconds of waiting first approved,
-  with 50 in all, would have made 66.
+- **The collector is free:** 21 of the 50 seconds.
+- **It's busy:** at most 40 seconds, then 2: inside the 50. Its container is warm then, since it was just running. A
+  rebuild, needed only after a store that stopped half-way, could end as not confirmed after the longest wait.
+- **The endpoint itself was cold:** its start leaves about 43 seconds, so it waits at most 33.
 
-The refresh is the next request's, so it isn't part of this one. A test holds the two limits to these figures and to the
-function's own timeout. The collector's log, after the deploy, says whether the estimates hold.
+*When it stops fitting (estimated).* A cold start, of either function, copies the whole lake, which grows every day.
+
+- **The collector cold, the endpoint warm:** 21 seconds now, about 0.4 more a day. Past the limit in the first half of
+  March.
+- **Both cold:** the endpoint's start passes Lambda's 10 seconds in one to two weeks. It then runs again inside the
+  request, about three times as slowly, and takes half of the minute. From the second half of January, such a submission
+  would end as not confirmed, and be stored all the same.
+
+That second point concerns every first answer, not only submissions. The cure is the same for both and isn't this
+spec's: the endpoint never reads bronze, which is most of the files it copies.
 
 ## Error handling
 

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import contextlib
 import datetime as dt
+import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from pathlib import Path
@@ -146,6 +147,29 @@ async def test_at4_busy_for_too_long_says_it_wasnt_stored(
         now.collector.busy_for = 0
         assert (await submitted(now.here, injury()))[0]
         assert len(records(published(now.s3, tmp_path / "s3"))) == 1
+
+
+async def test_at4_a_slow_start_leaves_its_first_request_less_time(tmp_path: Path) -> None:
+    """A container whose start took most of the minute answers in it: its first submission doesn't wait for a
+    busy collector, and its next one does."""
+    with aws_with_a_home(tmp_path) as (s3, ssm, key, env):
+        env |= ONLINE
+        collector = Collector(s3, env, tmp_path)
+        slow = endpoint.build(
+            env | {"FANTADAMUS_LAKE_COPY": str(tmp_path / "slow")},
+            s3,
+            ssm,
+            clock=lambda: NOON,
+            lambdas=collector,
+            started=time.monotonic() - endpoint.ANSWERED_BY + endpoint.STORING,
+        )
+        async with running(slow), calling(slow, key) as client:
+            collector.busy_for = 1
+            stored, said = await submitted(client, injury())
+            assert (stored, collector.busy_for) == (False, 0)
+            assert "didn't store this" in said
+            collector.busy_for = 1
+            assert (await submitted(client, injury()))[0]
 
 
 async def test_at4_a_failed_publish_is_never_said_to_be_stored(
