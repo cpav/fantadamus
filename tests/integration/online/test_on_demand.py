@@ -39,7 +39,7 @@ class Lambdas:
         if self.busy:
             raise ClientError({"Error": {"Code": "TooManyRequestsException", "Message": "busy"}}, "Invoke")
         if self.s3 is not None:  # the collector published something
-            self.s3.put_object(Bucket=BUCKET, Key="home/lake/bronze/fixtures/new.parquet", Body=b"new")
+            self.s3.put_object(Bucket=BUCKET, Key="home/lake/silver/fixtures/new.parquet", Body=b"new")
             self.s3.put_object(Bucket=BUCKET, Key=f"home/lake/{MARKER}", Body=b'{"written": 2}')
         report = CollectReport(started_at=NOW, finished_at=NOW, round=None, pages=[])
         return {"StatusCode": 200, "Payload": io.BytesIO(report.model_dump_json().encode())}
@@ -60,7 +60,7 @@ def _remote(lambdas: Lambdas, copy: LakeCopy, lake: Path) -> RemoteCollector:
 def test_an_answer_invokes_the_collector_and_reads_what_it_published(tmp_path: Path) -> None:
     with aws() as s3:
         s3.put_object(Bucket=BUCKET, Key=f"home/lake/{MARKER}", Body=b'{"written": 1}')
-        copy = LakeCopy(s3, BUCKET, "home/lake", tmp_path / "copy")
+        copy = LakeCopy(s3, BUCKET, "home/lake", tmp_path / "copy", silver_only=True)
         copy.refresh()
         lambdas = Lambdas(s3)
         remote = _remote(lambdas, copy, tmp_path / "lake")
@@ -71,12 +71,12 @@ def test_an_answer_invokes_the_collector_and_reads_what_it_published(tmp_path: P
         assert asked["FunctionName"] == "fantadamus-collect"
         assert asked["InvocationType"] == "RequestResponse"  # the answer waits for it
         assert asked["Payload"] == {"facts": ["match_odds", "probable_lineups"], "round": None}
-        assert (tmp_path / "copy" / "bronze" / "fixtures" / "new.parquet").read_bytes() == b"new"
+        assert (tmp_path / "copy" / "silver" / "fixtures" / "new.parquet").read_bytes() == b"new"
 
 
 def test_a_busy_collector_leaves_the_answer_to_what_is_stored(tmp_path: Path) -> None:
     with aws() as s3:
-        copy = LakeCopy(s3, BUCKET, "home/lake", tmp_path / "copy")
+        copy = LakeCopy(s3, BUCKET, "home/lake", tmp_path / "copy", silver_only=True)
         report = _remote(Lambdas(busy=True), copy, tmp_path / "lake").collect(facts=["probable_lineups"])
         assert report.pages == []
 

@@ -248,3 +248,21 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [x] 12.2 The smoke test asks to listen after each deploy, and fails if the endpoint keeps the connection.
     - _Requirements: R4.7, R7.3_
     - _Test: `tests/unit/online/test_smoke.py::test_an_endpoint_that_keeps_listening_connections_fails_loudly`_
+
+- [x] 13. The endpoint starts on silver alone (the owner, 2027-01-01: "fix the slow start tonight too")
+  - Branch: `fix/on-13-silver-only` · Depends on: 4, 5, 7 · ADRs: none
+  - [x] 13.1 The endpoint's copy leaves `bronze/` out, and every tool answers as on a whole copy. Found 2027-01-01 in
+    the endpoint's log: in 36 hours, 60 of its 78 starts ran past Lambda's 10 seconds, and the first request then ran
+    the start again, 14.6 seconds in the one looked at.
+    - _Requirements: R3.3, R4.8_
+    - _Test: **AT-11** `tests/integration/online/test_silver_only.py`; **P4** `tests/property/online/test_lake_copy.py`_
+  - [x] 13.2 A silver-only copy refuses to publish, to open bronze, to store and to rebuild. The collector's copy stays
+    whole. A folder with an earlier whole copy's state loses nothing, on disk or on S3.
+    - _Requirements: R4.8_
+    - _Test: `tests/integration/online/test_partial_copy.py`_
+  - [x] 13.3 The start measured without bronze, every answer compared on a fresh copy of the owner's home, and the
+    figures in `mvp-submissions`' design corrected.
+    - _Requirements: R4.4, R4.8_
+    - _Test: the times and the answers' counts, in the pull request; after the deploy, the start in the log_
+    - On the owner's Mac: 3.3 seconds instead of 6.1 on a copy of the home of 15 December, 2.8 of them loading Python
+      code, and 113 of 113 answers identical. Due after the deploy: the start in the log, and AT-11's second half.

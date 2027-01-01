@@ -75,8 +75,9 @@ container's own start too, because Lambda runs a start again inside the request 
 submission waits up to 40 seconds, and stops 10 seconds before that end, so that the store after the wait still fits.
 
 *The figures, 2027-01-01.* On AWS, from the logs: a scheduled run of the collector takes 20 seconds, always in a new
-container, the longest 33; the endpoint starts in 8.6 seconds, the longest 9.4. AWS has no run in a container already
-warm to read. So the collector ran on the owner's Mac too, on a copy of the home of 15 December, through the real
+container, the longest 33. The endpoint's start outlasted Lambda's 10 seconds in 60 of its 78 starts in 36 hours; the
+other 18 took 8.2 to 9.4 (*corrected the same day:* only those 18 had been counted). In the one looked at, the start that
+then ran again inside the request took 14.6 seconds. AWS has no run in a container already warm to read. So the collector ran on the owner's Mac too, on a copy of the home of 15 December, through the real
 `boto3` client with S3's usual waits. A cold scheduled run took 4.3 seconds of processor there, and 13.3 on AWS that
 day: 3.1 times as much. The last column uses that.
 
@@ -90,18 +91,17 @@ day: 3.1 times as much. The last column uses that.
 - **The collector is free:** 21 of the 50 seconds.
 - **It's busy:** at most 40 seconds, then 2: inside the 50. Its container is warm then, since it was just running. A
   rebuild, needed only after a store that stopped half-way, could end as not confirmed after the longest wait.
-- **The endpoint itself was cold:** its start leaves about 43 seconds, so it waits at most 33.
+- **The endpoint itself was cold:** the start that ran again inside the request leaves about 35 seconds, so it waits at
+  most 25.
 
-*When it stops fitting (estimated).* A cold start, of either function, copies the whole lake, which grows every day.
+*When it stops fitting (estimated; corrected 2027-01-01).* A cold collector copies the whole lake, which grows every
+day: 21 seconds now, about 0.4 more a day. It passes the limit in the first half of March. With the endpoint cold too,
+its start running again and the cold collector took about 36 of the 50 seconds, and both grew. This spec's first figures
+missed that most starts already ran again, and put that one to two weeks ahead.
 
-- **The collector cold, the endpoint warm:** 21 seconds now, about 0.4 more a day. Past the limit in the first half of
-  March.
-- **Both cold:** the endpoint's start passes Lambda's 10 seconds in one to two weeks. It then runs again inside the
-  request, about three times as slowly, and takes half of the minute. From the second half of January, such a submission
-  would end as not confirmed, and be stored all the same.
-
-That second point concerns every first answer, not only submissions. The cure is the same for both and isn't this
-spec's: the endpoint never reads bronze, which is most of the files it copies.
+The endpoint's half is cured by `mvp-online` task 13, the same night: it no longer copies bronze, which it never read.
+Its start takes 3.3 seconds on the owner's Mac, 2.8 of them loading Python code, so it should stay well inside Lambda's
+10 seconds and take nothing from the request. The log will say after the deploy.
 
 ## Error handling
 

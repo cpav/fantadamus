@@ -172,6 +172,11 @@ def _write_bronze(row: Row, path: Path) -> None:
         connection.table(BRONZE.name).write_parquet(str(path))
 
 
+class SilverOnlyError(RuntimeError):
+    """A copy of the lake without `bronze/`, asked for what needs it: such a copy is only read (mvp-online
+    R4.8)."""
+
+
 Equals = Mapping[str, Collection[object]]
 """For a column, the values a read keeps."""
 
@@ -289,17 +294,26 @@ def _load(table: Table, lines: Path, target: Path, *, after: Path | None = None)
 
 
 class LakeStore:
-    """Bronze and silver under one root directory."""
+    """Bronze and silver under one root directory; with `silver_only`, a copy without bronze, which is read
+    and never written: a table rebuilt without its records would be empty (mvp-online R4.8)."""
 
-    def __init__(self, root: Path) -> None:
-        self.root = root
+    def __init__(self, root: Path, *, silver_only: bool = False) -> None:
+        self.root, self.silver_only = root, silver_only
+
+    def _whole(self) -> None:
+        if self.silver_only:
+            raise SilverOnlyError("this copy of the lake has no bronze: it can only be read")
+
+    def _bronze(self, source: str) -> Path:
+        self._whole()
+        return self.root / "bronze" / source
 
     def bronze_files(self, source: str) -> list[Path]:
-        return sorted((self.root / "bronze" / source).glob("*.parquet"))
+        return sorted(self._bronze(source).glob("*.parquet"))
 
     def append_bronze(self, envelope: BronzeEnvelope) -> str:
         """Write the envelope to a new bronze file and return its ID. Existing files are never touched."""
-        directory = self.root / "bronze" / envelope.source
+        directory = self._bronze(envelope.source)
         directory.mkdir(parents=True, exist_ok=True)
         stem = f"{_received(envelope.received_at)}-{envelope.content_sha256[:12]}"
         row = (
@@ -405,7 +419,9 @@ class LakeStore:
     @contextlib.contextmanager
     def lock(self) -> Iterator[None]:
         """Hold the lake's lock, as a store and a rebuild do: one at a time, in this process or another,
-        each waiting its turn. It isn't re-entrant, and readers don't take it."""
+        each waiting its turn. It isn't re-entrant, and readers don't take it. A silver-only copy has none to
+        give, so nothing is stored to it or rebuilt in it."""
+        self._whole()
         self.root.mkdir(parents=True, exist_ok=True)
         with (self.root / LOCK).open("a") as handle:
             fcntl.flock(handle, fcntl.LOCK_EX)

@@ -122,6 +122,16 @@ The templates render offline with `terraform console` on mock values.
   - Nothing else is downloaded at run time: no DuckDB extension, no `httpfs` (R3.3).
 
   The lake is about 10 MB; the Lambda's `/tmp` holds 512 MB by default.
+
+  *Amended 2027-01-01 (R4.8, task 13):* the endpoint copies `silver/` only, 47 of the lake's 3,478 files that night. It
+  never read the rest, `bronze/`, one file for every read ever stored, and copying them had made its start outlast
+  Lambda's 10 seconds: in the 36 hours before, 60 of 78 starts did, and each ran again inside a player's request.
+  - `LakeCopy(..., silver_only=True)` lists and fetches `silver/` alone, and keeps its own state file. A folder where a
+    whole copy was made before is no trouble: that copy's state and its bronze files stay as they are, unread.
+  - Publishing deletes from S3 what a copy lacks, so a silver-only copy refuses to publish. Its `LakeStore` refuses to
+    open bronze, and to take the lake's lock, which every store and every rebuild takes first: a table rebuilt without
+    its records would be empty. `Stores.online` takes the copy itself, so the two can't disagree.
+  - The collector's copy stays whole: it stores, rebuilds and publishes. So does the owner's commands' (`--home s3://…`).
 - **One writer of the lake: the collector,** with reserved concurrency 1. The endpoint never writes the lake. When an
   answer needs fresher facts, it invokes the collector and waits, as the local server collects inside the answer
   today. A throttled invoke, because the schedule's run is in progress, answers from what's stored, with the refresh
@@ -208,6 +218,19 @@ The templates render offline with `terraform console` on mock values.
 - *Amended 2027-01-01 (`mvp-submissions`):* the endpoint also invokes the collector with `{"submit": {…}}`, one fact a
   player's Claude read. The collector stores it once, publishes it and returns its receipt. The inbox above was never
   built: the probe found no site that needed it.
+- *Approved by the owner on 2027-01-01, not built yet: a smaller copy for the collector too*, as `mvp-cold-start`, with a
+  deploy of its own after round 18. A cold run copies all 3,478 files. That's most of its 20 seconds, 0.4 more each day, and about 10 million S3 reads a month where the cost table
+  below expected 100,000: an estimated 4 USD a month, growing. The bill hasn't been checked. The collector needs bronze
+  for four things:
+  - to find a repeated submission and to check for recent news, for which the files' names are enough, with the few
+    records that match;
+  - to rebuild a table, which needs every one of its records: with some missing, answers would lose facts without an
+    error;
+  - to publish, which would have to compare bronze with what was listed. A record listed and not fetched would otherwise
+    be deleted from S3.
+
+  So it can list bronze and fetch a record only when it needs it, for a run of an estimated 2 to 3 seconds plus the pages
+  it reads. It changes the lake's one writer, so it comes with a property test of its own.
 
 ### C6. Alerts by e-mail (R6)
 
@@ -322,7 +345,7 @@ challenge or nothing is marked for the Mac.
 | P1 | For any sequence of reads, writes and appends from two `S3Files` on one bucket (`moto`), every append is kept, and every write either lands or raises `ConflictError`, never silently overwriting a newer version | R3.1, R3.2 |
 | P2 | For any header (missing, malformed, an unknown key, a known one), the app runs a tool only for a known key, and only as that key's player | R4.2 |
 | P3 | For any rendered deploy policy, the evaluator refuses every action on a resource outside `fantadamus-*` | R2.2, R2.3 |
-| P4 | For any lake on S3, the endpoint's copy after a refresh has the same files, byte for byte | R3.3 |
+| P4 | For any lake on S3, a whole copy after a refresh has the same files, byte for byte, and the endpoint's has the same silver files and nothing else | R3.3, R4.8 |
 
 ## Testing strategy
 
