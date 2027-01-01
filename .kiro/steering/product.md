@@ -173,7 +173,8 @@ stored read is a week old; requirements, design and tasks approved by the owner 
 deployed and signed off the same day, with its online check due at the European fixtures page's next weekly read.
 Found on 2027-01-01, while fixing the alerts: online, a fact a player's Claude submits stayed in one container and never
 reached the home. `mvp-submissions` hands it to the collector, which stores it for both players; requirements approved by
-the owner on 2027-01-01, to be built and deployed before round 17's deadline the next day; built the same day.
+the owner on 2027-01-01, to be built and deployed before round 17's deadline the next day; built and deployed the same day
+([report](../../docs/reports/spec-mvp-submissions.md)).
 Found while measuring it: most of the endpoint's starts ran past Lambda's 10 seconds, because each copied every read ever
 stored. The endpoint's part is `mvp-online` task 13. The collector copies them too: `mvp-cold-start` has it fetch a
 record only when it needs it; requirements approved by the owner on 2027-01-01, as recommended, covering the design and
