@@ -15,6 +15,7 @@ from typing import Any, Final
 from fantadamus.advice.advisor import Advisor, ReadingItem
 from fantadamus.advice.calibrate import Calibrator
 from fantadamus.advice.pages import PageReader
+from fantadamus.advice.submissions import HandOverTo
 from fantadamus.core.clock import Clock
 from fantadamus.core.clubs import Clubs
 from fantadamus.engine.constants import SIMULATIONS
@@ -63,6 +64,9 @@ class App:
     """What `read_page` reads with; None offline."""
     calibrating: bool = True
     """Whether an answer first scores a finished round that's due (mvp-recalibrate)."""
+    hand_over: HandOverTo | None = None
+    """Who stores a submission instead of this application's own lake: online, the collector
+    (mvp-submissions)."""
 
     def advisor(self, user: str) -> Advisor:
         """One user's view of the application: their rules, squads, fielded lineups and decisions."""
@@ -93,6 +97,7 @@ def build_app(
     collect_log: CollectLog | _Built | None = BUILT,
     pages: PageReader | _Built | None = BUILT,
     calibrating: bool = True,
+    hand_over: HandOverTo | None = None,
 ) -> App:
     """The application on one home. Offline (`transport=None`) it reads no page; a test harness may give its
     own collector, collection log or page reader in place of those `serve` builds."""
@@ -146,4 +151,4 @@ def build_app(
         collector=collector if isinstance(collector, Collector) else None,  # scoring reads pages itself
         collect_log=collect_log,
     )
-    return App(stores, config, clock, collector, collect_log, calibrator, pages, calibrating)
+    return App(stores, config, clock, collector, collect_log, calibrator, pages, calibrating, hand_over)

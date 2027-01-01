@@ -3,7 +3,9 @@
 - **The schedule** invokes it with `{"due": true}`. It reads the pages whose facts are due, as `collect --due`
 does on the Mac, scores a finished round, publishes what it wrote, and checks each player's alerts, sent by
 e-mail through SNS. - **The endpoint** invokes it with `{"facts": [...]}` when an answer needs fresher facts.
-It reads those, publishes what it wrote and returns the run's report, which the endpoint logs. - **The owner**
+It reads those, publishes what it wrote and returns the run's report, which the endpoint logs. It also hands
+over each fact a player's Claude submits, `{"submit": {...}}`, which is stored once, published and answered
+with its receipt (mvp-submissions design C3). - **The owner**
 invokes it with `{"probe": true}` (`make probe`, ADR-0010). It reads each approved page once, under ADR-0004's
 rules, stores nothing, and reports what each site answered.
 
@@ -25,6 +27,7 @@ from fantadamus.advice.advisor import load_reading_list
 from fantadamus.advice.alerts import Notify, check_player, recent_news
 from fantadamus.advice.app import Config, build_app
 from fantadamus.advice.calibrate import Calibrator
+from fantadamus.advice.submissions import Submitted, store_submitted
 from fantadamus.core.clock import Clock, utc_now
 from fantadamus.core.clubs import Clubs
 from fantadamus.lake.home import Stores
@@ -106,6 +109,14 @@ def run(
     stores = Stores.online(s3, bucket, prefix, copy.local)
     approved = load_allowed_hosts(root / "config" / "sources.toml")
     clubs = Clubs.from_toml((root / "config" / "clubs.toml").read_text(encoding="utf-8"))
+    if "submit" in event:
+        submitted = Submitted.model_validate(event["submit"])
+        handled = store_submitted(stores.lake, submitted, allowed_hosts=approved, clock=clock, clubs=clubs)
+        # Also when it was stored before: a publish that stopped half-way is completed, its marker included.
+        copy.publish(clock(), always_mark=handled.receipt is not None)
+        rows = handled.receipt.rows if handled.receipt is not None else 0
+        print(json.dumps({"submitted": submitted.tool, "rows": rows}))
+        return handled.model_dump(mode="json")
     reading = root / "config" / "reading_list.toml"
     config = load_collector(reading)
 

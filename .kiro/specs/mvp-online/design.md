@@ -134,6 +134,10 @@ The templates render offline with `terraform console` on mock values.
   collector. Only the schedule runs it, and a run's 5-minute timeout can't reach the next run 15 minutes later:
   the lake keeps one writer. An answer then uses facts up to 15 minutes old. Once AWS raises the quota, `true`
   and one more `make deploy` restore the reservations and the on-demand collect.
+
+  *Amended 2027-01-01 (`mvp-submissions`):* the submit tools stored a fact in the endpoint's own copy, where one container
+  alone saw it until the next refresh. The endpoint now hands each submission to the collector, waits up to 40 seconds
+  while it's busy, and says a fact is stored only once it's published. Its copy holds only what was published.
 - **`Stores.online(bucket, prefix, lake_copy)`** beside `Stores.at(home)` builds every store on `S3Files`, and the
   lake on the copy. The command line gains `--home s3://<bucket>/<prefix>` for the owner's commands, which use the
   same constructor.
@@ -201,6 +205,9 @@ The templates render offline with `terraform console` on mock values.
   whoever asks. The endpoint's collector is `RemoteCollector`, behind a `Collects` protocol (`reads`, `collect`)
   that the advisor now takes; it is built, with `read_page` on the same named sites, only once a site is named.
   `LakeCopy.publish` leaves the marker where it was when nothing changed, so a quiet run costs the readers nothing.
+- *Amended 2027-01-01 (`mvp-submissions`):* the endpoint also invokes the collector with `{"submit": {…}}`, one fact a
+  player's Claude read. The collector stores it once, publishes it and returns its receipt. The inbox above was never
+  built: the probe found no site that needed it.
 
 ### C6. Alerts by e-mail (R6)
 

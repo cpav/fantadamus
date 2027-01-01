@@ -23,6 +23,7 @@ MARKED = {
     "tests/property/fixes/test_retry.py::test_p2_one_robots_try_a_run_and_no_page_requested",
     "tests/property/recalibrate/test_sets.py::test_p4_same_set",
     "tests/property/review/test_record.py::test_p5_append_only",
+    "tests/property/submissions/test_kept.py::test_p1_each_submission_reported_stored_is_there_once",
     "tests/property/xy/test_decision_log.py::test_p8_log_only_grows",
     "tests/integration/store/test_append.py::test_p1_appending_gives_what_a_rebuild_gives",
     "tests/integration/store/test_newest.py::test_p5_the_newest_submission_and_nothing_later",

@@ -314,7 +314,8 @@ again over the old one in the project's instructions, keeping your league profil
 
 ## If something goes wrong
 
-- **Claude says a fact is still missing right after submitting it:** ask again a minute later.
+- **Claude says Fantadamus is busy and didn't store a fact, or couldn't confirm that it was stored** (online only): ask
+  Claude to submit it again a minute later. A fact sent twice is stored once.
 - **Claude doesn't know a tool or an answer this guide describes:** Claude Desktop is still running older code. Quit
   it with ⌘Q and open it again.
 - **`fantadamus` shows an error in Settings → Developer:** the log is in

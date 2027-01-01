@@ -70,10 +70,13 @@ usual way in. How often one has been lost isn't known.
 
 **User Story:** As a player, I want to be told when a fact wasn't stored, so that my Claude can submit it again.
 
-- **R2.1** WHILE the collector is busy, a submission SHALL wait for it, up to 40 seconds *(start)*, inside the
-  endpoint's 60.
+- **R2.1** WHILE the collector is busy, a submission SHALL wait for it, up to 40 seconds *(start)*. THE submit tool
+  SHALL answer inside the endpoint's 60 seconds, its own cold start and the store included, and wait less when that
+  leaves less. *Made precise while building:* as approved, it said "inside the endpoint's 60".
 - **R2.2** IF the collector is still busy then, or the store fails, THEN the submit tool SHALL say that the fact wasn't
-  stored and that Claude should submit it again in a minute. It SHALL never report a fact stored that isn't.
+  stored and that Claude should submit it again in a minute. It SHALL never report a fact stored that isn't. *Made
+  precise while building:* IF the collector took the fact and may still store it, THEN the tool SHALL say that it isn't
+  confirmed, never that it wasn't stored.
 - **R2.3** WHEN the same submission arrives twice online (the same page, time read and facts), THE SYSTEM SHALL store
   it once, and report it stored both times.
 - **R2.4** WHEN several submissions arrive at once, each SHALL be stored or refused as if it had come alone.
@@ -132,7 +135,7 @@ it.
     be built.
 - **How often the collector is busy:** the run measured on 1 January, with its alert checks, took 30 seconds. One
   such run every 15 minutes is about 3% of the time. A run may take up to 5 minutes, and then R2.2 applies. The design
-  confirms the 40 seconds from the collector's log.
+  sets the wait from what it measures.
 - **The scheduled run (R2.5):** the schedule invokes the collector asynchronously, and AWS keeps a refused event and
   tries it again for up to 6 hours. An answer's read already relies on this.
 - **Cost:** each submission is one short run of the collector, within the free tier.
