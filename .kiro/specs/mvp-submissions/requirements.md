@@ -1,7 +1,8 @@
 # Requirements Document: `mvp-submissions` (between Phase 3 and v1)
 
-Status: **Draft for the owner's approval, 2027-01-01** · Workflow: requirements-first · Depends on: `mvp-online` (the
-endpoint, the collection Lambda, the lake's one writer), `mvp-store` (how a store adds its rows) · Abbreviation:
+Status: **Approved by the owner, 2027-01-01** ("approve build it and deploy it now before round 17"): decision 1 as
+recommended, decision 2 changed · Workflow: requirements-first · Depends on: `mvp-online` (the endpoint, the
+collection Lambda, the lake's one writer), `mvp-store` (how a store adds its rows) · Abbreviation:
 `sb` · Research: the code on 1 January 2027, with tests on `moto`; AWS's pages on asynchronous invocation (sources
 below)
 
@@ -95,7 +96,8 @@ it.
   property test.
 - **R4.2** On a fresh copy of the owner's home, every answer SHALL stay the same (`mvp-app`'s answers tool).
 - **R4.3** THE slice SHALL need no new AWS resource, permission, dependency or service.
-- **R4.4** THE deploy SHALL wait for the owner's approval of its plan, and SHALL fall between rounds (decision 2).
+- **R4.4** THE deploy SHALL wait for the owner's approval of its plan, and SHALL come before round 17's deadline, 2
+  January 2027 at 12:30 in Rome (decision 2). *Changed on approval:* the draft put it between rounds 17 and 18.
 - **R4.5** THE docs SHALL say how a submission is stored online: `mvp-online`'s design C3 and C5, `tech.md` and the
   setup guide.
 
@@ -144,11 +146,14 @@ it.
   copy. It keeps one writer, and a submission counts from the next request.
 - **The endpoint doesn't write the lake itself,** even with S3's conditional writes: a store changes several files at
   once, and two writers could each publish a table without the other's rows.
-- **The design and the tasks follow in one pull request,** after this approval.
+- **The design, the tasks and the build follow in one pull request:** the owner's "build it" covers them.
 - **The failing tests aren't in this pull request:** `main` stays green, and an expected failure would be a suppression.
   They open task 1.
 
 ## Decisions for the owner
+
+Decided by the owner on 2027-01-01 ("approve build it and deploy it now before round 17"): the first as recommended; the
+second changed, to be built now and deployed before round 17's deadline.
 
 1. **What does a submission do while the collector is busy?**
    - **Recommendation: wait up to 40 seconds, then say it wasn't stored.** That covers a run with its alert
