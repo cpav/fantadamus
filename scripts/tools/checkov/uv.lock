@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.*"
 
 [manifest]
@@ -312,7 +312,7 @@ wheels = [
 
 [[package]]
 name = "checkov"
-version = "3.4.13"
+version = "3.4.15"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiodns" },
@@ -360,9 +360,9 @@ dependencies = [
     { name = "urllib3" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/35/b6/124694f2bd7e9aeb81ef24371eb7149b8543ac1c37a417784a7a31ee5fe9/checkov-3.4.13.tar.gz", hash = "sha256:2d3f5eaddaa710a1be5b29cfaf9890e53274e087ffe132441654a5627df96943", size = 1029302, upload-time = "2026-12-01T10:46:49.791Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e2/32/ef5b167631e6fdc8b75d8ea39fc9fa9a495f39b5fdb314d445c3eb623826/checkov-3.4.15.tar.gz", hash = "sha256:52e57271fd8a8e3920e46d20c51e83a9a4adeda57387c1a7d55bcac15da3455e", size = 1030776, upload-time = "2026-12-13T09:47:07.687Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/94/ce68af7f914309275c0104745941f238d1ce65f36a56a85e423166d84ca2/checkov-3.4.13-py3-none-any.whl", hash = "sha256:6317fa09ee3d32495c5b82cbc32156ecb8190aab2e959a14eff9bd25d3b2c4be", size = 2381203, upload-time = "2026-12-01T10:46:45.12Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/61/bb5fa89f6a6736abb3e8d6482e704d9a60424bd239a22e355f3cbf95f5a5/checkov-3.4.15-py3-none-any.whl", hash = "sha256:a317eefbf599a08d832dfce6bab33d38bcc229f1abdd3a818b6eccc3ffeb06f0", size = 2386900, upload-time = "2026-12-13T09:47:04.303Z" },
 ]
 
 [[package]]
@@ -521,7 +521,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "checkov", specifier = "==3.4.13" }]
+requires-dist = [{ name = "checkov", specifier = "==3.4.15" }]
 
 [[package]]
 name = "frozenlist"
