@@ -34,14 +34,14 @@ the approved [requirements](requirements.md) and the [design](design.md)
     - _Test: **AT-8** the answers tool and `tests/infra/test_plan_snapshot.py`; **AT-10**
       `tests/acceptance/submissions/test_docs.py`; the times, in the design_
 
-- [ ] 2. The deploy, the online check and the report
+- [x] 2. The deploy, the online check and the report
   - Branch: `docs/sb-2-report` · Depends on: 1 · ADRs: none
-  - [ ] 2.1 **Owner:** approve the plan of `make deploy`, before round 17's deadline; the smoke test passes.
+  - [x] 2.1 **Owner:** approve the plan of `make deploy`, before round 17's deadline; the smoke test passes.
     - _Requirements: R4.4_
     - _Test: the deploy's plan line and the smoke test, in the report_
-  - [ ] 2.2 One submission online, found by the other key's answer, and the next scheduled run; by counts.
+  - [x] 2.2 One submission online, found by the other key's answer, and the next scheduled run; by counts.
     - _Requirements: R1.1, R2.5_
     - _Test: **AT-9**, in the report_
-  - [ ] 2.3 **Owner:** sign the spec off.
+  - [x] 2.3 **Owner:** sign the spec off.
     - _Requirements: all_
     - _Test: the report_
