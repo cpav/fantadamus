@@ -267,3 +267,11 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - On the owner's Mac: 3.3 seconds instead of 6.1 on a copy of the home of 15 December, 2.8 of them loading Python
       code, and 113 of 113 answers identical. Deployed the same evening: the first start took 3.5 seconds in the log,
       and the smoke test passed (AT-11).
+
+- [x] 14. A failed scoring holds back neither facts nor alerts (the owner, 2027-01-01: "everything you found needs to
+  addressed or fixed and deployed before the round tomorrow")
+  - Branch: `fix/on-14-scoring` · Depends on: 6, 11 · ADRs: none
+  - [x] 14.1 The collector logs a scoring that fails, publishes what it read and checks the alerts. Found by reading the
+    code on 2027-01-01; no scoring has failed online so far.
+    - _Requirements: R5.5_
+    - _Test: `tests/integration/online/test_scoring_fails.py`_

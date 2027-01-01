@@ -196,6 +196,9 @@ The templates render offline with `terraform console` on mock values.
     `lake/_written.json`, and then runs the alert check (C6).
   - The endpoint invokes it with `{"facts": [...]}` for an answer; the schedule invokes it with `{"due": true}`.
   - It runs for at most five minutes, at 1,024 MB.
+  - *Amended 2027-01-01 (R5.5, task 14):* a scoring that fails is logged and the run goes on. Before, its error ended the
+    run between reading and publishing: the pages counted as read, their facts were lost until they were due again, and
+    no run checked an alert until the scoring worked.
 - **The schedule:** EventBridge Scheduler, `rate(15 minutes)`, invoking the collector. `collect --due` decides which
   pages are due, at `mvp-next-round`'s cadences, as on the Mac.
 - **The robots cache, the collection log and the reading list** live in the home on S3, as on the Mac. The reading
