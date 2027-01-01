@@ -100,8 +100,8 @@ its start running again and the cold collector took about 36 of the 50 seconds, 
 missed that most starts already ran again, and put that one to two weeks ahead.
 
 The endpoint's half is cured by `mvp-online` task 13, the same night: it no longer copies bronze, which it never read.
-Its start takes 3.3 seconds on the owner's Mac, 2.8 of them loading Python code, so it should stay well inside Lambda's
-10 seconds and take nothing from the request. The log will say after the deploy.
+Its start takes 3.3 seconds on the owner's Mac, 2.8 of them loading Python code, and 3.5 on AWS, in the
+first start after the deploy. That's well inside Lambda's 10 seconds, so it takes nothing from the request.
 
 ## Error handling
 

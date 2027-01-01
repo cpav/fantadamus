@@ -265,4 +265,5 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Requirements: R4.4, R4.8_
     - _Test: the times and the answers' counts, in the pull request; after the deploy, the start in the log_
     - On the owner's Mac: 3.3 seconds instead of 6.1 on a copy of the home of 15 December, 2.8 of them loading Python
-      code, and 113 of 113 answers identical. Due after the deploy: the start in the log, and AT-11's second half.
+      code, and 113 of 113 answers identical. Deployed the same evening: the first start took 3.5 seconds in the log,
+      and the smoke test passed (AT-11).

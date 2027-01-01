@@ -123,7 +123,7 @@ The templates render offline with `terraform console` on mock values.
 
   The lake is about 10 MB; the Lambda's `/tmp` holds 512 MB by default.
 
-  *Amended 2027-01-01 (R4.8, task 13):* the endpoint copies `silver/` only, 47 of the lake's 3,478 files that night. It
+  *Amended 2027-01-01 (R4.8, task 13):* the endpoint copies `silver/` only, 45 of the lake's 3,478 files that night. It
   never read the rest, `bronze/`, one file for every read ever stored, and copying them had made its start outlast
   Lambda's 10 seconds: in the 36 hours before, 60 of 78 starts did, and each ran again inside a player's request.
   - `LakeCopy(..., silver_only=True)` lists and fetches `silver/` alone, and keeps its own state file. A folder where a
