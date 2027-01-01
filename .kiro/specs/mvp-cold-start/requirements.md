@@ -1,19 +1,24 @@
 # Requirements Document: `mvp-cold-start` (between Phase 3 and v1)
 
-Status: **Draft, for the owner's approval** · Workflow: requirements-first · Depends on: `mvp-online` (the endpoint, the
-collection Lambda, the lake's copy), `mvp-submissions` (a submission stored once) · Abbreviation: `cl` · Research: the
-code on 1 January 2027, a test of every tool on a copy without `bronze/`, timings on a made-up lake of today's size, and
+Status: **Approved by the owner on 2027-01-01**, with all three recommendations · Workflow:
+requirements-first · Depends on: `mvp-online` (the endpoint, the collection Lambda, the lake's copy), `mvp-submissions`
+(a submission stored once) · Abbreviation: `cl` · Research: the code on 1 January 2027, a test of every tool on a copy without `bronze/`, timings on a made-up lake of today's size, and
 AWS's page on how a Lambda starts (sources below)
 
 ## Introduction
 
-Online, each new Lambda container first copies the whole lake from S3 to its own disk. Nearly all of the lake is
-`bronze/`, one small file for every read ever stored, and it grows by about 70 files a day. The endpoint copies those
-files and never opens them: its answers come from `silver/`, a few files for each table.
+Until 2027-01-01, online, each new Lambda container first copied the whole lake from S3 to its own disk. The collector's
+still does. Nearly all of the lake is
+`bronze/`, one small file for every read ever stored, and it grows by about 70 files a day. The endpoint never
+opened those files: its answers come from `silver/`, a few files for each table.
 
-AWS gives a container 10 seconds to start. Past that, it runs the start again inside the player's request, more slowly:
-an estimated half of the endpoint's 60 seconds. On 1 January 2027 a start took 8.6 seconds, 9.4 at the longest, and it
-grows by about 0.1 a day. So the first starts pass the limit around 7 January, and a typical one around 15 January.
+AWS gives a container 10 seconds to start. Past that, it runs the start again inside the player's request. In the 36
+hours before this was written, 60 of the endpoint's 78 starts did; the one looked at then took 14.6 seconds more. The
+other 18 took 8.2 to 9.4. *(Corrected 2027-01-01: the draft had counted only those 18, and expected the first starts to
+pass the limit around 7 January.)*
+
+**The endpoint's part, requirements 1 and 2, is `mvp-online` task 13 (its R4.8),** built the same evening because the
+owner asked for it then. What's left here is the collector's part: requirement 3, and requirement 4 as it applies to it.
 
 **Who reads bronze,** confirmed in the code:
 
@@ -24,9 +29,8 @@ grows by about 0.1 a day. So the first starts pass the limit around 7 January, a
 | Checking whether news arrived in the last 30 minutes, by the records' names | The collector |
 | Any answer, or any other tool | Nowhere |
 
-`tests/integration/online/test_without_bronze.py`, in this pull request, asks every tool the endpoint serves twice, on a
-whole copy and on one without bronze. The answers are the same. Of the submit tools it asks one: they all hand over the
-same way.
+`mvp-online`'s AT-11, `tests/integration/online/test_silver_only.py`, asks every tool the endpoint serves twice, on a
+whole copy and on one without bronze. The answers are the same.
 
 **What leaving bronze out saves.** The times were measured on the owner's Mac on a made-up lake of 3,444 files, 3,374 of
 them bronze, with S3's usual waits:
@@ -34,7 +38,7 @@ them bronze, with S3's usual waits:
 | A new container | The whole lake | Without bronze |
 |---|---|---|
 | The endpoint's start, on the Mac | 7.7 s, 3,448 requests to S3 | 2.8 s, 71 requests |
-| The endpoint's start, on AWS | 8.6 s (from its logs) | about 3 s (estimated) |
+| The endpoint's start, on AWS | 8.2 to 9.4 s, or past 10 and run again (from its logs) | 3.5 s (from its log, the first start) |
 | The collector's run, on AWS | 19.9 s (from its logs) | 2 to 3 s, plus the pages it reads (estimated) |
 
 **The collector's copy also costs money.** AWS's logs show every scheduled run in a new container, and there are 2,880
@@ -62,6 +66,9 @@ half of March. The bill hasn't been checked.
 
 ## Requirements
 
+Requirements 1 and 2 are built by `mvp-online` task 13, with its AT-11, P4 and `test_partial_copy.py`. R1.5 was met by
+the first start after the deploy: 3.5 seconds.
+
 ### Requirement 1: The endpoint copies only what it reads
 
 **User Story:** As a player, I want my first question of the day answered as quickly in May as now.
@@ -85,8 +92,6 @@ half of March. The bill hasn't been checked.
 
 ### Requirement 3: The collector fetches a record only when it needs it
 
-*Only if decision 1 is taken as recommended.*
-
 **User Story:** As the owner, I want the scheduled run to stay short and nearly free as the season's records grow.
 
 - **R3.1** WHEN a collector container starts, it SHALL list bronze and fetch none of its records.
@@ -103,15 +108,15 @@ half of March. The bill hasn't been checked.
   SHALL R3.2 to R3.4 together.
 - **R4.2** On a fresh copy of the owner's home, every answer SHALL stay the same (`mvp-app`'s answers tool).
 - **R4.3** THE slice SHALL need no new AWS resource, permission, dependency or service.
-- **R4.4** Each deploy SHALL wait for the owner's approval of its plan. The endpoint's SHALL come between rounds 17 and
-  18 (decision 2), and the collector's in a deploy of its own, after round 18.
+- **R4.4** Each deploy SHALL wait for the owner's approval of its plan. The endpoint's came first
+  (decision 2), and the collector's SHALL come in a deploy of its own, after round 18.
 - **R4.5** THE docs SHALL say what each Lambda copies: `mvp-online`'s design C3 and its cost table, and `tech.md`.
 
 ## Acceptance tests
 
 | Test | Proves | Requirement |
 |---|---|---|
-| AT-1 | Every tool the endpoint serves answers the same with and without bronze (in this pull request) | R1.2 |
+| AT-1 | Every tool the endpoint serves answers the same with and without bronze (`mvp-online` AT-11) | R1.2 |
 | AT-2 | On `moto`: a start and a refresh ask S3 for nothing under `bronze/`, and a start makes as many requests with 10 records as with 2,000 | R1.1, R1.4 |
 | AT-3 | Property: for any two lakes published in turn, the endpoint's copy holds the silver files of the second; and a refresh that meets a publish half-way still ends with them | R1.3 |
 | AT-4 | A copy without bronze refuses to publish, and S3 is unchanged | R2.1 |
@@ -162,22 +167,13 @@ half of March. The bill hasn't been checked.
   - containers kept warm, which AWS charges for all the time they're kept;
   - old records packed into bigger files, which changes the lake's layout and its rule that a record is never rewritten.
 
-## Decisions for the owner
+## Decisions taken by the owner (2027-01-01, as recommended)
 
-1. **Should the collector's copy shrink too?**
-   - **Recommendation: yes, as this spec's second task, deployed on its own after round 18.** Runs drop from about 20
-     seconds to 2 or 3, and the estimated 4 USD a month, which grows, to well under 1. It changes the lake's one writer,
-     so it gets its own property test and its own deploy.
-   - **Alternative: the endpoint only.** It's the smaller change and the urgent one. The collector then needs a spec of
-     its own before March.
-2. **When is the endpoint's part built and deployed?**
-   - **Recommendation: build it now, and deploy it between rounds 17 and 18,** after round 17's last match and more than
-     a day before round 18's deadline. The first starts are expected to pass the limit around 7 January.
-   - **Alternative: after round 18.** Nothing changes online during the trial rounds, but by then some first answers
-     may take half a minute longer.
-3. **Does this approval cover the design and the tasks?**
-   - **Recommendation: yes,** as for `mvp-confirmed`. They follow in the build's pull request, and the time is short.
-   - **Alternative: each comes for approval in turn,** which makes a deploy before round 18 unlikely.
+1. **The collector's copy shrinks too,** as a task of its own, deployed on its own after round 18. Runs drop from about 20
+   seconds to an estimated 2 or 3, and the estimated 4 USD a month, which grows, to well under 1.
+2. **The endpoint's part is built now and deployed between rounds 17 and 18.** The same evening the owner changed
+   that to the same night; it was deployed at 21:15 UTC, with its plan approved.
+3. **This approval covers the design and the tasks,** which follow in the build's pull request.
 
 ## Sources
 

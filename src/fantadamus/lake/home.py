@@ -100,10 +100,11 @@ class Stores:
         )
 
     @classmethod
-    def online(cls, client: Any, bucket: str, prefix: str, lake_copy: Path) -> Stores:
+    def online(cls, client: Any, bucket: str, prefix: str, copy: LakeCopy) -> Stores:
         """Every store of a home on S3 (mvp-online design C3): each private folder an `S3Files` under the
-        prefix, and the lake the local copy `LakeCopy` keeps, which DuckDB reads. The copy is already in the
-        current layout: the owner's home was moved before it was brought up."""
+        prefix, and the lake the local copy `LakeCopy` keeps, which DuckDB reads; a silver-only copy is only
+        read (R4.8). The copy is already in the current layout: the owner's home was moved before it was
+        brought up."""
 
         def at(folder: str) -> S3Files:
             return S3Files(client, bucket, f"{prefix.strip('/')}/{folder}")
@@ -111,8 +112,8 @@ class Stores:
         league = at("league")
         here = Path("online")  # the stores' own roots, for their messages; their files are on S3
         return cls(
-            home=lake_copy.parent,
-            lake=LakeStore(lake_copy),
+            home=copy.local.parent,
+            lake=LakeStore(copy.local, silver_only=copy.silver_only),
             rules=RulesStore(here / "league", league),
             squads=SquadStore(here / "league", league),
             fielded=FieldedStore(here / "league", league),
@@ -142,4 +143,4 @@ def open_home(text: str, command: str, client: Callable[[], Any] = _s3_client) -
         s3, online.bucket, f"{online.prefix}/lake", S3_CACHE / online.bucket / online.prefix / "lake"
     )
     copy.refresh()
-    return Stores.online(s3, online.bucket, online.prefix, copy.local)
+    return Stores.online(s3, online.bucket, online.prefix, copy)
