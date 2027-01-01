@@ -14,6 +14,7 @@ is requested from AWS (R5.1)."""
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import time
@@ -91,6 +92,17 @@ def _players(stores: Stores) -> list[str]:
     return sorted({player_of(name) for name in names})  # a league's key is its player's (mvp-leagues C1)
 
 
+def _scored(calibrator: Calibrator, at: dt.datetime) -> int | None:
+    """The round this run scored, if one was due. When scoring fails, the run's log says so and the run goes
+    on: the facts it read are still to be published, and the alerts to be checked (mvp-online R5.5)."""
+    try:
+        report = calibrator.if_due(at)
+    except Exception as error:  # whatever it is: the next run tries the scoring again
+        print(json.dumps({"scoring failed": f"{type(error).__name__}: {error}"}))
+        return None
+    return report.round if report is not None else None
+
+
 def run(
     event: Mapping[str, Any],
     env: Mapping[str, str],
@@ -153,7 +165,7 @@ def run(
         collector=reads,
         collect_log=stores.collect_log,
     )
-    scored = calibrator.if_due(clock())
+    scored = _scored(calibrator, clock())
     published = copy.publish(clock())
     alerts: dict[str, str] = {}
     topic = env.get("FANTADAMUS_ALERTS_TOPIC")
@@ -171,7 +183,7 @@ def run(
     return {
         "due": due.due if due is not None else [],
         "published": published,
-        "scored": scored.round if scored is not None else None,
+        "scored": scored,
         "alerts": alerts,
     }
 

@@ -142,6 +142,9 @@ asked about.
   does when a page can't be read.
 - **R5.4** Every read SHALL keep ADR-0004's rules: robots.txt honoured, one request a second per host, an identifying
   user agent, and the robots cache in the home.
+- **R5.5** *(added 2027-01-01, the owner: "everything you found needs to addressed or fixed")* IF scoring a finished
+  round fails during a scheduled run, THEN the run SHALL still publish the facts it read and check the alerts, and its
+  log SHALL say that the scoring failed.
 
 ### Requirement 6: Alerts to both players
 
