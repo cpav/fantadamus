@@ -124,6 +124,9 @@ answers as on the Mac.
 - **R4.6** `fantadamus serve` on stdio SHALL keep working, for development and as the fallback.
 - **R4.7** *(added 2027-01-01, the owner: "Yes, fix it tonight")* WHEN a client asks to listen for the server's own
   messages, THE endpoint SHALL refuse at once, as MCP allows, and hold no connection open.
+- **R4.8** *(added 2027-01-01, the owner: "fix the slow start tonight too")* THE endpoint's copy of the lake SHALL hold
+  `silver/` only, neither listing nor fetching `bronze/`, and every tool SHALL answer as it does on a whole copy. Such a
+  copy SHALL never be published and its tables never stored to or rebuilt. THE collector's copy SHALL stay whole.
 
 ### Requirement 5: Where pages are read
 
@@ -208,6 +211,7 @@ asked about.
 | AT-8 | The probe's result is in ADR-0010, and each site's pages are read where R5 says | R5 |
 | AT-9 | Both players answered from their own Claude apps by the endpoint (Phase 3's exit gate) | R8.3 |
 | AT-10 | Ten CI runs of the spec's last commit: the median is under 5 minutes | R10.3 |
+| AT-11 | Every tool the endpoint serves, and a round's score, the same on a copy without `bronze/` as on a whole one, before and after the collector publishes; after the deploy, the start is well under 10 seconds | R4.8 |
 
 ## Review (Analyze-Requirements style)
 

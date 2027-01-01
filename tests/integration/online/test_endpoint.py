@@ -76,9 +76,8 @@ async def test_each_request_sees_what_the_collector_last_published(tmp_path: Pat
     with aws_with_a_home(tmp_path) as (s3, ssm, key, env):
         app = endpoint.build(env, s3, ssm)
         copy = tmp_path / "lake"
-        assert (copy / "layout.json").is_file()
-        s3.put_object(Bucket=BUCKET, Key="home/lake/bronze/fixtures/new.parquet", Body=b"new rows")
+        s3.put_object(Bucket=BUCKET, Key="home/lake/silver/fixtures/new.parquet", Body=b"new rows")
         s3.put_object(Bucket=BUCKET, Key=f"home/lake/{MARKER}", Body=b'{"written": 2}')
         async with running(app), calling(app, key) as owner:
             await _tools(owner)
-        assert (copy / "bronze" / "fixtures" / "new.parquet").read_bytes() == b"new rows"
+        assert (copy / "silver" / "fixtures" / "new.parquet").read_bytes() == b"new rows"

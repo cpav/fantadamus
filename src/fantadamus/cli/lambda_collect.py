@@ -106,7 +106,7 @@ def run(
     root = Path(env.get("FANTADAMUS_ROOT", str(ROOT)))
     copy = LakeCopy(s3, bucket, f"{prefix}/lake", Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY))))
     copy.refresh()
-    stores = Stores.online(s3, bucket, prefix, copy.local)
+    stores = Stores.online(s3, bucket, prefix, copy)
     approved = load_allowed_hosts(root / "config" / "sources.toml")
     clubs = Clubs.from_toml((root / "config" / "clubs.toml").read_text(encoding="utf-8"))
     if "submit" in event:

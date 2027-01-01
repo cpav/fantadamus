@@ -30,6 +30,7 @@ from tests.submissions_harness import (
     names,
     published,
     records,
+    silver,
     submitted,
     tree,
 )
@@ -90,7 +91,7 @@ async def test_at2_a_submission_outlives_the_next_run(tmp_path: Path, fact: str)
         now.collector.run({"facts": [fact]})
         await _tools(now.here)
         assert "Rossi" in names(now.one)
-        assert tree(now.one) == tree(published(now.s3, tmp_path / "s3"))
+        assert tree(now.one) == silver(published(now.s3, tmp_path / "s3"))
 
 
 async def test_at2_the_copy_is_the_lake_across_the_end_of_a_month(tmp_path: Path) -> None:
@@ -105,7 +106,7 @@ async def test_at2_the_copy_is_the_lake_across_the_end_of_a_month(tmp_path: Path
         now.collector.run({"facts": ["injuries"]})
         await _tools(now.here)
         assert names(now.one) == ["Bianchi", "Neri", "Rossi"]
-        assert tree(now.one) == tree(published(now.s3, tmp_path / "s3"))
+        assert tree(now.one) == silver(published(now.s3, tmp_path / "s3"))
 
 
 @pytest.mark.parametrize(

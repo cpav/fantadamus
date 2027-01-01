@@ -1,5 +1,6 @@
-"""mvp-online P4 (R3.3): whatever the lake on S3 holds, the endpoint's copy after a refresh has the same
-files, byte for byte; and with the marker unmoved, a refresh copies nothing."""
+"""mvp-online P4 (R3.3, R4.8): whatever the lake on S3 holds, a whole copy after a refresh has the same files,
+byte for byte, and the endpoint's the same silver files and nothing else; and with the marker unmoved, a
+refresh copies nothing."""
 
 from __future__ import annotations
 
@@ -51,6 +52,7 @@ def test_p4_the_copy_is_the_lake(client: Any, first: dict[str, bytes], second: d
     with tempfile.TemporaryDirectory() as folder:
         writer = LakeCopy(client, BUCKET, lake_prefix, Path(folder) / "writer")
         reader = LakeCopy(client, BUCKET, lake_prefix, Path(folder) / "reader")
+        silver = LakeCopy(client, BUCKET, lake_prefix, Path(folder) / "silver", silver_only=True)
         for lake in (first, second):
             for name in _tree(writer.local):
                 (writer.local / name).unlink()
@@ -58,6 +60,9 @@ def test_p4_the_copy_is_the_lake(client: Any, first: dict[str, bytes], second: d
                 (writer.local / name).parent.mkdir(parents=True, exist_ok=True)
                 (writer.local / name).write_bytes(data)
             writer.publish(AT)
-            reader.refresh()
+            for copy in (reader, silver):
+                copy.refresh()
+                assert copy.refresh() is False  # the marker hasn't moved
             assert _tree(reader.local) == lake
-            assert reader.refresh() is False  # the marker hasn't moved
+            in_silver = {name: data for name, data in lake.items() if name.startswith("silver/")}
+            assert _tree(silver.local) == in_silver

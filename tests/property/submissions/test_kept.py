@@ -1,6 +1,6 @@
 """mvp-submissions AT-5, P1 (R1.1, R2.3, R2.4, R4.1): for any order of submissions, repeats, failed
 publishes, new collector containers and scheduled runs, the lake on S3 holds each submission reported stored
-exactly once, and an endpoint's copy is that lake after a refresh."""
+exactly once, and an endpoint's copy is that lake's silver after a refresh."""
 
 from __future__ import annotations
 
@@ -26,7 +26,17 @@ from fantadamus.mcp.endpoint import ANSWERED_BY, HandOver
 from tests.aws_harness import BUCKET
 from tests.hypothesis_profiles import disk_bound
 from tests.memory_s3 import MemoryS3
-from tests.submissions_harness import NOON, ONLINE, Collector, client_error, injury, published, records, tree
+from tests.submissions_harness import (
+    NOON,
+    ONLINE,
+    Collector,
+    client_error,
+    injury,
+    published,
+    records,
+    silver,
+    tree,
+)
 
 NAMES = ("Rossi", "Neri", "Verdi")
 STEPS = st.lists(
@@ -68,7 +78,7 @@ def test_p1_each_submission_reported_stored_is_there_once(
         env = {"FANTADAMUS_BUCKET": BUCKET, "FANTADAMUS_PREFIX": "home"}
         collector = Collector(s3, env | ONLINE, folder)
         hand_over = HandOver(collector, "fantadamus-collect", lambda: ANSWERED_BY)
-        reader = LakeCopy(s3, BUCKET, "home/lake", folder / "endpoint")
+        reader = LakeCopy(s3, BUCKET, "home/lake", folder / "endpoint", silver_only=True)
         stored: set[tuple[str, dt.datetime]] = set()
         stopped = False  # the last publish that should have moved the marker stopped half-way
         for step, name, minutes in steps:
@@ -97,7 +107,7 @@ def test_p1_each_submission_reported_stored_is_there_once(
         # Only at the end: each shorter order is an example of its own.
         lake = published(s3, folder / "s3")
         if not stopped:  # until the next submission, readers may keep what they had
-            assert tree(reader.local) == tree(lake)
+            assert tree(reader.local) == silver(lake)
         held = Counter((row.name, row.captured_at) for row in read_silver(LakeStore(lake), INJURIES))
         kept = Counter((_injured(record), record.captured_at) for record in records(lake))
         for one in stored:

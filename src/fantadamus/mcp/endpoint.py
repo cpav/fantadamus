@@ -2,8 +2,8 @@
 environment, served by `uvicorn` through the Lambda Web Adapter.
 
 - The home is on S3 (`FANTADAMUS_BUCKET`, under `FANTADAMUS_PREFIX`, `home` by default): the private files
-  through `S3Files`, the lake through its copy in `/tmp`, which each request refreshes if the collector has
-  written since.
+  through `S3Files`, the lake's silver through its copy in `/tmp`, which each request refreshes if the
+  collector has written since. Nothing here reads bronze or writes the lake, and the copy refuses both (R4.8).
 - The players' keys are the hashes under `/fantadamus/keys` in SSM (ADR-0009).
 - No page is read from AWS until ADR-0010's result names its site in `FANTADAMUS_READ_FROM_AWS` (R5.1). Until
   then the application has no collector and no page reader, so `collect` and `read_page` aren't served, and a
@@ -210,9 +210,10 @@ def build(
     their own; `started` is when this container began, by `time.monotonic`."""
     bucket, prefix = env["FANTADAMUS_BUCKET"], env.get("FANTADAMUS_PREFIX", "home")
     root = Path(env.get("FANTADAMUS_ROOT", str(ROOT)))  # where config/ and docs/ are, in the zip on AWS
-    copy = LakeCopy(s3, bucket, f"{prefix}/lake", Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY))))
+    lake = Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY)))
+    copy = LakeCopy(s3, bucket, f"{prefix}/lake", lake, silver_only=True)  # all an answer reads (R4.8)
     copy.refresh()
-    stores = Stores.online(s3, bucket, prefix, copy.local)
+    stores = Stores.online(s3, bucket, prefix, copy)
     hosts = load_allowed_hosts(root / "config" / "sources.toml")
     clubs = Clubs.from_toml((root / "config" / "clubs.toml").read_text(encoding="utf-8"))
     reading = root / "config" / "reading_list.toml"

@@ -3,7 +3,10 @@
 DuckDB reads the lake from a local folder, as on the Mac. The lake's one writer, the collector, publishes what
 it wrote and then moves a marker, `_written.json`. A reader refreshes its copy only when the marker has moved,
 copying the objects whose ETags changed, `FETCHERS` at a time, and removing those gone. A request costs one
-`GetObject` when nothing changed. Nothing is downloaded but the home's own files: no DuckDB extension."""
+`GetObject` when nothing changed. Nothing is downloaded but the home's own files: no DuckDB extension.
+
+The endpoint copies `silver/` alone, all an answer reads: bronze, a file for every read ever stored, had made
+its start outlast Lambda's 10 seconds (R4.8). Such a copy is never published."""
 
 from __future__ import annotations
 
@@ -19,6 +22,8 @@ from typing import Any
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
+from fantadamus.lake.duckdb_store import SilverOnlyError
+
 MARKER = "_written.json"
 LAKE_COPY = Path(tempfile.gettempdir()) / "home" / "lake"
 """Where a Lambda keeps its copy: on AWS, `/tmp`, its own disk, private to its container."""
@@ -31,8 +36,12 @@ REFRESH_TRIES = 5
 """How often a refresh lists the lake again when the collector publishes meanwhile."""
 _REPLACED = frozenset({"NoSuchKey", "404", "PreconditionFailed", "412"})
 """What S3 says of an object that is no longer as it was listed: gone, or another version."""
+SILVER = "silver/"
 STATE = ".copy.json"
 """Beside the copy: the marker it was made at, and each object's ETag."""
+SILVER_STATE = ".silver.json"
+"""The same for a silver-only copy. It has its own, so that neither kind takes the other's files for its own
+in a folder both were made in."""
 
 
 def _etag(data: bytes) -> str:
@@ -42,13 +51,19 @@ def _etag(data: bytes) -> str:
 
 @dataclass
 class LakeCopy:
-    """The lake under `prefix` in `bucket`, copied to `local`."""
+    """The lake under `prefix` in `bucket`, copied to `local`: all of it, or `silver/` alone."""
 
     client: Any
     bucket: str
     prefix: str
     local: Path
+    silver_only: bool = False
+    """For a reader: bronze is neither listed nor fetched, and the copy can't be published (R4.8)."""
     _state: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def _state_file(self) -> Path:
+        return self.local / (SILVER_STATE if self.silver_only else STATE)
 
     def _key(self, relative: str) -> str:
         return f"{self.prefix.strip('/')}/{relative}"
@@ -64,10 +79,11 @@ class LakeCopy:
         return text
 
     def _objects(self) -> dict[str, str]:
-        """Each object under the prefix, relative to it, with its ETag; the marker aside."""
+        """Each object the copy is of, relative to the prefix, with its ETag; the marker aside."""
         found: dict[str, str] = {}
         start = self._key("")
-        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=start):
+        listed = start + SILVER if self.silver_only else start
+        for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=listed):
             for item in page.get("Contents", []):
                 relative = item["Key"][len(start) :]
                 if relative and relative != MARKER:
@@ -75,8 +91,8 @@ class LakeCopy:
         return found
 
     def _load_state(self) -> dict[str, Any]:
-        if not self._state and (self.local / STATE).is_file():
-            self._state = json.loads((self.local / STATE).read_text(encoding="utf-8"))
+        if not self._state and self._state_file.is_file():
+            self._state = json.loads(self._state_file.read_text(encoding="utf-8"))
         return self._state
 
     def _fetch(self, relative: str, etag: str) -> None:
@@ -130,14 +146,16 @@ class LakeCopy:
             (self.local / relative).unlink(missing_ok=True)
         self.local.mkdir(parents=True, exist_ok=True)
         self._state = {"marker": marker, "etags": objects}
-        (self.local / STATE).write_text(json.dumps(self._state), encoding="utf-8")
+        self._state_file.write_text(json.dumps(self._state), encoding="utf-8")
         return bool(changed or gone)
 
     def publish(self, at: dt.datetime, *, always_mark: bool = False) -> int:
         """Upload what changed in the copy since it was refreshed, remove what was deleted, and move the
         marker: the collector's last step after a run (design C5). How many files went up. With `always_mark`
         the marker moves even when nothing changed: an earlier publish may have stopped just before it
-        (mvp-submissions design C3)."""
+        (mvp-submissions design C3). A silver-only copy refuses: what a copy lacks is deleted from S3."""
+        if self.silver_only:
+            raise SilverOnlyError("this copy of the lake has no bronze: publishing it could delete records")
         self.local.mkdir(parents=True, exist_ok=True)  # an empty lake has no folder yet
         state = self._load_state()
         had: dict[str, str] = dict(state.get("etags", {}))
@@ -161,5 +179,5 @@ class LakeCopy:
         marker = json.dumps({"written": int(previous.get("written", 0)) + 1, "at": at.isoformat()})
         self.client.put_object(Bucket=self.bucket, Key=self._key(MARKER), Body=marker.encode("utf-8"))
         self._state = {"marker": marker, "etags": now}
-        (self.local / STATE).write_text(json.dumps(self._state), encoding="utf-8")
+        self._state_file.write_text(json.dumps(self._state), encoding="utf-8")
         return sent

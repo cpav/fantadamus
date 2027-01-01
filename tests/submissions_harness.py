@@ -131,3 +131,8 @@ def tree(lake: Path) -> dict[str, bytes]:
     """A copy's files, as readers see them."""
     found = (path for path in lake.rglob("*") if path.is_file() and not path.name.startswith("."))
     return {path.relative_to(lake).as_posix(): path.read_bytes() for path in found}
+
+
+def silver(lake: Path) -> dict[str, bytes]:
+    """A copy's silver files: all an endpoint's copy of that lake holds (mvp-online R4.8)."""
+    return {name: data for name, data in tree(lake).items() if name.startswith("silver/")}
