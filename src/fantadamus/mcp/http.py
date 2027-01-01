@@ -2,8 +2,9 @@
 
 The same tools as on stdio, served by the SDK's Streamable HTTP app, stateless and answering in JSON, so that
 a function that holds nothing between calls can serve them. In front of it, `key_check` refuses every request
-without a known key, with 401, before MCP sees it. The endpoint's `user_of` maps the same header to its
-player, so each tool answers as the player whose key came with the request."""
+without a known key, with 401, before MCP sees it, and `no_listening` refuses a request to listen, which
+would stay open for nothing. The endpoint's `user_of` maps the same header to its player, so each tool answers
+as the player whose key came with the request."""
 
 from __future__ import annotations
 
@@ -22,6 +23,8 @@ Receive = Callable[[], Awaitable[MutableMapping[str, Any]]]
 Send = Callable[[MutableMapping[str, Any]], Awaitable[None]]
 ASGIApp = Callable[[Scope, Receive, Send], Awaitable[None]]
 REFUSED = b'{"error": "a key is needed: add it to the connector as Authorization: Bearer <key>"}'
+
+NO_LISTENING = b'{"jsonrpc": "2.0", "id": null, "error": {"code": -32600, "message": "Method Not Allowed"}}'
 
 
 def _authorization(scope: Scope) -> str | None:
@@ -51,6 +54,22 @@ def key_check(app: ASGIApp, keys: Keys) -> ASGIApp:
     return checked
 
 
+def no_listening(app: ASGIApp) -> ASGIApp:
+    """`app`, with a GET answered 405 at once, as MCP lets a server that sends nothing of its own. The SDK
+    would keep it open for messages that never come, and on AWS each held one of the endpoint's few places
+    until the function's time ran out (mvp-online R4.7)."""
+
+    async def answered(scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["method"] == "GET":
+            headers = [(b"content-type", b"application/json"), (b"allow", b"POST")]
+            await send({"type": "http.response.start", "status": 405, "headers": headers})
+            await send({"type": "http.response.body", "body": NO_LISTENING})
+            return
+        await app(scope, receive, send)
+
+    return answered
+
+
 def user_of(keys: Keys) -> Callable[[Any], str]:
     """The player a tool's request came from, by the key `key_check` already let through."""
 
@@ -72,7 +91,7 @@ def http_app(server: MCPServer, keys: Keys, *, public: bool) -> ASGIApp:
     inner: ASGIApp = server.streamable_http_app(
         stateless_http=True, json_response=True, transport_security=security
     )
-    return key_check(inner, keys)
+    return key_check(no_listening(inner), keys)
 
 
 def serve_http(app: ASGIApp, *, host: str, port: int, log_level: str) -> None:

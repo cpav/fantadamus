@@ -237,3 +237,14 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     called this done: AT-4 checked the function's return value, which nothing keeps.
     - _Requirements: mvp-leagues#R4.4_
     - _Test: `tests/integration/online/test_alert_runs.py::test_a_failed_check_is_in_the_runs_log`_
+
+- [x] 12. A request to listen holds no place (the owner, 2027-01-01: "Yes, fix it tonight")
+  - Branch: `fix/on-12-listening` · Depends on: 5, 7 · ADRs: none
+  - [x] 12.1 A GET is answered 405 at once. Found 2027-01-01 in the endpoint's metrics: since 16 December, 366 requests
+    had run to the 60-second limit and 89 had been refused, in moments when all four places were taken. The log doesn't
+    give a request's method; on the Mac, a request to listen never ended, while a tool call and a DELETE did at once.
+    - _Requirements: R4.7_
+    - _Test: `tests/integration/online/test_listening.py`_
+  - [x] 12.2 The smoke test asks to listen after each deploy, and fails if the endpoint keeps the connection.
+    - _Requirements: R4.7, R7.3_
+    - _Test: `tests/unit/online/test_smoke.py::test_an_endpoint_that_keeps_listening_connections_fails_loudly`_

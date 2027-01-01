@@ -1,8 +1,9 @@
 """The smoke test after each deploy (mvp-online R7.3; design C7).
 
 The endpoint must refuse a request without a key, list the tools and answer `round_overview` with the smoke
-key; the home's bucket must be encrypted, versioned and closed to the public; the budget must exist. Each
-failure says what failed; nothing is fixed by itself."""
+key, and refuse a request to listen at once instead of holding it; the home's bucket must be encrypted,
+versioned and closed to the public; the budget must exist. Each failure says what failed; nothing is fixed by
+itself."""
 
 from __future__ import annotations
 
@@ -15,7 +16,10 @@ from botocore.exceptions import ClientError
 BUDGET = "fantadamus-monthly"
 TOOLS = 20
 """Fewer listed means the endpoint isn't serving what it should."""
+LISTENING = 15.0
+"""Seconds a request to listen may take to be refused: a cold start's, far under the function's 60."""
 Post = Callable[[str, str | None, dict[str, Any]], tuple[int, dict[str, Any]]]
+Listen = Callable[[str, str], int | None]
 
 
 def _rpc(method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -34,7 +38,16 @@ def _post(url: str, key: str | None, body: dict[str, Any]) -> tuple[int, dict[st
     return answer.status_code, found
 
 
-def _endpoint(url: str, key: str, post: Post) -> list[str]:
+def _listen(url: str, key: str) -> int | None:
+    """What the endpoint answers a request to listen, or None if it holds it open."""
+    headers = {"Accept": "text/event-stream", "Authorization": f"Bearer {key}"}
+    try:
+        return httpx2.get(url, headers=headers, timeout=LISTENING).status_code
+    except httpx2.TimeoutException:
+        return None
+
+
+def _endpoint(url: str, key: str, post: Post, listen: Listen) -> list[str]:
     problems: list[str] = []
     address = url.rstrip("/") + "/mcp"
     status, _ = post(address, None, _rpc("tools/list"))
@@ -49,6 +62,10 @@ def _endpoint(url: str, key: str, post: Post) -> list[str]:
     status, answered = post(address, key, _rpc("tools/call", {"name": "round_overview", "arguments": {}}))
     if status != 200 or answered.get("result", {}).get("isError", True):
         problems.append(f"round_overview failed ({status}): read the endpoint's log group")
+    heard = listen(address, key)
+    if heard != 405:
+        said = "kept it open" if heard is None else f"answered {heard}"
+        problems.append(f"asked to listen, the endpoint {said}: it must refuse at once with 405 (R4.7)")
     return problems
 
 
@@ -65,9 +82,17 @@ def _bucket(s3: Any, bucket: str) -> list[str]:
     return problems
 
 
-def smoke(url: str, key: str, session: Any, account: str, bucket: str, post: Post = _post) -> list[str]:
+def smoke(
+    url: str,
+    key: str,
+    session: Any,
+    account: str,
+    bucket: str,
+    post: Post = _post,
+    listen: Listen = _listen,
+) -> list[str]:
     """What's wrong after a deploy, or nothing."""
-    problems = _endpoint(url, key, post)
+    problems = _endpoint(url, key, post, listen)
     problems += _bucket(session.client("s3"), bucket)
     try:
         session.client("budgets").describe_budget(AccountId=account, BudgetName=BUDGET)
