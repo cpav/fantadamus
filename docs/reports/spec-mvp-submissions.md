@@ -1,6 +1,6 @@
 # Spec report: `mvp-submissions`
 
-2027-01-01 · Between Phase 3 and v1 · **Waiting for the owner's sign-off** (task 2.3)
+2027-01-01 · Between Phase 3 and v1 · **Signed off by the owner on 2027-01-01** (task 2.3): "Sign it off"
 
 A fact that a player's Claude submits online is now kept, and counts in both players' answers and alerts.
 
