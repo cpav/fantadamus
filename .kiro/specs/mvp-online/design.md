@@ -150,6 +150,9 @@ The templates render offline with `terraform console` on mock values.
   - On a match, it puts the player's user on the request's state. Without one, it answers 401 with
     `WWW-Authenticate: Bearer`, and no tool runs (R4.2).
   - The endpoint's `user_of(ctx)` reads the user from `ctx.request_context.request.state`.
+  - *Amended 2027-01-01 (R4.7, task 12):* a GET, with which a client asks to listen, is answered 405 at once, after the
+    key check. The SDK keeps it open, even stateless, for messages this server never sends, and the function URL,
+    which buffers, could only deliver them at the end. Each held one of the four places for the function's 60 seconds.
 - **Keys** (`mcp/keys.py`): each player's key hash is a SecureString parameter, `/fantadamus/keys/<user>`.
   - The endpoint reads the path when it starts and again at most every five minutes, so a replaced or withdrawn key
     takes effect within five minutes, with no deploy (R4.3).
