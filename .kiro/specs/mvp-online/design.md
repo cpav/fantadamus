@@ -206,6 +206,12 @@ The templates render offline with `terraform console` on mock values.
 - After each scheduled run, the collector runs the alert check for each player with a squad, as `fantadamus alerts`
   does on the Mac. It publishes each new alert once, with `user` set, and records it in the alert log, which keeps it
   from being sent twice (`mvp-alerts`).
+- *Amended 2027-01-01 (R6.3, task 11):* an answer's read returns at once and checks nothing, so that the player
+  waiting isn't kept longer. Each scheduled run checks when the lake holds a lineup, an injury or a ban captured in
+  the last 30 minutes (`NEWS_LOOK_BACK`), whichever run stored it: news an answer read is checked within 15 minutes,
+  and a run that was missed or failed is made up by the next. Checking twice sends once: the alert log keeps the call.
+  The run logs one line with each league's result, a failed check's error included (`mvp-leagues` R4.4); before, the
+  results were only the function's return value, which the schedule discards.
 - A subscription needs its player to click the confirmation e-mail once; the setup guide says so.
 - The owner's Mac notification keeps working while the Mac's schedule runs (R6.2). Once the owner unloads the Mac's
   job, the e-mail is the alert.

@@ -224,3 +224,16 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     - _Requirements: R3.1, R3.2, R3.3_
     - _Test: **P1** `tests/property/online/test_s3_files.py` and **P4** `tests/property/online/test_lake_copy.py`
       under `make check-thorough`_
+
+- [x] 11. The alerts miss no news, and a failed check is logged (the owner, 2027-01-01: "Yes, fix both")
+  - Branch: `fix/on-11-alert-gaps` · Depends on: 6, 7 · ADRs: none
+  - [x] 11.1 Each scheduled run checks the news any run stored in the last 30 minutes, an answer's read included.
+    Found 2027-01-01, in round 17's alert window: a player's question stored a new injury list, the next scheduled run
+    found the page unchanged, and nothing was checked.
+    - _Requirements: R6.3_
+    - _Test: `tests/integration/online/test_alert_runs.py::test_news_an_answer_collected_is_checked_at_the_next_scheduled_run`;
+      `tests/acceptance/alerts/test_on_demand.py`_
+  - [x] 11.2 Each check's result is a line in the run's log, a failed one's error included. `mvp-leagues`' report had
+    called this done: AT-4 checked the function's return value, which nothing keeps.
+    - _Requirements: mvp-leagues#R4.4_
+    - _Test: `tests/integration/online/test_alert_runs.py::test_a_failed_check_is_in_the_runs_log`_

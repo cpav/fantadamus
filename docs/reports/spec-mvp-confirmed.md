@@ -31,7 +31,7 @@ from 12:07 UTC until the day's read; an answer in between asked Claude to read t
 | AT-2 the takers read daily for three weeks never drop out of the window (on the old code: day 14, as online) | Pass |
 | AT-3 P1: reads at most a week apart never leave the window without a stored read; every always-read cadence within a week | Pass |
 | AT-4 every answer on a fresh copy of the owner's Mac home, main against the fix | Pass: 154 of 154 identical |
-| AT-5 online: the European fixtures page stored again before 29 December | Due at its next weekly read, about 24 December |
+| AT-5 online: the European fixtures page stored again before 29 December | Pass: all four pages stored again on 24 December, after 9 days, and on 31 December |
 
 ## The gate
 

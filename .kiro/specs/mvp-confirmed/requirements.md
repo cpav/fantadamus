@@ -14,7 +14,8 @@ longer see the page's facts. The collector then stores the page again, but only 
 Until that read, nothing brings the facts back. An answer may read a page on demand only after its interval since
 the site last answered, and the confirmation counts: for the penalty takers and the table, that's 24 hours, the same
 as their daily cadence. So for up to a day, every answer that needs the facts gets a refresh plan instead, and Claude
-reads the page and submits it. Online, a submission waits in the inbox for the next collection run.
+reads the page and submits it. Online, that
+submission stays in the endpoint's own copy of the lake (corrected 2027-01-01: there is no inbox).
 
 On 21 December the penalty takers' page, last stored on 7 December and confirmed unchanged 12 times since, dropped out
 of every answer at 12:07 UTC, until the day's read at about 16:00. The European fixtures page, last stored on 15

@@ -25,12 +25,12 @@ Status: **Approved by the owner, 2026-12-21**, with the requirements (decision 3
     - _Requirements: R2.2, R2.3_
     - _Test: **AT-4**, the answers tool, counts in the pull request_
 
-- [ ] 2. The deploy, the online check and the report
+- [x] 2. The deploy, the online check and the report
   - Branch: `docs/cf-2-report` · Depends on: 1 · ADRs: none
   - [x] 2.1 **Owner:** approve the plan of `make deploy`; the agent deploys and runs the smoke test, before 29 December.
     - _Requirements: R2.4_
     - _Test: the deploy's plan line and the smoke test, in the report_
-  - [ ] 2.2 The European fixtures page stored again before 29 December, from the collection log by counts; the report.
+  - [x] 2.2 The European fixtures page stored again before 29 December, from the collection log by counts; the report.
     - _Requirements: R2.4_
     - _Test: **AT-5**, in the report_
   - [x] 2.3 **Owner:** sign the spec off.
