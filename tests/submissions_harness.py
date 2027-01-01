@@ -54,6 +54,11 @@ class Collector:
     injured: str = "Bianchi"
     _one: threading.Lock = field(default_factory=threading.Lock)
 
+    @property
+    def lake(self) -> Path:
+        """Where the container now running keeps its copy (mvp-cold-start design C3)."""
+        return self.folder / f"collector-{self.container}-listed"
+
     def invoke(self, **call: Any) -> dict[str, Any]:
         assert call["FunctionName"] == "fantadamus-collect"
         assert call["InvocationType"] == "RequestResponse"  # waited for

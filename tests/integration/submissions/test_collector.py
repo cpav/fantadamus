@@ -87,5 +87,5 @@ def test_a_refused_submission_gives_its_reason(tmp_path: Path) -> None:
         broken = _event()
         broken["submit"]["payload"] = {"clubs": []}
         assert collector.run(broken)["receipt"] is None
-        shutil.rmtree(tmp_path / "collector-0")
+        shutil.rmtree(collector.lake)
         assert records(published(s3, tmp_path / "s3")) == []

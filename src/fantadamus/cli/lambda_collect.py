@@ -1,4 +1,5 @@
-"""The collection Lambda, `fantadamus-collect`: the lake's one writer (mvp-online design C5, C6, C9).
+"""The collection Lambda, `fantadamus-collect`: the lake's one writer (mvp-online design C5, C6, C9). Its copy
+lists the lake's records and fetches one only when it's opened (mvp-cold-start).
 
 - **The schedule** invokes it with `{"due": true}`. It reads the pages whose facts are due, as `collect --due`
 does on the Mac, scores a finished round, publishes what it wrote, and checks each player's alerts, sent by
@@ -41,6 +42,9 @@ from fantadamus.web.readers import UnreadablePageError
 from fantadamus.web.sites import ROOT, load_allowed_hosts, sites
 
 SQUADS = "-squads.json"
+LISTED = "-listed"
+"""After the copy's folder name: this copy only lists bronze, and the folder of the one before, which held it
+all, stays as it was left (mvp-cold-start design C3)."""
 
 
 def sns_notify(sns: Any, topic: str, user: str) -> Notify:
@@ -116,7 +120,8 @@ def run(
 ) -> dict[str, Any]:
     bucket, prefix = env["FANTADAMUS_BUCKET"], env.get("FANTADAMUS_PREFIX", "home")
     root = Path(env.get("FANTADAMUS_ROOT", str(ROOT)))
-    copy = LakeCopy(s3, bucket, f"{prefix}/lake", Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY))))
+    lake = Path(env.get("FANTADAMUS_LAKE_COPY", str(LAKE_COPY)))
+    copy = LakeCopy(s3, bucket, f"{prefix}/lake", lake.with_name(lake.name + LISTED), bronze_listed=True)
     copy.refresh()
     stores = Stores.online(s3, bucket, prefix, copy)
     approved = load_allowed_hosts(root / "config" / "sources.toml")

@@ -14,6 +14,9 @@ ROOT = Path(__file__).resolve().parents[3]
 MARKED = {
     "tests/property/alerts/test_check.py::test_p1_nothing_outside_the_window",
     "tests/property/app/test_files.py::test_p1_each_read_gives_what_was_written",  # mvp-app
+    # mvp-cold-start: two homes, each with its copies
+    "tests/property/cold_start/test_same_lake.py::test_at5_the_same_lake_as_a_collector_that_copies_everything",
+    "tests/property/cold_start/test_same_lake.py::test_p2_damage_to_the_copy_costs_no_record_and_no_row",
     "tests/property/collect/test_fetch.py::test_p1_one_request_per_second",
     "tests/property/online/test_lake_copy.py::test_p4_the_copy_is_the_lake",  # mvp-online: the lake's copy
     "tests/property/online/test_s3_files.py::test_p1_no_change_is_lost_silently",  # mvp-online: moto spools

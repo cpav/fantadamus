@@ -7,9 +7,8 @@ AWS's page on how a Lambda starts (sources below)
 
 ## Introduction
 
-Until 2027-01-01, online, each new Lambda container first copied the whole lake from S3 to its own disk. The collector's
-still does. Nearly all of the lake is
-`bronze/`, one small file for every read ever stored, and it grows by about 70 files a day. The endpoint never
+Until 2027-01-01, online, each new Lambda container first copied the whole lake from S3 to its own disk, the collector's
+until this spec's own task. Nearly all of the lake is `bronze/`, one small file for every read ever stored, and it grows by about 70 files a day. The endpoint never
 opened those files: its answers come from `silver/`, a few files for each table.
 
 AWS gives a container 10 seconds to start. Past that, it runs the start again inside the player's request. In the 36
@@ -96,7 +95,9 @@ the first start after the deploy: 3.5 seconds.
 
 - **R3.1** WHEN a collector container starts, it SHALL list bronze and fetch none of its records.
 - **R3.2** WHEN a silver table has to be written again, THE collector SHALL first fetch every record listed for it. IF
-  one can't be fetched, THEN the run SHALL fail and publish nothing.
+  one can't be fetched, THEN the run SHALL fail and publish nothing. *Amended 2027-01-01:* when only the scoring of a
+  round asked for it, the run goes on, as after any failed scoring (`mvp-online` R5.5), and that table SHALL stay as it
+  was until the next store writes it.
 - **R3.3** A repeated submission SHALL still be found and stored once (`mvp-submissions` R2.3), by fetching only the
   records with its content hash.
 - **R3.4** Publishing SHALL only ever add records to bronze. It SHALL never replace or delete one.
@@ -109,7 +110,8 @@ the first start after the deploy: 3.5 seconds.
 - **R4.2** On a fresh copy of the owner's home, every answer SHALL stay the same (`mvp-app`'s answers tool).
 - **R4.3** THE slice SHALL need no new AWS resource, permission, dependency or service.
 - **R4.4** Each deploy SHALL wait for the owner's approval of its plan. The endpoint's came first
-  (decision 2), and the collector's SHALL come in a deploy of its own, after round 18.
+  (decision 2), and the collector's SHALL come in a deploy of its own. *Amended 2027-01-01:* before round 17's deadline
+  instead of after round 18 (decision 1).
 - **R4.5** THE docs SHALL say what each Lambda copies: `mvp-online`'s design C3 and its cost table, and `tech.md`.
 
 ## Acceptance tests
@@ -170,7 +172,9 @@ the first start after the deploy: 3.5 seconds.
 ## Decisions taken by the owner (2027-01-01, as recommended)
 
 1. **The collector's copy shrinks too,** as a task of its own, deployed on its own after round 18. Runs drop from about 20
-   seconds to an estimated 2 or 3, and the estimated 4 USD a month, which grows, to well under 1.
+   seconds to an estimated 2 or 3, and the estimated 4 USD a month, which grows, to well under 1. *Amended 2027-01-01,
+   22:40 in Rome:* built and deployed that night, before round 17: "let's do the mvp for the cold start now, approve,
+   build and deploy, i'll let you run over night".
 2. **The endpoint's part is built now and deployed between rounds 17 and 18.** The same evening the owner changed
    that to the same night; it was deployed at 21:15 UTC, with its plan approved.
 3. **This approval covers the design and the tasks,** which follow in the build's pull request.

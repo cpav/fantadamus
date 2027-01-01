@@ -1,6 +1,6 @@
 """mvp-online R4.8 (design C3): a copy of `silver/` alone is only ever read. Publishing deletes from S3 what a
-copy lacks, and a rebuild without records would empty its table, so such a copy refuses both; the collector's
-copy stays whole."""
+copy lacks, and a rebuild without records would empty its table, so such a copy refuses both; the collector
+still stores every record."""
 
 from __future__ import annotations
 
@@ -91,17 +91,19 @@ def test_a_silver_only_lake_is_only_read(tmp_path: Path, asked: str) -> None:
         assert names(copy.local) == ["Rossi"]
 
 
-def test_the_collector_copies_the_whole_lake(tmp_path: Path) -> None:
-    """A new container of it has every record before it stores one more, and keeps them all on S3."""
+def test_the_collector_has_every_record_at_hand(tmp_path: Path) -> None:
+    """A new container of it knows every record, holds the one it stored, and keeps them all on S3
+    (mvp-cold-start R3.1)."""
     with a_home(tmp_path) as (s3, env):
         collector = Collector(s3, env | ONLINE, tmp_path)
         collector.run(_event("Rossi"))
         before = set(_on_s3(s3))
         collector.container += 1
         collector.run(_event("Neri", 1))
-        copied, lake = tree(tmp_path / "collector-1"), tree(published(s3, tmp_path / "s3"))
-        assert copied == lake
-        assert len(records(tmp_path / "collector-1")) == 2
+        held, lake = tree(collector.lake), tree(published(s3, tmp_path / "s3"))
+        assert len(records(tmp_path / "s3")) == 2
+        assert held.items() < lake.items()
+        assert len([name for name in lake if name not in held]) == 1  # the record it had no need of
         assert {key for key in before if "/bronze/" in key} < set(_on_s3(s3))
 
 

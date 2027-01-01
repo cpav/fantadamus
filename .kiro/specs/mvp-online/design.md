@@ -192,7 +192,8 @@ The templates render offline with `terraform console` on mock values.
 ### C5. Collection on AWS (R5)
 
 - **The collector** `fantadamus-collect` (`cli/lambda_collect.py`): a plain handler, with reserved concurrency 1.
-  - It copies the lake to `/tmp`, runs what `collect --due` runs, uploads the files it wrote, writes
+  - It copies the lake to `/tmp` (*amended 2027-01-01, `mvp-cold-start`:* all but `bronze/`, whose records it lists and
+    fetches only when it opens them), runs what `collect --due` runs, uploads the files it wrote, writes
     `lake/_written.json`, and then runs the alert check (C6).
   - The endpoint invokes it with `{"facts": [...]}` for an answer; the schedule invokes it with `{"due": true}`.
   - It runs for at most five minutes, at 1,024 MB.
@@ -221,19 +222,11 @@ The templates render offline with `terraform console` on mock values.
 - *Amended 2027-01-01 (`mvp-submissions`):* the endpoint also invokes the collector with `{"submit": {…}}`, one fact a
   player's Claude read. The collector stores it once, publishes it and returns its receipt. The inbox above was never
   built: the probe found no site that needed it.
-- *Approved by the owner on 2027-01-01, not built yet: a smaller copy for the collector too*, as `mvp-cold-start`, with a
-  deploy of its own after round 18. A cold run copies all 3,478 files. That's most of its 20 seconds, 0.4 more each day, and about 10 million S3 reads a month where the cost table
-  below expected 100,000: an estimated 4 USD a month, growing. The bill hasn't been checked. The collector needs bronze
-  for four things:
-  - to find a repeated submission and to check for recent news, for which the files' names are enough, with the few
-    records that match;
-  - to rebuild a table, which needs every one of its records: with some missing, answers would lose facts without an
-    error;
-  - to publish, which would have to compare bronze with what was listed. A record listed and not fetched would otherwise
-    be deleted from S3.
-
-  So it can list bronze and fetch a record only when it needs it, for a run of an estimated 2 to 3 seconds plus the pages
-  it reads. It changes the lake's one writer, so it comes with a property test of its own.
+- *Amended 2027-01-01 (`mvp-cold-start`): a smaller copy for the collector too.* A cold run copied all of the lake's 3,478
+  files: most of its 20 seconds, 0.4 more each day, and about 10 million S3 reads a month where the cost table below
+  expected 100,000, an estimated 4 USD a month. Now it lists `bronze/`, and fetches a record only to check a repeated
+  submission or to write a table again. Publishing refuses to delete or replace a record. How it stays safe, what it
+  takes and what a rebuild still costs are in that spec's [design](../mvp-cold-start/design.md).
 
 ### C6. Alerts by e-mail (R6)
 
@@ -372,7 +365,7 @@ Prices for `eu-north-1` as inputs, for two players, about 4 rounds a month, and 
 | Lambda, the endpoint | ~800 calls × ~3 s × 1 GB ≈ 2,400 GB-s | within the always-free 400,000 GB-s |
 | Lambda, the collector | 2,880 scheduled runs × ~5 s × 1 GB ≈ 14,400 GB-s; on-demand runs extra | within the free tier |
 | EventBridge Scheduler | 2,880 invocations | within the free 14 million |
-| S3 | ~50 MB stored; ~100,000 GET and 10,000 PUT/LIST | about 0.05 USD |
+| S3 | ~50 MB stored; ~100,000 GET and 10,000 PUT/LIST (*measured 2027-01-01:* about 10 million GET while each run copied every record; about 220,000 since `mvp-cold-start`) | about 0.05 USD; since `mvp-cold-start`, about 0.15 |
 | SNS e-mail | under 100 alerts | within the free 1,000 |
 | SSM Parameter Store | a few standard parameters | free |
 | CloudWatch Logs | under 100 MB, kept 14 days | about 0.05 USD |
