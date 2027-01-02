@@ -286,3 +286,6 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
   - [x] 15.2 The smoke test asks both ways after each deploy, and fails if the endpoint keeps either.
     - _Requirements: R4.7, R7.3_
     - _Test: `tests/unit/online/test_smoke.py::test_an_endpoint_that_keeps_listening_connections_fails_loudly`_
+  - Deployed 2027-01-02 at 08:53 UTC, before round 17's deadline (the owner: "Yes, deploy it"). Seven minutes earlier,
+    with all four places held, one request had been refused. After the deploy, the smoke test was refused at once both
+    ways it asked to listen.
