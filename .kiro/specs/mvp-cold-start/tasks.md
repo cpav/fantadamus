@@ -34,9 +34,11 @@ Status: **Covered by the owner's approval of 2027-01-01** (requirements, decisio
 
 - [ ] 2. The deploy and the online check
   - Branch: none of its own · Depends on: 1 · ADRs: none
-  - [ ] 2.1 The deploy, its plan shown and approved as the owner arranged it; the smoke test passes.
+  - [x] 2.1 The deploy, its plan shown and approved as the owner arranged it; the smoke test passes.
     - _Requirements: R4.4_
     - _Test: the deploy's plan line and the smoke test, in the report_
   - [ ] 2.2 The collector's run time and S3's record count, from the logs.
     - _Requirements: R3.1, R3.4_
     - _Test: **AT-8**, in the report_
+    - Both are in the [report](../../../docs/reports/spec-mvp-cold-start.md). Open until the second player has had an
+      answer since the deploy, AT-8's last part.
