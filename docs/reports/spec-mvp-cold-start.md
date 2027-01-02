@@ -1,6 +1,6 @@
 # Spec report: `mvp-cold-start`
 
-2027-01-02 · Between Phase 3 and v1 · **Waiting for the owner's sign-off**
+2027-01-02 · Between Phase 3 and v1 · **Signed off by the owner on 2027-01-02** (task 2): "Sign it off"
 
 The collector no longer copies every record before each run. A quiet run takes 3.5 seconds instead of 21, and keeps
 that pace as the season's records grow.
@@ -27,7 +27,7 @@ the same evening (`mvp-online` task 13). This spec is the collector's.
 | AT-5 for any order of reads, submissions, repeats, failures and new containers, S3 holds the same lake as with a collector that copies everything | Pass |
 | AT-6 a quiet run fetches no record, and still finds news another run stored | Pass |
 | AT-7 every answer on a fresh copy of the owner's home unchanged; the stack's plan snapshot unchanged | Pass: 113 of 113 identical |
-| AT-8 online, from the logs: the endpoint's start, the collector's run time, an answer for each player | Pass but for one part: the second player hasn't asked since the deploy |
+| AT-8 online, from the logs: the endpoint's start, the collector's run time, an answer for each player | Pass but for one part, open at the sign-off: the second player hasn't asked since the deploy. The collector's own answers for both their leagues are below |
 | AT-9 the docs say what each Lambda copies | Pass |
 
 `make check`: 19 of 19 checks, 2,414 tests. CI green on pull request #268.
@@ -48,19 +48,21 @@ package and both Lambdas pointed at it. Applied on 2027-01-01 at 22:46 UTC; the 
 
 | | Before | After |
 |---|---|---|
-| A quiet run, in a new container | 20.5 to 21 s | 3.3 to 3.7 s (11 runs) |
-| A run that checks the alerts for every league | | 12 to 18 s (4 runs) |
+| A quiet run, in a new container | 20.5 to 21 s | 2.8 to 4.0 s (30 runs) |
+| A run that checks the alerts for every league | | 10 to 18 s (7 runs) |
 | A submission sent again, in a new container | 18.8 s | 2.9 s |
 | The endpoint's start | 3.5 s | 3.6 s |
 
-Until 02:31 UTC, when this was written:
+Until 08:01 UTC on 2027-01-02, at the sign-off:
 
-- **Every scheduled run ran,** with no error and none refused for lack of a place.
-- **Records only grew,** from 3,482 to 3,533. S3 keeps every version of a file: no record has a second one, and none was
+- **All 37 scheduled runs ran,** with no error and none refused for lack of a place.
+- **Records only grew,** from 3,482 to 3,582. S3 keeps every version of a file: no record has a second one, and none was
   deleted.
 - **The night's own reads are complete.** The bans, the odds and the probable lineups read between 00:00 and 00:16 UTC
   added 51 records, and each has its rows in its table.
 - **An answer with the owner's key** used the lineups read at 00:15 UTC.
+- **Alerts work on it.** At 06:46 UTC a run read new facts, priced every league, and sent the second player an alert
+  about a change on their bench.
 
 ## What stays as it is
 
@@ -86,5 +88,5 @@ None of these loses a record, and none is new with this spec.
 
 ## Decisions for the owner
 
-1. **Sign `mvp-cold-start` off?** Recommendation: yes, once the second player has had an answer. Then v1's
+1. **Sign `mvp-cold-start` off?** Signed off on 2027-01-02, with the second player's first answer still to be seen. v1's
    requirements come next.
