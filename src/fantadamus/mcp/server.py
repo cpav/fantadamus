@@ -44,7 +44,14 @@ def inline_refs(schema: dict[str, Any]) -> dict[str, Any]:
 
 class AdvisorServer(MCPServer):
     """Serves each tool's input schema whole. In the first test round Claude Desktop guessed the shape of
-    payloads it could only reach through `$ref`s, and every submission was rejected."""
+    payloads it could only reach through `$ref`s, and every submission was rejected.
+
+    Nothing it serves changes while it runs, so it tells clients there's nothing to listen for, and doesn't
+    serve `subscriptions/listen`, which the SDK would keep open until the endpoint's time ran out
+    (mvp-online R4.7)."""
+
+    def __init__(self, name: str, instructions: str | None = None) -> None:
+        super().__init__(name=name, instructions=instructions, subscriptions=False)
 
     async def list_tools(self) -> list[Tool]:
         tools = await super().list_tools()

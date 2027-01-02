@@ -167,6 +167,9 @@ The templates render offline with `terraform console` on mock values.
   - *Amended 2027-01-01 (R4.7, task 12):* a GET, with which a client asks to listen, is answered 405 at once, after the
     key check. The SDK keeps it open, even stateless, for messages this server never sends, and the function URL,
     which buffers, could only deliver them at the end. Each held one of the four places for the function's 60 seconds.
+  - *Amended 2027-01-02 (R4.7, task 15):* a client on MCP's version of 2026-07-28 asks with a POST, `subscriptions/listen`,
+    which the SDK answers with a stream even with `json_response=True`. `AdvisorServer` turns the SDK's subscriptions off:
+    its capabilities say `listChanged: false`, so a client has no reason to ask, and one that does gets 404 at once.
 - **Keys** (`mcp/keys.py`): each player's key hash is a SecureString parameter, `/fantadamus/keys/<user>`.
   - The endpoint reads the path when it starts and again at most every five minutes, so a replaced or withdrawn key
     takes effect within five minutes, with no deploy (R4.3).

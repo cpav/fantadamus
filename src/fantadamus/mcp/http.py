@@ -57,7 +57,8 @@ def key_check(app: ASGIApp, keys: Keys) -> ASGIApp:
 def no_listening(app: ASGIApp) -> ASGIApp:
     """`app`, with a GET answered 405 at once, as MCP lets a server that sends nothing of its own. The SDK
     would keep it open for messages that never come, and on AWS each held one of the endpoint's few places
-    until the function's time ran out (mvp-online R4.7)."""
+    until the function's time ran out (mvp-online R4.7). A newer client asks with a POST, which
+    `AdvisorServer` doesn't serve."""
 
     async def answered(scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http" and scope["method"] == "GET":
