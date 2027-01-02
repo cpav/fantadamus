@@ -47,9 +47,9 @@ class Session:
         return {"Budget": {"BudgetName": call["BudgetName"]}}
 
 
-def refused(_url: str, _key: str) -> int | None:
-    """The endpoint's answer to a request to listen."""
-    return 405
+def refused(_url: str, _key: str) -> dict[str, int | None]:
+    """The endpoint's answers to a request to listen, an older client's and a newer one's."""
+    return {"GET": 405, "subscriptions/listen": 404}
 
 
 def test_a_good_deploy_passes() -> None:
@@ -69,10 +69,14 @@ def test_an_open_door_or_missing_tools_fail_loudly() -> None:
     assert any("3 tools" in problem for problem in problems)
 
 
+@pytest.mark.parametrize("way", ["GET", "subscriptions/listen"])
 @pytest.mark.parametrize(("heard", "said"), [(None, "kept it open"), (200, "answered 200")])
-def test_an_endpoint_that_keeps_listening_connections_fails_loudly(heard: int | None, said: str) -> None:
-    def listen(_url: str, _key: str) -> int | None:
-        return heard
+def test_an_endpoint_that_keeps_listening_connections_fails_loudly(
+    way: str, heard: int | None, said: str
+) -> None:
+    def listen(url: str, key: str) -> dict[str, int | None]:
+        return refused(url, key) | {way: heard}
 
     [problem] = online.smoke(URL, "k", Session(), "1", "b", Endpoint(), listen)
     assert said in problem
+    assert way in problem

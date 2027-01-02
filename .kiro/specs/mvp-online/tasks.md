@@ -275,3 +275,14 @@ Status: **Approved by the owner, 2026-12-14** ("do all tasks and check at the en
     code on 2027-01-01; no scoring has failed online so far.
     - _Requirements: R5.5_
     - _Test: `tests/integration/online/test_scoring_fails.py`_
+
+- [x] 15. A newer client's request to listen holds no place either
+  - Branch: `fix/on-15-subscriptions` · Depends on: 12 · ADRs: none
+  - [x] 15.1 The server doesn't serve `subscriptions/listen`, and says it has nothing to listen for. Found 2027-01-02 by
+    watching the endpoint on round 17's day: three requests stayed open, each until the 60-second limit, and for a
+    moment all four places were in use. None was refused. On the Mac, the request never ended.
+    - _Requirements: R4.7_
+    - _Test: `tests/integration/online/test_listening.py`_
+  - [x] 15.2 The smoke test asks both ways after each deploy, and fails if the endpoint keeps either.
+    - _Requirements: R4.7, R7.3_
+    - _Test: `tests/unit/online/test_smoke.py::test_an_endpoint_that_keeps_listening_connections_fails_loudly`_

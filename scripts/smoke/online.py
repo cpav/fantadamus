@@ -19,7 +19,11 @@ TOOLS = 20
 LISTENING = 15.0
 """Seconds a request to listen may take to be refused: a cold start's, far under the function's 60."""
 Post = Callable[[str, str | None, dict[str, Any]], tuple[int, dict[str, Any]]]
-Listen = Callable[[str, str], int | None]
+Listen = Callable[[str, str], dict[str, int | None]]
+REFUSALS = {"GET": 405, "subscriptions/listen": 404}
+"""The two ways a client asks to listen, an older one's and one on the protocol of 2026-07-28, and the answer
+each must get at once (R4.7)."""
+MODERN = "2026-07-28"
 
 
 def _rpc(method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -38,13 +42,27 @@ def _post(url: str, key: str | None, body: dict[str, Any]) -> tuple[int, dict[st
     return answer.status_code, found
 
 
-def _listen(url: str, key: str) -> int | None:
-    """What the endpoint answers a request to listen, or None if it holds it open."""
-    headers = {"Accept": "text/event-stream", "Authorization": f"Bearer {key}"}
-    try:
-        return httpx2.get(url, headers=headers, timeout=LISTENING).status_code
-    except httpx2.TimeoutException:
-        return None
+def _listen(url: str, key: str) -> dict[str, int | None]:
+    """What the endpoint answers each way of asking to listen, or None for one it holds open."""
+    about = {
+        "io.modelcontextprotocol/protocolVersion": MODERN,
+        "io.modelcontextprotocol/clientInfo": {"name": "smoke-test", "version": "1"},
+        "io.modelcontextprotocol/clientCapabilities": {},
+    }
+    asked = _rpc("subscriptions/listen", {"notifications": {"toolsListChanged": True}, "_meta": about})
+    older = {"Accept": "text/event-stream", "Authorization": f"Bearer {key}"}
+    newer = older | {"Accept": "application/json, text/event-stream", "MCP-Protocol-Version": MODERN}
+
+    def status(method: str, headers: dict[str, str], body: dict[str, Any] | None) -> int | None:
+        try:
+            return httpx2.request(method, url, headers=headers, json=body, timeout=LISTENING).status_code
+        except httpx2.TimeoutException:
+            return None
+
+    return {
+        "GET": status("GET", older, None),
+        "subscriptions/listen": status("POST", newer | {"Mcp-Method": "subscriptions/listen"}, asked),
+    }
 
 
 def _endpoint(url: str, key: str, post: Post, listen: Listen) -> list[str]:
@@ -63,9 +81,12 @@ def _endpoint(url: str, key: str, post: Post, listen: Listen) -> list[str]:
     if status != 200 or answered.get("result", {}).get("isError", True):
         problems.append(f"round_overview failed ({status}): read the endpoint's log group")
     heard = listen(address, key)
-    if heard != 405:
-        said = "kept it open" if heard is None else f"answered {heard}"
-        problems.append(f"asked to listen, the endpoint {said}: it must refuse at once with 405 (R4.7)")
+    for way, refusal in REFUSALS.items():
+        if heard[way] != refusal:
+            said = "kept it open" if heard[way] is None else f"answered {heard[way]}"
+            problems.append(
+                f"asked to listen ({way}), the endpoint {said}: it must refuse at once with {refusal} (R4.7)"
+            )
     return problems
 
 

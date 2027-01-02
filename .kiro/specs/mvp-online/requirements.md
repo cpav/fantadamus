@@ -123,7 +123,9 @@ answers as on the Mac.
 - **R4.5** THE endpoint's concurrency SHALL be capped, so that a flood of requests costs at most the cap. *Amended 2026-12-15 by the owner:* while the account's Lambda quota is 10, AWS allows no reserved concurrency, so the cap is the account's own limit of 10 until AWS raises the quota (requested the same day); then the reservation returns, with no code change (`[online] reserve_concurrency`). AWS raised it to 1,000 the same day, and the reservations returned (task 10.1).
 - **R4.6** `fantadamus serve` on stdio SHALL keep working, for development and as the fallback.
 - **R4.7** *(added 2027-01-01, the owner: "Yes, fix it tonight")* WHEN a client asks to listen for the server's own
-  messages, THE endpoint SHALL refuse at once, as MCP allows, and hold no connection open.
+  messages, THE endpoint SHALL refuse at once, as MCP allows, and hold no connection open. *Made precise 2027-01-02:*
+  whichever way the client's version of MCP asks, a GET or a POST of `subscriptions/listen`; and THE endpoint SHALL tell
+  clients that it has nothing to listen for.
 - **R4.8** *(added 2027-01-01, the owner: "fix the slow start tonight too")* THE endpoint's copy of the lake SHALL hold
   `silver/` only, neither listing nor fetching `bronze/`, and every tool SHALL answer as it does on a whole copy. Such a
   copy SHALL never be published and its tables never stored to or rebuilt. THE collector's copy SHALL stay whole.
